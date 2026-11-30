@@ -15,6 +15,7 @@ import com.foreverjukebox.app.engine.AnchorParam
 import com.foreverjukebox.app.engine.VisualizationData
 import com.foreverjukebox.app.net.CleartextPolicy
 import com.foreverjukebox.app.net.FeedbackClient
+import com.foreverjukebox.app.net.FeedbackForm
 import com.foreverjukebox.app.visualization.JumpLine
 import com.foreverjukebox.app.visualization.defaultVisualizationIndex
 import com.foreverjukebox.app.wubmachine.WubRenderedPart
@@ -192,6 +193,8 @@ data class UiState(
     val allowUserUpload: Boolean = false,
     val maxUploadSizeBytes: Long? = null,
     val allowedUploadExts: List<String> = emptyList(),
+    // Null hides the feedback button: no server config names a form.
+    val feedbackForm: FeedbackForm? = null,
     val loadingAudioFeedbackEnabled: Boolean = false,
     val castDebugOverlayEnabled: Boolean = false,
     val trackLengthLimitErrorMessage: String? = null,

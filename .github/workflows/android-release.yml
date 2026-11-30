@@ -20,6 +20,9 @@ jobs:
     env:
       APP_VERSION_TAG: ${{ github.event.inputs.tag || github.ref_name }}
       APP_VERSION_CODE_BASE: "20"
+      # Owner-specific build values (README, "Build Properties").
+      ORG_GRADLE_PROJECT_relayCastBaseUrl: ${{ secrets.RELAY_CAST_BASE_URL }}
+      ORG_GRADLE_PROJECT_relayCastAppIdFull: ${{ secrets.RELAY_CAST_APP_ID_FULL }}
     permissions:
       contents: write
       packages: write
@@ -44,6 +47,11 @@ jobs:
         run: |
           test -n "${KEY_BASE64}" || (echo "Missing secret: KEY_BASE64" && exit 1)
           test -n "${KEYSTORE_PASS}" || (echo "Missing secret: KEYSTORE_PASS" && exit 1)
+
+      - name: Validate build config secrets
+        run: |
+          test -n "${ORG_GRADLE_PROJECT_relayCastBaseUrl}" || (echo "Missing secret: RELAY_CAST_BASE_URL" && exit 1)
+          test -n "${ORG_GRADLE_PROJECT_relayCastAppIdFull}" || (echo "Missing secret: RELAY_CAST_APP_ID_FULL" && exit 1)
 
       - name: Create signing files
         env:

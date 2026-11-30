@@ -40,7 +40,8 @@ class ServerAppConfigCompatTest {
             allowUserUrl = true,
             allowUserUpload = true,
             maxUploadSize = 20L * 1024 * 1024,
-            allowedUploadExts = listOf(".mp3", ".m4a")
+            allowedUploadExts = listOf(".mp3", ".m4a"),
+            feedbackForm = "form-id,11,22,33,44"
         )
 
         val decoded = json.decodeFromString<ServerAppConfig>(Json.encodeToString(config))

@@ -30,7 +30,8 @@ class CastPlaybackCoordinator(
 
     fun endSession() {
         clearPendingCastRequest()
-        castController.endSession()
+        // A build with no Cast config must not start the Cast SDK.
+        if (getState().castEnabled) castController.endSession()
     }
 
     /** Drops the last cast request so a stale track can't be retried after a disconnect. */

@@ -46,6 +46,7 @@ import com.foreverjukebox.app.wubmachine.WubRemix
 import com.foreverjukebox.app.local.LocalAnalysisService
 import com.foreverjukebox.app.local.titleFromFileName
 import com.foreverjukebox.app.net.FeedbackClient
+import com.foreverjukebox.app.net.parseFeedbackForm
 import com.foreverjukebox.app.playback.PlaybackBroadcasts
 import com.foreverjukebox.app.playback.PlaybackControllerHolder
 import com.foreverjukebox.app.playback.SleepTimer
@@ -93,8 +94,8 @@ internal suspend fun tryQueueYoutubeAnalysisForCast(
 }
 
 /**
- * The Local-mode Cast relay is considered configured when both this flavor's receiver app ID and the
- * relay base URL are present (both are compiled-in BuildConfig values), so Local mode gains casting.
+ * The Cast relay is configured when this flavor's receiver app ID and the relay base URL are both
+ * present (BuildConfig values from Gradle properties); Cast is off otherwise.
  */
 private val relayConfigured: Boolean =
     BuildConfig.RELAY_CAST_APP_ID.isNotBlank() && BuildConfig.RELAY_CAST_BASE_URL.isNotBlank()
@@ -1016,8 +1017,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val trimmedUrl = url.trim()
         val current = state.value
         val mode = current.appMode
-        val didServerChange = mode == AppMode.Server &&
-            hasBaseUrlServerChanged(current.baseUrl, trimmedUrl)
+        val serverChanged = hasBaseUrlServerChanged(current.baseUrl, trimmedUrl)
+        val didServerChange = mode == AppMode.Server && serverChanged
         if (didServerChange) {
             resetRuntimeForServerSwitch(trimmedUrl)
         } else {
@@ -1035,6 +1036,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (didServerChange) {
                 preferences.setFavorites(emptyList())
                 preferences.setFavoritesSyncCode(null)
+            }
+            // In every mode: a cached config must not outlive the server that sent it.
+            if (serverChanged) {
                 preferences.clearAppConfig()
             }
             if (state.value.appMode == AppMode.Server) {
@@ -1274,6 +1278,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 allowUserUpload = allowUserUpload,
                 maxUploadSizeBytes = config?.maxUploadSize,
                 allowedUploadExts = config?.allowedUploadExts ?: emptyList(),
+                feedbackForm = parseFeedbackForm(config?.feedbackForm ?: BuildConfig.FEEDBACK_FORM),
                 searchPanelTab = coerceSearchPanelTab(
                     tab = it.searchPanelTab,
                     allowUserUrl = allowUserUrl,
@@ -1377,6 +1382,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 favoritesSyncCode = null,
                 allowFavoritesSync = false,
                 allowTrackReports = false,
+                feedbackForm = null,
                 maxTrackLengthMinutes = null,
                 trackLengthLimitErrorMessage = null,
                 favoritesSyncLoading = false,
@@ -4658,9 +4664,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * reported by toast only; the text is not retained.
      */
     fun submitFeedback(feedback: String) {
+        val form = state.value.feedbackForm ?: return
         val host = listenLinkCoordinator.buildFeedbackHost()
         viewModelScope.launch {
             val sent = feedbackClient.submit(
+                form = form,
                 feedback = feedback,
                 appVersion = FeedbackClient.appVersionSummary(),
                 deviceInfo = FeedbackClient.deviceSummary(),

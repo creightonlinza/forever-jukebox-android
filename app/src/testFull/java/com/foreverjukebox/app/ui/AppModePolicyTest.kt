@@ -14,7 +14,7 @@ class AppModePolicyTest {
         assertEquals(listOf(TabId.Top, TabId.Search, TabId.Play, TabId.Faq), tabsForMode(AppMode.Server))
         assertEquals(TabId.Top, defaultTabForMode(AppMode.Server))
         assertFalse(shouldShowAppModeGate(AppMode.Server))
-        assertFalse(shouldShowBaseUrlPrompt(AppMode.Server, "https://api.foreverjukebox.com"))
+        assertFalse(shouldShowBaseUrlPrompt(AppMode.Server, "https://jukebox.example.com"))
     }
 
     @Test

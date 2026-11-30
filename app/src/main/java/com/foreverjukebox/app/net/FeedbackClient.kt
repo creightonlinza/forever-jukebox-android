@@ -17,8 +17,8 @@ import okhttp3.Request
  * text, the app version, a basic device summary, and, in Server mode, the configured
  * server's origin or the listen link of the current track on it. PRIVACY.md covers the
  * Play build, which has no Server mode, so it lists only the first three; keep it in sync
- * with what a Play build sends. The form is shared with the web app, whose host field
- * carries the page origin or listen link.
+ * with what a Play build sends. The form belongs to the server instance, which names it in
+ * its app config ([parseFeedbackForm]); the web app posts to the same form.
  *
  * Google answers a successful submission with the confirmation page (following a redirect,
  * which OkHttp does by default) but also answers rejected submissions with HTTP 200 by
@@ -27,27 +27,25 @@ import okhttp3.Request
  * Version/device strings are passed in rather than read here so the network path stays
  * unit-testable on the JVM.
  */
-class FeedbackClient(
-    private val formUrl: String = DEFAULT_FORM_URL,
-    private val client: OkHttpClient = defaultClient
-) {
+class FeedbackClient(private val client: OkHttpClient = defaultClient) {
     /**
      * Returns true when Google accepted the submission; false on any HTTP or network
      * failure. Makes a single attempt; a failed submission is not retried or retained.
      */
     suspend fun submit(
+        form: FeedbackForm,
         feedback: String,
         appVersion: String,
         deviceInfo: String,
         host: String? = null
     ): Boolean = withContext(Dispatchers.IO) {
         val body = FormBody.Builder()
-            .add(ENTRY_FEEDBACK, feedback)
-            .add(ENTRY_APP_VERSION, appVersion)
-            .add(ENTRY_DEVICE_INFO, deviceInfo)
-            .apply { if (!host.isNullOrBlank()) add(ENTRY_HOST, host) }
+            .add(form.feedbackEntry, feedback)
+            .add(form.appVersionEntry, appVersion)
+            .add(form.deviceEntry, deviceInfo)
+            .apply { if (!host.isNullOrBlank()) add(form.hostEntry, host) }
             .build()
-        val request = Request.Builder().url(formUrl).post(body).build()
+        val request = Request.Builder().url(form.endpoint).post(body).build()
         try {
             client.newCall(request).execute().use {
                 it.isSuccessful && !it.request.url.encodedPath.endsWith("viewform")
@@ -58,14 +56,6 @@ class FeedbackClient(
     }
 
     companion object {
-        private const val FORM_ID = "1FAIpQLSfFuWOCsqy6_U2eSJu316aFR_O9_-d80yDGzjfmFpfCYvVb6Q"
-        const val DEFAULT_FORM_URL = "https://docs.google.com/forms/d/e/$FORM_ID/formResponse"
-
-        const val ENTRY_FEEDBACK = "entry.1981349269"
-        const val ENTRY_APP_VERSION = "entry.921237093"
-        const val ENTRY_DEVICE_INFO = "entry.1749929406"
-        const val ENTRY_HOST = "entry.2053321578"
-
         /**
          * The origin (scheme, host, non-default port) of [baseUrl], e.g.
          * "https://jukebox.example.com:8443"; null when it isn't an http(s) URL. Path, query,
@@ -84,9 +74,9 @@ class FeedbackClient(
                 .trimEnd('/')
         }
 
-        /** e.g. "2026.08.1-dev (Build 42)". */
+        /** e.g. "Android 2026.08.1-dev (Build 42)"; the form is shared, so the platform leads. */
         fun appVersionSummary(): String =
-            "${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
+            "Android ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
 
         /** Reads [android.os.Build], so it only works on Android — tests pass literals instead. */
         fun deviceSummary(): String =
@@ -103,4 +93,36 @@ class FeedbackClient(
             .addNetworkInterceptor(CleartextGuardInterceptor)
             .build()
     }
+}
+
+data class FeedbackForm(
+    val endpoint: String,
+    val feedbackEntry: String,
+    val appVersionEntry: String,
+    val deviceEntry: String,
+    val hostEntry: String
+)
+
+private val FORM_ID_PATTERN = Regex("[A-Za-z0-9_-]+")
+private val ENTRY_ID_PATTERN = Regex("[0-9]+")
+
+/**
+ * Parses the app-config `feedback_form` value,
+ * "<form id>,<feedback entry>,<app version entry>,<device entry>,<host entry>" with numeric
+ * entry ids; null when it is absent or malformed. Same rules as the web `parseFeedbackForm`.
+ */
+fun parseFeedbackForm(value: String?): FeedbackForm? {
+    val parts = value.orEmpty().split(",").map { it.trim() }
+    val entries = parts.drop(1)
+    if (parts.size != 5 || !FORM_ID_PATTERN.matches(parts[0]) || !entries.all(ENTRY_ID_PATTERN::matches)) {
+        return null
+    }
+    val (feedback, appVersion, device, host) = entries.map { "entry.$it" }
+    return FeedbackForm(
+        endpoint = "https://docs.google.com/forms/d/e/${parts[0]}/formResponse",
+        feedbackEntry = feedback,
+        appVersionEntry = appVersion,
+        deviceEntry = device,
+        hostEntry = host
+    )
 }

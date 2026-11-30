@@ -442,15 +442,17 @@ private fun SettingsDialog(
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                SquareIconButton(onClick = onOpenFeedback) {
-                    Icon(
-                        imageVector = Icons.Filled.BugReport,
-                        contentDescription = "Send feedback or report a bug",
-                        tint = LocalThemeTokens.current.danger,
-                        // The bug glyph is drawn shorter inside its 24dp box than the
-                        // timer beside it, so it needs a nudge to look the same size.
-                        modifier = Modifier.size(26.dp)
-                    )
+                if (state.feedbackForm != null) {
+                    SquareIconButton(onClick = onOpenFeedback) {
+                        Icon(
+                            imageVector = Icons.Filled.BugReport,
+                            contentDescription = "Send feedback or report a bug",
+                            tint = LocalThemeTokens.current.danger,
+                            // The bug glyph is drawn shorter inside its 24dp box than the
+                            // timer beside it, so it needs a nudge to look the same size.
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
                 }
             }
         },

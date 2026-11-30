@@ -181,7 +181,7 @@ private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth
                             onSelectOption = viewModel::setSleepTimer
                         )
                     }
-                    if (showFeedback) {
+                    if (showFeedback && state.feedbackForm != null) {
                         FeedbackDialog(
                             serverMode = state.appMode == AppMode.Server,
                             onSubmit = viewModel::submitFeedback,

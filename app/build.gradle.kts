@@ -58,6 +58,9 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+// Owner-specific build values come from Gradle properties (README, "Build Properties"); blank when unset.
+fun buildProperty(name: String): String = "\"${providers.gradleProperty(name).getOrElse("").trim()}\""
+
 fun resolveReleaseSigningValue(propertyName: String, envName: String): String? {
     val propertyValue = keystoreProperties.getProperty(propertyName)?.trim().orEmpty()
     if (propertyValue.isNotEmpty()) {
@@ -163,9 +166,8 @@ extensions.configure<ApplicationExtension>("android") {
         versionCode = ciVersionCode
         versionName = ciVersionName
 
-        // Fixed base URL of the Local-mode Cast relay (fj-android-cast). Local/play casting always
-        // uploads to this deployed relay; there is no per-build override.
-        buildConfigField("String", "RELAY_CAST_BASE_URL", "\"https://fj-android-cast.fly.dev\"")
+        // Base URL of the Cast relay (fj-android-cast) that casting uploads to; blank turns Cast off.
+        buildConfigField("String", "RELAY_CAST_BASE_URL", buildProperty("relayCastBaseUrl"))
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
@@ -187,7 +189,9 @@ extensions.configure<ApplicationExtension>("android") {
             buildConfigField("boolean", "SERVER_MODE_AVAILABLE", "false")
             // Relay Cast receiver registered against this flavor's sender package
             // (com.foreverjukebox.app.play). Same receiver URL as the full flavor's id below.
-            buildConfigField("String", "RELAY_CAST_APP_ID", "\"7DB3725D\"")
+            buildConfigField("String", "RELAY_CAST_APP_ID", buildProperty("relayCastAppIdPlay"))
+            // Same format as the server's app-config `feedback_form`; blank hides the feedback button.
+            buildConfigField("String", "FEEDBACK_FORM", buildProperty("feedbackForm"))
         }
         create("full") {
             dimension = "distribution"
@@ -195,7 +199,9 @@ extensions.configure<ApplicationExtension>("android") {
             // Relay Cast receiver registered against this flavor's sender package
             // (com.foreverjukebox.app) — a second console app id pointing at the same relay URL,
             // because the Cast console allows only one sender package per receiver app id.
-            buildConfigField("String", "RELAY_CAST_APP_ID", "\"4CF1235E\"")
+            buildConfigField("String", "RELAY_CAST_APP_ID", buildProperty("relayCastAppIdFull"))
+            // The server's app config names the form in this flavor.
+            buildConfigField("String", "FEEDBACK_FORM", "\"\"")
         }
     }
 
