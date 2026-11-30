@@ -564,7 +564,8 @@ class ApiClientPublicApiTest {
                       "allow_user_url": false,
                       "allow_favorites_sync": false,
                       "allow_track_reports": true,
-                      "max_favorites": 150
+                      "max_favorites": 150,
+                      "feedback_form": "form-id,11,22,33,44"
                     }
                     """.trimIndent()
                 )
@@ -584,6 +585,8 @@ class ApiClientPublicApiTest {
         assertEquals("/base/api/app-config", request.path)
         assertTrue(config.allowTrackReports)
         assertFalse(legacyConfig.allowTrackReports)
+        assertEquals("form-id,11,22,33,44", config.feedbackForm)
+        assertNull(legacyConfig.feedbackForm)
     }
 
     @Test

@@ -76,7 +76,8 @@ data class AppConfigResponse(
     @SerialName("max_favorites") val maxFavorites: Int = DEFAULT_MAX_FAVORITES,
     @SerialName("max_upload_size") val maxUploadSize: Long? = null,
     @SerialName("allowed_upload_exts") val allowedUploadExts: List<String>? = null,
-    @SerialName("max_track_length") val maxTrackLength: Double? = null
+    @SerialName("max_track_length") val maxTrackLength: Double? = null,
+    @SerialName("feedback_form") val feedbackForm: String? = null
 )
 
 @Serializable

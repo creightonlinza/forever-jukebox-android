@@ -20,17 +20,19 @@ import org.junit.Test
 class FeedbackClientTest {
 
     private lateinit var server: MockWebServer
-    private lateinit var client: FeedbackClient
+    private val client = FeedbackClient()
+    private lateinit var form: FeedbackForm
 
     private val feedback = "It broke"
-    private val appVersion = "2026.08.1 (Build 42)"
+    private val appVersion = "Android 2026.08.1 (Build 42)"
     private val deviceInfo = "Acme Phone, Android 14 (SDK 34)"
 
     @Before
     fun setUp() {
         server = MockWebServer()
         server.start()
-        client = FeedbackClient(formUrl = server.url("/formResponse").toString())
+        form = parseFeedbackForm("form-id,11,22,33,44")!!
+            .copy(endpoint = server.url("/formResponse").toString())
     }
 
     @After
@@ -42,7 +44,7 @@ class FeedbackClientTest {
     fun submitPostsFormEncodedEntries() = runTest {
         server.enqueue(MockResponse().setResponseCode(200))
 
-        val result = client.submit(feedback, appVersion, deviceInfo)
+        val result = client.submit(form, feedback, appVersion, deviceInfo)
 
         assertTrue(result)
         val request = server.takeRequest()
@@ -53,9 +55,9 @@ class FeedbackClientTest {
             request.getHeader("Content-Type")?.substringBefore(';')
         )
         assertEquals(
-            "${FeedbackClient.ENTRY_FEEDBACK}=It+broke" +
-                "&${FeedbackClient.ENTRY_APP_VERSION}=2026.08.1+%28Build+42%29" +
-                "&${FeedbackClient.ENTRY_DEVICE_INFO}=Acme+Phone%2C+Android+14+%28SDK+34%29",
+            "entry.11=It+broke" +
+                "&entry.22=Android+2026.08.1+%28Build+42%29" +
+                "&entry.33=Acme+Phone%2C+Android+14+%28SDK+34%29",
             request.body.readUtf8()
         )
     }
@@ -64,11 +66,11 @@ class FeedbackClientTest {
     fun submitIncludesHostWhenProvided() = runTest {
         server.enqueue(MockResponse().setResponseCode(200))
 
-        assertTrue(client.submit(feedback, appVersion, deviceInfo, host = "https://jb.example"))
+        assertTrue(client.submit(form, feedback, appVersion, deviceInfo, host = "https://jb.example"))
 
         assertTrue(
             server.takeRequest().body.readUtf8()
-                .endsWith("&${FeedbackClient.ENTRY_HOST}=https%3A%2F%2Fjb.example")
+                .endsWith("&entry.44=https%3A%2F%2Fjb.example")
         )
     }
 
@@ -76,9 +78,31 @@ class FeedbackClientTest {
     fun submitOmitsBlankHost() = runTest {
         server.enqueue(MockResponse().setResponseCode(200))
 
-        assertTrue(client.submit(feedback, appVersion, deviceInfo, host = ""))
+        assertTrue(client.submit(form, feedback, appVersion, deviceInfo, host = ""))
 
-        assertFalse(server.takeRequest().body.readUtf8().contains(FeedbackClient.ENTRY_HOST))
+        assertFalse(server.takeRequest().body.readUtf8().contains("entry.44"))
+    }
+
+    @Test
+    fun parseFeedbackFormBuildsEndpointAndEntries() {
+        assertEquals(
+            FeedbackForm(
+                endpoint = "https://docs.google.com/forms/d/e/aB-9_z/formResponse",
+                feedbackEntry = "entry.11",
+                appVersionEntry = "entry.22",
+                deviceEntry = "entry.33",
+                hostEntry = "entry.44"
+            ),
+            parseFeedbackForm(" aB-9_z , 11,22 ,33,44 ")
+        )
+    }
+
+    @Test
+    fun parseFeedbackFormRejectsAbsentOrMalformed() {
+        listOf(
+            null, "", "form-id", "form-id,11,22,33", "form-id,11,22,33,44,55", "form-id,11,22,33,",
+            ",11,22,33,44", "form/id,11,22,33,44", "form-id,11,22,33,x4", "form-id,entry.11,22,33,44"
+        ).forEach { assertNull(it, parseFeedbackForm(it)) }
     }
 
     @Test
@@ -104,7 +128,7 @@ class FeedbackClientTest {
         )
         server.enqueue(MockResponse().setResponseCode(200))
 
-        val result = client.submit(feedback, appVersion, deviceInfo)
+        val result = client.submit(form, feedback, appVersion, deviceInfo)
 
         assertTrue(result)
         assertEquals(2, server.requestCount)
@@ -121,25 +145,23 @@ class FeedbackClientTest {
         )
         server.enqueue(MockResponse().setResponseCode(200))
 
-        assertFalse(client.submit(feedback, appVersion, deviceInfo))
+        assertFalse(client.submit(form, feedback, appVersion, deviceInfo))
         assertEquals(2, server.requestCount)
     }
 
     @Test
     fun submitReturnsFalseOnHttpError() = runTest {
         server.enqueue(MockResponse().setResponseCode(400))
-        assertFalse(client.submit(feedback, appVersion, deviceInfo))
+        assertFalse(client.submit(form, feedback, appVersion, deviceInfo))
 
         server.enqueue(MockResponse().setResponseCode(500))
-        assertFalse(client.submit(feedback, appVersion, deviceInfo))
+        assertFalse(client.submit(form, feedback, appVersion, deviceInfo))
     }
 
     @Test
     fun submitReturnsFalseOnConnectionFailure() = runTest {
-        val deadUrl = server.url("/formResponse").toString()
         server.shutdown()
-        val deadClient = FeedbackClient(formUrl = deadUrl)
 
-        assertFalse(deadClient.submit(feedback, appVersion, deviceInfo))
+        assertFalse(client.submit(form, feedback, appVersion, deviceInfo))
     }
 }

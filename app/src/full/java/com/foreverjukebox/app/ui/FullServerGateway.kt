@@ -202,7 +202,8 @@ private fun AppConfigResponse.toServerAppConfig(): ServerAppConfig {
         allowUserUpload = allowUserUpload,
         maxUploadSize = maxUploadSize,
         // Kept as the server sent it; the extension rules in UserSourcePolicy own normalization.
-        allowedUploadExts = allowedUploadExts.orEmpty()
+        allowedUploadExts = allowedUploadExts.orEmpty(),
+        feedbackForm = feedbackForm
     )
 }
 

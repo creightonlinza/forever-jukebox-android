@@ -11,5 +11,6 @@ data class ServerAppConfig(
     val allowUserUrl: Boolean = false,
     val allowUserUpload: Boolean = false,
     val maxUploadSize: Long? = null,
-    val allowedUploadExts: List<String> = emptyList()
+    val allowedUploadExts: List<String> = emptyList(),
+    val feedbackForm: String? = null
 )

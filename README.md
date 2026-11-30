@@ -29,7 +29,7 @@ B5:30:EB:FD:C1:7E:C2:D0:1A:2E:9A:9D:D9:DD:02:CA:5D:2F:E0:7A:E2:C6:E5:F8:45:E7:FF
 - Server mode: Music discovery plus Top/Trending/Recent/Favorites flows from API.
 - Visualization layouts, fullscreen, and tuning controls.
 - Autocanonizer playback mode.
-- Chromecast support (both modes) via the relay receiver.
+- Chromecast support (both modes) via the relay receiver (see [Build Properties](#build-properties)).
 - Theme toggle (system/light/dark).
 - Low-latency native PCM playback (Oboe) for beat-accurate jumping.
 
@@ -64,6 +64,15 @@ B5:30:EB:FD:C1:7E:C2:D0:1A:2E:9A:9D:D9:DD:02:CA:5D:2F:E0:7A:E2:C6:E5:F8:45:E7:FF
 
 3. On first launch, choose Local or Server mode.
 4. If you choose Server mode, ensure your API/worker are running and set the API base URL (for example `http://10.0.2.2:8000` on the emulator).
+
+## Build Properties
+
+Cast and Play-build feedback are off unless these Gradle properties are set
+(`~/.gradle/gradle.properties`, `-P<name>=<value>` or `ORG_GRADLE_PROJECT_<name>`):
+
+- `relayCastBaseUrl`: base URL of your Cast relay.
+- `relayCastAppIdFull`, `relayCastAppIdPlay`: Cast receiver app ID for each flavor.
+- `feedbackForm`: Play flavor only, in the format of the server's `feedback_form` app-config value.
 
 ## Local Mode Native Dependencies
 

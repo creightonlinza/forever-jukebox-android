@@ -388,7 +388,7 @@ class ListenLinkCoordinatorTest {
     fun handleDeepLinkAcceptsCanonicalListenHostWhenBaseDiffers() {
         val loads = mutableListOf<LoadRequest>()
         val coordinator = createCoordinator(
-            state = UiState(baseUrl = "https://api.foreverjukebox.internal"),
+            state = UiState(baseUrl = "https://jukebox.example.com"),
             loadTrackById = { trackId, title, artist, tuningParams ->
                 loads += LoadRequest(trackId, title, artist, tuningParams)
             }
