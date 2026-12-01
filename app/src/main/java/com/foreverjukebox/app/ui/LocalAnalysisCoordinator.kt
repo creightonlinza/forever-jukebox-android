@@ -4,6 +4,8 @@ import com.foreverjukebox.app.ui.loading.localLoadingStep
 import android.app.Application
 import android.net.Uri
 import androidx.core.net.toUri
+import com.foreverjukebox.app.R
+import com.foreverjukebox.app.audio.LoadingAudioFeedbackController
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.LOCAL_TRACK_ID_PREFIX
 import com.foreverjukebox.app.local.AudioTooLargeException
@@ -60,7 +62,8 @@ class LocalAnalysisCoordinator(
         ) {
             cancelLocalAnalysisInternal(showCancelledMessage = false)
         }
-        val resolvedName = displayName?.takeIf { it.isNotBlank() } ?: "Local Track"
+        // The title is written into the analysis cache, so no display fallback goes in here.
+        val resolvedName = displayName?.takeIf { it.isNotBlank() }
         val resolvedArtist = initialArtist?.trim()?.takeIf { it.isNotBlank() }
         updateState {
             it.copy(
@@ -80,7 +83,7 @@ class LocalAnalysisCoordinator(
             )
         }
         applyActiveTab(TabId.Play, true)
-        playbackCoordinator.setAnalysisQueued(1, "Processing audio")
+        playbackCoordinator.setAnalysisQueued(1, UiText.Res(R.string.loading_processing_audio))
         localAnalysisJob = scope.launch {
             try {
                 // Native analysis plus the decode in applyLocalAnalysisArtifact run under
@@ -89,7 +92,7 @@ class LocalAnalysisCoordinator(
                     localAnalysisService.analyze(uri.toString(), resolvedName).collect { update ->
                         when (update) {
                             is LocalAnalysisUpdate.Progress -> {
-                                playbackCoordinator.setAnalysisProgress(update.percent, update.status)
+                                playbackCoordinator.setAnalysisProgress(update.percent, UiText.Res(update.status))
                                 playbackCoordinator.setLoadingStep(localLoadingStep(update.stage, update.stageProgress))
                             }
                             is LocalAnalysisUpdate.Completed -> {
@@ -101,21 +104,24 @@ class LocalAnalysisCoordinator(
                 }
             } catch (_: CancellationException) {
                 // No-op: user cancelled.
-            } catch (_: UnsupportedAudioFormatException) {
+            } catch (error: UnsupportedAudioFormatException) {
                 diagnostics.logAnalysisFailed(source, "unsupported_format")
-                playbackCoordinator.setAnalysisError("Unsupported audio format", expected = true)
+                playbackCoordinator.setAnalysisError(
+                    UiText.Res(R.string.error_unsupported_audio_format),
+                    cause = error,
+                    expected = true
+                )
                 applyActiveTab(TabId.Input, true)
             } catch (error: AudioTooLargeException) {
                 diagnostics.logAnalysisFailed(source, "too_large")
-                playbackCoordinator.setAnalysisError(
-                    ErrorDisplay.clean(error.message, "This track is too large to analyze on this device."),
-                    expected = true
-                )
+                val message = error.maxMinutes?.let { UiText.Plural(R.plurals.error_local_track_too_long, it) }
+                    ?: UiText.Res(R.string.error_local_track_too_large)
+                playbackCoordinator.setAnalysisError(message, cause = error, expected = true)
                 applyActiveTab(TabId.Input, true)
             } catch (error: NativeLocalAnalysisNotReadyException) {
                 diagnostics.logAnalysisFailed(source, "native_not_ready")
                 playbackCoordinator.setAnalysisError(
-                    ErrorDisplay.clean(error.message, "Native local analysis is unavailable."),
+                    UiText.Res(R.string.error_native_analysis_unavailable),
                     cause = error
                 )
                 applyActiveTab(TabId.Input, true)
@@ -134,8 +140,8 @@ class LocalAnalysisCoordinator(
     private fun handleAnalysisFailure(source: String, error: Throwable) {
         diagnostics.logAnalysisFailed(source, error.javaClass.simpleName)
         logError("Local analysis failed", error)
-        val message = ErrorDisplay.clean(error.message, "Local analysis failed.")
-        playbackCoordinator.setAnalysisError(message, cause = error)
+        // The exception text is technical English; it goes to the log only.
+        playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_local_analysis_failed), cause = error)
         applyActiveTab(TabId.Input, true)
     }
 
@@ -149,8 +155,7 @@ class LocalAnalysisCoordinator(
         if (sourceUri.isNullOrBlank()) {
             updateState {
                 it.copy(
-                    localCachedTrackErrorMessage =
-                        "This analysis isn't linked to a source file. Use Add Audio to re-link it."
+                    localCachedTrackErrorMessage = UiText.Res(R.string.error_local_source_unlinked)
                 )
             }
             return
@@ -160,8 +165,7 @@ class LocalAnalysisCoordinator(
             if (!exists) {
                 updateState {
                     it.copy(
-                        localCachedTrackErrorMessage =
-                            "The source audio file is no longer available. Use Add Audio to analyze it again."
+                        localCachedTrackErrorMessage = UiText.Res(R.string.error_local_source_missing)
                     )
                 }
                 return@launch
@@ -216,7 +220,7 @@ class LocalAnalysisCoordinator(
         localAnalysisJob = null
         localAnalysisService.cancel()
         if (showCancelledMessage) {
-            playbackCoordinator.setAnalysisError("Analysis cancelled.")
+            playbackCoordinator.setAnalysisError(LoadingAudioFeedbackController.LOCAL_ANALYSIS_CANCELLED_MESSAGE)
         }
     }
 
@@ -247,7 +251,7 @@ class LocalAnalysisCoordinator(
             return
         }
         playbackCoordinator.setAudioLoading(true)
-        playbackCoordinator.setAnalysisProgress(0, "Loading audio")
+        playbackCoordinator.setAnalysisProgress(0, AUDIO_LOADING_MESSAGE)
         // Progress posts ride the coordinator scope and the decoder has no cancellation
         // points, so a cancelled analysis would keep reporting decode progress after its
         // loading state was torn down. Dropping posts once this job dies keeps that decode

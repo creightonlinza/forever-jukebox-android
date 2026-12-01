@@ -32,6 +32,8 @@ import com.foreverjukebox.app.MainActivity
 import com.foreverjukebox.app.ProcessExitDiagnostics
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.ui.CastController
+import com.foreverjukebox.app.ui.appLocaleContext
+import com.foreverjukebox.app.ui.resolve
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -206,7 +208,8 @@ class PlaybackService : MediaSessionService() {
                 events = sessionEvents,
                 warn = { message -> AppLog.warn(TAG, message) }
             ),
-            artworkData = loadArtworkData()
+            artworkData = loadArtworkData(),
+            resolveText = { it.resolve(appLocaleContext()) }
         )
         jukeboxPlayer = player
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -290,12 +293,12 @@ class PlaybackService : MediaSessionService() {
                 NOTIFICATION_CHANNEL_ID,
                 NotificationManagerCompat.IMPORTANCE_LOW
             )
-                .setName(getString(R.string.playback_notification_channel_name))
+                .setName(appLocaleContext().getString(R.string.playback_notification_channel_name))
                 .build()
         )
         val notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_all_inclusive)
-            .setContentTitle(DEFAULT_NOTIFICATION_TITLE)
+            .setContentTitle(DEFAULT_NOTIFICATION_TITLE.resolve(appLocaleContext()))
             .build()
         ServiceCompat.startForeground(
             this,

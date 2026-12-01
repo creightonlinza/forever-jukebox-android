@@ -59,9 +59,9 @@ class CastRelayClient(
         /**
          * Relay rejected the analysis at ingest (422) — the track fails the
          * Chromecast duration cap the relay enforces. Carries the relay's
-         * user-facing message. Don't retry.
+         * user-facing message and its error code. Don't retry.
          */
-        data class Rejected(val message: String?) : UploadResult
+        data class Rejected(val message: String?, val errorCode: String?) : UploadResult
 
         /** Relay memory / track-count capacity guard tripped (507). Retry later. */
         data object Guard : UploadResult
@@ -141,8 +141,7 @@ class CastRelayClient(
                 when {
                     response.isSuccessful -> PutStatus.Ok
                     response.code == 413 -> PutStatus.TooLarge
-                    response.code == 422 ->
-                        PutStatus.Rejected(parseRejectionMessage(response.body?.string()))
+                    response.code == 422 -> parseRejection(response.body?.string())
                     response.code == 507 -> PutStatus.Guard
                     else -> PutStatus.Failed
                 }
@@ -171,7 +170,7 @@ class CastRelayClient(
         data object TooLarge : PutStatus
         data object Guard : PutStatus
         data object Failed : PutStatus
-        data class Rejected(val message: String?) : PutStatus
+        data class Rejected(val message: String?, val errorCode: String?) : PutStatus
     }
 
     private fun PutStatus.toUploadResult(): UploadResult = when (this) {
@@ -179,18 +178,20 @@ class CastRelayClient(
         PutStatus.TooLarge -> UploadResult.TooLarge
         PutStatus.Guard -> UploadResult.Guard
         PutStatus.Failed -> UploadResult.Unreachable
-        is PutStatus.Rejected -> UploadResult.Rejected(message)
+        is PutStatus.Rejected -> UploadResult.Rejected(message, errorCode)
     }
 
     /** The relay's error body is `{"error": "...", "errorCode": "..."}`. */
-    private fun parseRejectionMessage(body: String?): String? = try {
-        body?.let {
-            Json.parseToJsonElement(it).jsonObject["error"]?.jsonPrimitive?.content
-        }
+    private fun parseRejection(body: String?): PutStatus.Rejected = try {
+        val fields = body?.let { Json.parseToJsonElement(it).jsonObject }
+        PutStatus.Rejected(
+            message = fields?.get("error")?.jsonPrimitive?.content,
+            errorCode = fields?.get("errorCode")?.jsonPrimitive?.content
+        )
     } catch (_: SerializationException) {
-        null
+        PutStatus.Rejected(null, null)
     } catch (_: IllegalArgumentException) {
-        null
+        PutStatus.Rejected(null, null)
     }
 
     companion object {

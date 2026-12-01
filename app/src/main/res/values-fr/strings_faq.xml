@@ -1,0 +1,25 @@
+<resources>
+    <string name="faq_expand_section">Développer %1$s</string>
+    <string name="faq_collapse_section">Réduire %1$s</string>
+    <string name="faq_what_title">Kézako ?</string>
+    <string name="faq_how_title">Comment ça marche ?</string>
+    <string name="faq_source_repo_body">Le code source est disponible dans le dépôt &lt;a href=\"%1$s\">forever-jukebox-android&lt;/a>.</string>
+    <string name="faq_tune_title">Comment régler le Jukebox ?</string>
+    <string name="faq_tune_open">Appuie sur le bouton « Régler » pour ouvrir le panneau de réglages.</string>
+    <string name="faq_tune_lower_threshold">Baisse le seuil pour une meilleure continuité audio ; augmente-le pour avoir plus de branches.</string>
+    <string name="faq_tune_probability">Ajuste les valeurs min./max. de probabilité de branche et la vitesse de montée pour régler la fréquence des sauts.</string>
+    <string name="faq_tune_branch_types">Utilise les cases à cocher pour autoriser ou restreindre certains types de branches.</string>
+    <string name="faq_loading_title">Pourquoi le chargement est-il si lent ?</string>
+    <string name="faq_loading_decode">Le morceau entier doit aussi être décodé et chargé en mémoire pour que le Jukebox puisse sauter instantanément. Les morceaux longs prennent plus de temps, même quand l\'analyse est en cache.</string>
+    <string name="faq_loading_screen_on">Pour de meilleurs résultats, garde l\'écran allumé et l\'appli ouverte jusqu\'à la fin du chargement. Le chargement peut ralentir considérablement quand l\'appareil est verrouillé ou que l\'appli est en arrière-plan.</string>
+    <string name="faq_playlists_title">Comment fonctionnent les playlists ?</string>
+    <string name="faq_playlists_intro">Les playlists te permettent de mettre plusieurs morceaux en file d\'attente et de passer de l\'un à l\'autre depuis l\'écran d\'écoute.</string>
+    <string name="faq_playlists_manage">Appuie sur l\'icône de playlist sur l\'écran d\'écoute pour choisir ou retirer des morceaux, ou vider la playlist. Les commandes Précédent et Suivant parcourent la playlist, et les playlists sont enregistrées automatiquement.</string>
+    <string name="faq_licenses_title">Open source et licences</string>
+    <string name="faq_licenses_intro">Forever Jukebox est un logiciel libre et open source distribué sous licence &lt;a href=\"%1$s\">GNU AGPL v3.0&lt;/a>. Le code source complet est disponible sur &lt;a href=\"%2$s\">GitHub&lt;/a>.</string>
+    <string name="faq_licenses_components">Cette appli utilise les composants tiers suivants :</string>
+    <string name="faq_license_essentia">Essentia — analyse audio sur l\'appareil (AGPLv3).</string>
+    <string name="faq_license_madmom">madmom-beats-port — détection des temps et des temps forts (code sous licence BSD 2-Clause, avec des parties NumPy sous BSD 3-Clause et libm sous MIT ; modèles inclus sous CC BY-NC-SA 4.0, usage non commercial — cette appli est non commerciale, sans publicité ni achats).</string>
+    <string name="faq_license_speexdsp">SpeexDSP — rééchantillonnage audio (BSD 3-Clause).</string>
+    <string name="faq_licenses_notice">Les attributions complètes et les textes des licences se trouvent dans &lt;a href=\"%1$s\">THIRD_PARTY_LICENSES.md&lt;/a>.</string>
+</resources>

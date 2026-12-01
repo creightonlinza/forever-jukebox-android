@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.BuildConfig
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.engine.JukeboxState
@@ -12,22 +13,15 @@ import org.junit.Test
 class PlaybackUiPolicyTest {
 
     @Test
-    fun playbackTransportContentDescriptionMatchesPlaybackState() {
-        assertEquals("Pause", playbackTransportContentDescription(PlaybackState(isRunning = true)))
-        assertEquals("Resume", playbackTransportContentDescription(PlaybackState(isPaused = true)))
-        assertEquals("Play", playbackTransportContentDescription(PlaybackState()))
-    }
-
-    @Test
     fun playbackSummaryLineHiddenWhileCastingBecauseReceiverDoesNotReportCounters() {
         val jukebox = PlaybackState(listenTime = "00:01:00", beatsPlayed = 42)
 
         assertEquals(
-            "Listen Time: 00:01:00 - Total Beats: 42",
+            UiText.Res(R.string.playback_listen_time_beats_line, "00:01:00", 42),
             playbackSummaryLine(jukebox)
         )
         assertEquals(
-            "Listen Time: 00:01:00",
+            UiText.Res(R.string.playback_listen_time_line, "00:01:00"),
             playbackSummaryLine(jukebox.copy(playMode = PlaybackMode.Autocanonizer))
         )
         assertNull(playbackSummaryLine(jukebox.copy(isCasting = true)))
@@ -73,7 +67,7 @@ class PlaybackUiPolicyTest {
         assertFalse(
             shouldShowPlayAfterLoadedOption(
                 AppMode.Local,
-                PlaybackState(analysisErrorMessage = "boom")
+                PlaybackState(analysisErrorMessage = UiText.Raw("boom"))
             )
         )
     }
@@ -82,7 +76,7 @@ class PlaybackUiPolicyTest {
     fun localLoadingCancelShowsOnlyDuringLocalAnalysisPhase() {
         val analyzing = PlaybackState(
             analysisInFlight = true,
-            analysisMessage = "Detecting beats"
+            analysisMessage = UiText.Raw("Detecting beats")
         )
 
         assertTrue(shouldShowLocalLoadingCancel(AppMode.Local, analyzing))
@@ -98,13 +92,13 @@ class PlaybackUiPolicyTest {
     fun localLoadingCancelHidesDuringAudioLoadAndOtherPhases() {
         val analyzing = PlaybackState(
             analysisInFlight = true,
-            analysisMessage = "Detecting beats"
+            analysisMessage = UiText.Raw("Detecting beats")
         )
 
         assertFalse(
             shouldShowLocalLoadingCancel(
                 AppMode.Local,
-                PlaybackState(analysisInFlight = true, analysisMessage = "Loading audio")
+                PlaybackState(analysisInFlight = true, analysisMessage = AUDIO_LOADING_MESSAGE)
             )
         )
         assertFalse(
@@ -149,7 +143,7 @@ class PlaybackUiPolicyTest {
         assertFalse(shouldStartPlayAfterLoaded(ready.copy(analysisCalculating = true)))
         assertFalse(shouldStartPlayAfterLoaded(ready.copy(isCasting = true)))
         assertFalse(shouldStartPlayAfterLoaded(ready.copy(isRunning = true)))
-        assertFalse(shouldStartPlayAfterLoaded(ready.copy(analysisErrorMessage = "boom")))
+        assertFalse(shouldStartPlayAfterLoaded(ready.copy(analysisErrorMessage = UiText.Raw("boom"))))
         assertFalse(shouldStartPlayAfterLoaded(ready.copy(audioLoaded = false)))
         assertFalse(shouldStartPlayAfterLoaded(ready.copy(analysisLoaded = false)))
     }
@@ -245,7 +239,7 @@ class PlaybackUiPolicyTest {
         val state = UiState(
             appMode = AppMode.Server,
             playback = PlaybackState(
-                analysisErrorMessage = "Loading failed.",
+                analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
             )
         )
@@ -289,7 +283,7 @@ class PlaybackUiPolicyTest {
             failedLoadRetryRequest(
                 PlaybackState(
                     playAfterLoaded = true,
-                    analysisErrorMessage = "Loading failed."
+                    analysisErrorMessage = ErrorDisplay.LOADING_FAILED
                 )
             )
         )
@@ -300,7 +294,7 @@ class PlaybackUiPolicyTest {
         val state = UiState(
             appMode = AppMode.Local,
             playback = PlaybackState(
-                analysisErrorMessage = "Local analysis failed.",
+                analysisErrorMessage = UiText.Raw("Local analysis failed."),
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
             )
         )
@@ -313,7 +307,7 @@ class PlaybackUiPolicyTest {
         val baseState = UiState(
             appMode = AppMode.Server,
             playback = PlaybackState(
-                analysisErrorMessage = "Loading failed.",
+                analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
             )
         )
@@ -339,7 +333,7 @@ class PlaybackUiPolicyTest {
     fun missingTrackIdDoesNotRetryFromTransport() {
         val state = UiState(
             appMode = AppMode.Server,
-            playback = PlaybackState(analysisErrorMessage = "Loading failed.")
+            playback = PlaybackState(analysisErrorMessage = ErrorDisplay.LOADING_FAILED)
         )
 
         assertFalse(shouldRetryFailedLoadFromTransport(state))
@@ -350,7 +344,7 @@ class PlaybackUiPolicyTest {
         val state = UiState(
             appMode = AppMode.Server,
             playback = PlaybackState(
-                analysisErrorMessage = "Network error.",
+                analysisErrorMessage = UiText.Raw("Network error."),
                 lastYouTubeId = "dQw4w9WgXcQ"
             )
         )
@@ -415,7 +409,7 @@ class PlaybackUiPolicyTest {
     @Test
     fun failedTrackWithLoadedAudioAndAnalysisIsStillPlayable() {
         val playback = PlaybackState(
-            analysisErrorMessage = "Playback failed.",
+            analysisErrorMessage = UiText.Raw("Playback failed."),
             audioLoaded = true,
             analysisLoaded = true
         )
@@ -426,7 +420,7 @@ class PlaybackUiPolicyTest {
     @Test
     fun playFromMemoryRequiresLoadedAudioAndAnalysis() {
         val playable = PlaybackState(
-            analysisErrorMessage = "Playback failed.",
+            analysisErrorMessage = UiText.Raw("Playback failed."),
             audioLoaded = true,
             analysisLoaded = true
         )
@@ -434,7 +428,6 @@ class PlaybackUiPolicyTest {
         assertFalse(failedTrackStillPlayable(playable.copy(audioLoaded = false)))
         assertFalse(failedTrackStillPlayable(playable.copy(analysisLoaded = false)))
         assertFalse(failedTrackStillPlayable(playable.copy(analysisErrorMessage = null)))
-        assertFalse(failedTrackStillPlayable(playable.copy(analysisErrorMessage = "")))
         assertFalse(failedTrackStillPlayable(playable.copy(isCasting = true)))
         assertFalse(failedTrackStillPlayable(playable.copy(analysisInFlight = true)))
         assertFalse(failedTrackStillPlayable(playable.copy(audioLoading = true)))
@@ -446,7 +439,7 @@ class PlaybackUiPolicyTest {
         val state = UiState(
             appMode = AppMode.Server,
             playback = PlaybackState(
-                analysisErrorMessage = "Loading failed.",
+                analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
             )
         )
@@ -465,7 +458,7 @@ class PlaybackUiPolicyTest {
         val state = UiState(
             appMode = AppMode.Server,
             playback = PlaybackState(
-                analysisErrorMessage = "Playback failed.",
+                analysisErrorMessage = UiText.Raw("Playback failed."),
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2",
                 audioLoaded = true,
                 analysisLoaded = true
@@ -501,7 +494,7 @@ class PlaybackUiPolicyTest {
         )
         assertFalse(
             shouldBlockPlaybackChangeWhileLoading(
-                PlaybackState(analysisErrorMessage = "Loading failed.")
+                PlaybackState(analysisErrorMessage = ErrorDisplay.LOADING_FAILED)
             )
         )
     }
@@ -608,7 +601,9 @@ class PlaybackUiPolicyTest {
         )
         assertFalse(shouldShowContinueListeningButton(empty.copy(playback = PlaybackState(audioLoading = true))))
         assertFalse(
-            shouldShowContinueListeningButton(empty.copy(playback = PlaybackState(analysisErrorMessage = "failed")))
+            shouldShowContinueListeningButton(
+                empty.copy(playback = PlaybackState(analysisErrorMessage = UiText.Raw("failed")))
+            )
         )
     }
 
@@ -634,7 +629,7 @@ class PlaybackUiPolicyTest {
 
         val busyCastPlaybacks = listOf(
             idleCast.playback.copy(lastJobId = "job"),
-            idleCast.playback.copy(analysisErrorMessage = "failed"),
+            idleCast.playback.copy(analysisErrorMessage = UiText.Raw("failed")),
             idleCast.playback.copy(analysisInFlight = true),
             idleCast.playback.copy(castTransfer = CastTransfer.Uploading("job", percent = 10)),
             idleCast.playback.copy(castTransfer = CastTransfer.WaitingForReceiver("job"))

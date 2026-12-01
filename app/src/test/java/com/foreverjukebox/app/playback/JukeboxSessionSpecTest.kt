@@ -1,5 +1,8 @@
 package com.foreverjukebox.app.playback
 
+import com.foreverjukebox.app.R
+import com.foreverjukebox.app.ui.UiText
+import org.junit.Assert.assertNull
 import androidx.media3.common.Player
 import com.foreverjukebox.app.ui.JukeboxAudioMode
 import org.junit.Assert.assertEquals
@@ -19,8 +22,8 @@ class JukeboxSessionSpecTest {
         durationMs = 180_000L
     )
 
-    private val castPlaying = PlaybackSessionSurface.Cast(isPlaying = true, title = "T", artist = "A")
-    private val castPaused = PlaybackSessionSurface.Cast(isPlaying = false, title = "T", artist = "A")
+    private val castPlaying = PlaybackSessionSurface.Cast(isPlaying = true, title = UiText.Raw("T"), artist = "A")
+    private val castPaused = PlaybackSessionSurface.Cast(isPlaying = false, title = UiText.Raw("T"), artist = "A")
 
     private fun snapshot(
         surface: PlaybackSessionSurface,
@@ -54,8 +57,8 @@ class JukeboxSessionSpecTest {
         // and makes the system draw its spinner instead of a play button.
         assertTrue(spec.playWhenReady)
         assertFalse(spec.positionAdvances)
-        assertEquals("Loading - 40%", spec.title)
-        assertEquals("Forever Jukebox", spec.artist)
+        assertEquals(UiText.Res(R.string.notification_loading_progress, 40), spec.title)
+        assertEquals(DEFAULT_NOTIFICATION_TITLE, spec.artist)
         listOf(
             Player.COMMAND_PLAY_PAUSE,
             Player.COMMAND_STOP,
@@ -72,7 +75,7 @@ class JukeboxSessionSpecTest {
             pausedTrack
         )
 
-        assertEquals("Loading", spec.title)
+        assertEquals(LOADING_NOTIFICATION_TITLE, spec.title)
     }
 
     @Test
@@ -81,8 +84,8 @@ class JukeboxSessionSpecTest {
 
         assertEquals(Player.STATE_READY, spec.playbackState)
         assertFalse(spec.playWhenReady)
-        assertEquals("Loading Failed", spec.title)
-        assertEquals("Forever Jukebox", spec.artist)
+        assertEquals(LOAD_FAILED_NOTIFICATION_TITLE, spec.title)
+        assertEquals(DEFAULT_NOTIFICATION_TITLE, spec.artist)
         assertTrue(spec.commands.contains(Player.COMMAND_PLAY_PAUSE))
         // Stop is how a dismissal reaches the session.
         assertTrue(spec.commands.contains(Player.COMMAND_STOP))
@@ -113,8 +116,11 @@ class JukeboxSessionSpecTest {
         assertTrue(spec.playWhenReady)
         assertTrue(spec.positionAdvances)
         assertFalse(spec.suppressedByAudioFocus)
-        assertEquals("Track (nightcore)", spec.title)
-        assertEquals("Artist", spec.artist)
+        assertEquals(
+            UiText.Res(R.string.notification_title_audio_mode, "Track", UiText.Res(R.string.audio_modes_nightcore)),
+            spec.title
+        )
+        assertEquals(UiText.Raw("Artist"), spec.artist)
         assertEquals(180_000L, spec.durationMs)
         assertTrue(spec.showsArtwork)
         assertTrue(spec.commands.contains(Player.COMMAND_PLAY_PAUSE))
@@ -167,8 +173,8 @@ class JukeboxSessionSpecTest {
         )
 
         assertEquals(null, spec.durationMs)
-        assertEquals("Forever Jukebox", spec.title)
-        assertEquals("", spec.artist)
+        assertEquals(DEFAULT_NOTIFICATION_TITLE, spec.title)
+        assertNull(spec.artist)
     }
 
     @Test
@@ -191,13 +197,15 @@ class JukeboxSessionSpecTest {
     @Test
     fun castSurfaceReportsReceiverStateWithoutArtworkOrPosition() {
         val spec = resolveJukeboxSessionSpec(
-            snapshot(PlaybackSessionSurface.Cast(isPlaying = true, title = "Cast Track", artist = "Cast Artist")),
+            snapshot(
+                PlaybackSessionSurface.Cast(isPlaying = true, title = UiText.Raw("Cast Track"), artist = "Cast Artist")
+            ),
             pausedTrack
         )
 
         assertTrue(spec.playWhenReady)
-        assertEquals("Cast Track", spec.title)
-        assertEquals("Cast Artist", spec.artist)
+        assertEquals(UiText.Raw("Cast Track"), spec.title)
+        assertEquals(UiText.Raw("Cast Artist"), spec.artist)
         assertFalse(spec.showsArtwork)
         assertFalse(spec.reportsPosition)
         assertEquals(null, spec.durationMs)
@@ -205,14 +213,14 @@ class JukeboxSessionSpecTest {
     }
 
     @Test
-    fun castSurfaceFallsBackToAppNameForBlankTitle() {
+    fun castSurfaceFallsBackToAppNameForMissingTitle() {
         val spec = resolveJukeboxSessionSpec(
-            snapshot(PlaybackSessionSurface.Cast(isPlaying = false, title = " ", artist = null)),
+            snapshot(PlaybackSessionSurface.Cast(isPlaying = false, title = null, artist = null)),
             pausedTrack
         )
 
-        assertEquals("Forever Jukebox", spec.title)
-        assertEquals("", spec.artist)
+        assertEquals(DEFAULT_NOTIFICATION_TITLE, spec.title)
+        assertNull(spec.artist)
     }
 
     @Test
@@ -361,16 +369,19 @@ class JukeboxSessionSpecTest {
 
     @Test
     fun loadingNotificationTitleOmitsProgressUntilFirstBucket() {
-        assertEquals("Loading", loadingNotificationTitle(null))
-        assertEquals("Loading - 10%", loadingNotificationTitle(10))
-        assertEquals("Loading - 100%", loadingNotificationTitle(100))
+        assertEquals(LOADING_NOTIFICATION_TITLE, loadingNotificationTitle(null))
+        assertEquals(UiText.Res(R.string.notification_loading_progress, 10), loadingNotificationTitle(10))
+        assertEquals(UiText.Res(R.string.notification_loading_progress, 100), loadingNotificationTitle(100))
     }
 
     @Test
     fun localNotificationTitleFallsBackToAppNameAndTagsTheAudioMode() {
-        assertEquals("Forever Jukebox", localPlaybackNotificationTitle(null, JukeboxAudioMode.Off))
-        assertEquals("Forever Jukebox", localPlaybackNotificationTitle(" ", JukeboxAudioMode.Nightcore))
-        assertEquals("Track", localPlaybackNotificationTitle("Track", JukeboxAudioMode.Off))
-        assertEquals("Track (nightcore)", localPlaybackNotificationTitle("Track", JukeboxAudioMode.Nightcore))
+        assertEquals(DEFAULT_NOTIFICATION_TITLE, localPlaybackNotificationTitle(null, JukeboxAudioMode.Off))
+        assertEquals(DEFAULT_NOTIFICATION_TITLE, localPlaybackNotificationTitle(" ", JukeboxAudioMode.Nightcore))
+        assertEquals(UiText.Raw("Track"), localPlaybackNotificationTitle("Track", JukeboxAudioMode.Off))
+        assertEquals(
+            UiText.Res(R.string.notification_title_audio_mode, "Track", UiText.Res(R.string.audio_modes_nightcore)),
+            localPlaybackNotificationTitle("Track", JukeboxAudioMode.Nightcore)
+        )
     }
 }

@@ -127,7 +127,9 @@ private fun parseSupportedAudioModes(json: JsonArray?): List<AudioModeOption> {
             ?: return@forEach
         val label = option.stringValue("label")?.trim()?.takeIf { it.isNotBlank() }
             ?: return@forEach
-        parsed.putIfAbsent(wireValue, AudioModeOption(wireValue = wireValue, label = label))
+        // The receiver's label is English; a mode this app knows shows its own label.
+        val displayLabel = JukeboxAudioMode.fromWireValue(wireValue)?.let { UiText.Res(it.label) } ?: UiText.Raw(label)
+        parsed.putIfAbsent(wireValue, AudioModeOption(wireValue = wireValue, label = displayLabel))
     }
     return parsed.values.toList()
 }
@@ -240,26 +242,6 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
     val resolvedCastAudioModeIntensity = status.tuning?.audioModeIntensity
         ?: currentPlayback.castAudioModeIntensity
     val resolvedSupportedAudioModes = status.supportedAudioModes
-    val metadataBackfilled = (hasTitle && currentPlayback.trackTitle.isNullOrBlank()) ||
-        (hasArtist && currentPlayback.trackArtist.isNullOrBlank())
-    val audioModeChanged = resolvedCastAudioModeWireValue != currentPlayback.castAudioModeWireValue
-    val audioModeOptionsChanged = resolvedSupportedAudioModes != currentPlayback.castSupportedAudioModes
-    val displayTitle = if (
-        metadataBackfilled ||
-        currentPlayback.playTitle.isBlank() ||
-        audioModeChanged ||
-        audioModeOptionsChanged
-    ) {
-        buildCastPlaybackTitle(
-            title = resolvedTrackTitle,
-            artist = resolvedTrackArtist,
-            audioModeWireValue = resolvedCastAudioModeWireValue,
-            supportedAudioModes = resolvedSupportedAudioModes,
-            fallback = currentPlayback.playTitle
-        )
-    } else {
-        currentPlayback.playTitle
-    }
     val resolvedIsLoading = when (status.playbackState) {
         "loading" -> true
         "playing", "paused", "idle", "error" -> false
@@ -294,7 +276,7 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
         playMode = PlaybackMode.Jukebox,
         isRunning = resolvedIsRunning,
         isPaused = resolvedIsPaused,
-        playTitle = displayTitle,
+        hasDisplayTitle = currentPlayback.hasDisplayTitle || !resolvedTrackTitle.isNullOrBlank(),
         trackTitle = resolvedTrackTitle,
         trackArtist = resolvedTrackArtist,
         // Duration/beats/branches are per-track: carry the current value only while the status is
@@ -325,7 +307,7 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
         castPlaybackState = status.playbackState,
         lastJobId = resolvedLastJobId,
         analysisErrorMessage = if (status.error.isNotBlank()) {
-            ErrorDisplay.clean(status.error)
+            ErrorDisplay.cast(status.error, status.errorCode)
         } else {
             currentPlayback.analysisErrorMessage
         },
@@ -367,30 +349,6 @@ private fun resolveCastTuningState(
         deletedEdgeIds = tuning.deletedEdgeIds,
         anchor = tuning.anchor
     )
-}
-
-private fun buildCastPlaybackTitle(
-    title: String?,
-    artist: String?,
-    audioModeWireValue: String,
-    supportedAudioModes: List<AudioModeOption>,
-    fallback: String
-): String {
-    val baseTitle = title?.takeIf { it.isNotBlank() } ?: return fallback
-    val normalizedWireValue = audioModeWireValue.trim()
-    val audioModeLabel = supportedAudioModes
-        .firstOrNull { it.wireValue == normalizedWireValue }
-        ?.label
-    val titledMode = if (isAudioModeOff(normalizedWireValue) || audioModeLabel.isNullOrBlank()) {
-        baseTitle
-    } else {
-        "$baseTitle ($audioModeLabel)"
-    }
-    return if (artist.isNullOrBlank()) {
-        titledMode
-    } else {
-        "$titledMode — $artist"
-    }
 }
 
 private fun parseCreatedAtEpochMs(createdAt: String?): Long? {

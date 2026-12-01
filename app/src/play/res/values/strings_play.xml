@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$d: the current step number; %2$d: the number of steps in the tour. Upper case is a style choice: use upper case where the language has case. -->
+    <string name="play_onboarding_step_counter">STEP %1$d OF %2$d</string>
+    <string name="play_onboarding_skip_tour">Skip tour</string>
+    <!-- Button on the last step of a tour; it closes the tour. -->
+    <string name="play_onboarding_got_it">Got it</string>
+    <!-- Button that goes to the next step of a tour. -->
+    <string name="play_onboarding_next">Next</string>
+    <!-- %1$s: a button name, for example Tune, shown in bold; %2$s: what that button does. -->
+    <string name="play_onboarding_callout_line">%1$s: %2$s</string>
+</resources>

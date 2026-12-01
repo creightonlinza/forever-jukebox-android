@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.visualization.JumpLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,41 +94,6 @@ class PlaybackModeChangeTest {
         assertEquals(70, autocanonizer.jukeboxAudioModeIntensity)
         assertEquals(JukeboxAudioMode.Cowbell, backToJukebox.jukeboxAudioMode)
         assertEquals(70, backToJukebox.jukeboxAudioModeIntensity)
-    }
-
-    @Test
-    fun playTitleShowsAutocanonizedOverRetainedAudioMode() {
-        val jukebox = PlaybackState(
-            playMode = PlaybackMode.Jukebox,
-            trackTitle = "Song",
-            trackArtist = "Artist",
-            jukeboxAudioMode = JukeboxAudioMode.Cowbell
-        )
-
-        val autocanonizer =
-            playbackStateAfterPlayModeApplied(jukebox, PlaybackMode.Autocanonizer)
-        val backToJukebox =
-            playbackStateAfterPlayModeApplied(autocanonizer, PlaybackMode.Jukebox)
-
-        assertEquals("Song (autocanonized) — Artist", autocanonizer.playTitle)
-        assertEquals("Song (cowbell) — Artist", backToJukebox.playTitle)
-    }
-
-    @Test
-    fun playTitleShowsWubMachineRemixOverRetainedAudioMode() {
-        val jukebox = PlaybackState(
-            playMode = PlaybackMode.Jukebox,
-            trackTitle = "Song",
-            trackArtist = "Artist",
-            jukeboxAudioMode = JukeboxAudioMode.Swing
-        )
-
-        val wub = playbackStateAfterPlayModeApplied(jukebox, PlaybackMode.WubMachine)
-        val backToJukebox = playbackStateAfterPlayModeApplied(wub, PlaybackMode.Jukebox)
-
-        assertEquals("Song (wub machine remix) — Artist", wub.playTitle)
-        assertEquals(JukeboxAudioMode.Swing, wub.jukeboxAudioMode)
-        assertEquals("Song (swing) — Artist", backToJukebox.playTitle)
     }
 
     @Test

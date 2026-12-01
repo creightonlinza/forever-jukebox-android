@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,13 +10,6 @@ import org.junit.Test
 class ErrorDisplayTest {
 
     @Test
-    fun cleanStripsRepeatedErrorPrefixesAndCollapsesWhitespace() {
-        val message = ErrorDisplay.clean("Error: ERROR: Unable   to\n download video data.")
-
-        assertEquals("Unable to download video data.", message)
-    }
-
-    @Test
     fun formatUsesSoundCloudFetchFailureForDownloadUnavailable() {
         val message = ErrorDisplay.format(
             raw = "Error: ERROR: Unable to download video data.",
@@ -23,7 +17,7 @@ class ErrorDisplayTest {
             sourceProvider = "soundcloud"
         )
 
-        assertEquals("SoundCloud fetch failed.", message)
+        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "SoundCloud"), message)
     }
 
     @Test
@@ -33,7 +27,7 @@ class ErrorDisplayTest {
             sourceProvider = "bandcamp"
         )
 
-        assertEquals("Bandcamp fetch failed.", message)
+        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "Bandcamp"), message)
     }
 
     @Test
@@ -42,18 +36,49 @@ class ErrorDisplayTest {
             raw = "ERROR: No beats or downbeats were detected in this track."
         )
 
-        assertEquals("No beats or downbeats were detected in this track.", message)
+        assertEquals(UiText.Raw("No beats or downbeats were detected in this track."), message)
     }
 
     @Test
-    fun formatPreservesTrackTooLongMessageWithoutPrefix() {
+    fun formatMapsTrackTooLongCodeToAppTextWithTheServerLimit() {
         val message = ErrorDisplay.format(
-            raw = "Error: Track is too long. Maximum supported length is 20 minutes.",
+            raw = "Error: Sorry, the max track length for this server is 20 minutes.",
             errorCode = "track_too_long",
             sourceProvider = "youtube"
         )
 
-        assertEquals("Track is too long. Maximum supported length is 20 minutes.", message)
+        assertEquals(UiText.Res(R.string.error_search_max_track_length, "20"), message)
+        assertEquals(
+            UiText.Res(R.string.error_track_too_long),
+            ErrorDisplay.format(
+                raw = "ERROR: This track exceeds the server length limit.",
+                errorCode = "track_too_long"
+            )
+        )
+    }
+
+    @Test
+    fun castKeepsSenderTextForUnknownCodesAndMapsKnownOnes() {
+        assertEquals(UiText.Raw("Failed to apply tuning"), ErrorDisplay.cast("Failed to apply tuning", null))
+        assertEquals(
+            UiText.Plural(R.plurals.cast_track_too_long_minutes, 7),
+            ErrorDisplay.cast(
+                "Sorry, tracks longer than 7 minutes cannot be cast due to Chromecast memory limitations.",
+                "cast_track_too_long"
+            )
+        )
+        assertEquals(
+            UiText.Res(R.string.cast_device_unsupported),
+            ErrorDisplay.cast(
+                "Sorry, this Chromecast device does not meet minimum memory requirements.",
+                "cast_device_unsupported"
+            )
+        )
+        // The receiver already turned a fetch failure into "<Source> fetch failed."; that text stays.
+        assertEquals(
+            UiText.Raw("SoundCloud fetch failed."),
+            ErrorDisplay.cast("SoundCloud fetch failed.", "download_unavailable")
+        )
     }
 
     @Test
@@ -64,7 +89,7 @@ class ErrorDisplayTest {
             sourceProvider = "youtube"
         )
 
-        assertEquals(ErrorDisplay.YOUTUBE_BLOCKED_MESSAGE, failure.message)
+        assertEquals(ErrorDisplay.YOUTUBE_BLOCKED, failure.message)
         assertTrue(failure.retryBlocked)
     }
 
@@ -75,7 +100,7 @@ class ErrorDisplayTest {
             errorCode = "youtube_unreachable"
         )
 
-        assertEquals(ErrorDisplay.YOUTUBE_BLOCKED_MESSAGE, failure.message)
+        assertEquals(ErrorDisplay.YOUTUBE_BLOCKED, failure.message)
         assertTrue(failure.retryBlocked)
     }
 
@@ -87,7 +112,7 @@ class ErrorDisplayTest {
             sourceProvider = "soundcloud"
         )
 
-        assertEquals("SoundCloud fetch failed.", failure.message)
+        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "SoundCloud"), failure.message)
         assertFalse(failure.retryBlocked)
     }
 
@@ -99,7 +124,7 @@ class ErrorDisplayTest {
             sourceProvider = "upload"
         )
 
-        assertEquals("Loading failed.", failure.message)
+        assertEquals(ErrorDisplay.LOADING_FAILED, failure.message)
         assertFalse(failure.retryBlocked)
     }
 
@@ -111,7 +136,7 @@ class ErrorDisplayTest {
             sourceProvider = "youtube"
         )
 
-        assertEquals("YouTube fetch failed.", message)
+        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "YouTube"), message)
     }
 
     @Test
@@ -121,20 +146,13 @@ class ErrorDisplayTest {
             sourceProvider = "youtube"
         )
 
-        assertEquals("YouTube fetch failed.", message)
+        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "YouTube"), message)
         assertFalse(
             ErrorDisplay.describe(
-                raw = ErrorDisplay.YOUTUBE_BLOCKED_MESSAGE,
+                raw = "YouTube is temporarily blocking this server. Please try again later.",
                 sourceProvider = "youtube"
             ).retryBlocked
         )
-    }
-
-    @Test
-    fun cleanUsesCallerFallbackForBlankError() {
-        val message = ErrorDisplay.clean(" \n\t ", fallback = "Load failed.")
-
-        assertEquals("Load failed.", message)
     }
 
     @Test

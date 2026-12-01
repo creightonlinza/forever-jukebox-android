@@ -1,0 +1,24 @@
+<resources>
+    <string name="onboarding_entry_tracks_title">Suas faixas analisadas</string>
+    <string name="onboarding_entry_tracks_body">Todas as faixas que você analisa ficam salvas aqui. Toque em uma para ouvir de novo ou mantenha pressionada para adicioná-la à sua playlist.</string>
+    <string name="onboarding_entry_add_audio_title">Carregue uma faixa</string>
+    <string name="onboarding_entry_add_audio_body">Toque em Adicionar áudio e escolha uma música deste dispositivo. O app encontra as batidas dela e cria uma versão infinita e cheia de ramificações.</string>
+    <string name="onboarding_playback_mode_title">Troque o modo de reprodução</string>
+    <string name="onboarding_playback_mode_body">O Jukebox salta entre batidas parecidas para sempre. Abra este menu para usar o Autocanonizer ou a Wub Machine.</string>
+    <string name="onboarding_playback_viz_title">Mude a visualização</string>
+    <string name="onboarding_playback_viz_body">Escolha como as batidas e ramificações são desenhadas. Toque em qualquer batida para pular a reprodução até ela.</string>
+    <string name="onboarding_playback_tools_title">Ferramentas da faixa</string>
+    <string name="onboarding_playback_tools_body">Estas ferramentas atuam na faixa carregada.</string>
+    <string name="onboarding_tools_tune_description">com que frequência a faixa salta, a que distância e quais ramificações ela segue</string>
+    <string name="onboarding_tools_info_description">a duração da faixa e as batidas e ramificações encontradas pela análise</string>
+    <string name="onboarding_tools_export">Exportar</string>
+    <string name="onboarding_tools_export_description">salvar a versão infinita como um arquivo de áudio</string>
+    <string name="onboarding_tuning_threshold_title">Similaridade das ramificações</string>
+    <string name="onboarding_tuning_threshold_body">Quão parecidas duas batidas precisam soar para haver uma ramificação entre elas. Valores mais altos encontram mais ramificações; valores mais baixos mantêm só as correspondências mais próximas.</string>
+    <string name="onboarding_tuning_min_jump_title">Distância mínima do salto</string>
+    <string name="onboarding_tuning_min_jump_body">Ignora as ramificações mais curtas que essa fração da faixa, para que cada salto vá mais longe.</string>
+    <string name="onboarding_tuning_branch_probability_title">Probabilidade de ramificação</string>
+    <string name="onboarding_tuning_branch_probability_body">A chance de um salto em cada ponto de ramificação. Ela começa no valor mínimo depois de um salto e sobe até o máximo conforme a Velocidade da rampa de ramificação.</string>
+    <string name="onboarding_tuning_audio_modes_title">Modos de áudio</string>
+    <string name="onboarding_tuning_audio_modes_body">Efeitos como Nightcore, Vaporwave e Áudio 8D, aplicados enquanto a faixa toca.</string>
+</resources>

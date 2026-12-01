@@ -1,8 +1,11 @@
 package com.foreverjukebox.app.ui.loading
 
+import androidx.annotation.StringRes
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.engine.RandomMode
 import com.foreverjukebox.app.local.LocalAnalysisStage
 import com.foreverjukebox.app.engine.createRng
+import com.foreverjukebox.app.ui.UiText
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -13,47 +16,47 @@ import kotlin.math.sin
 // Port of forever-jukebox packages/shared/src/ui/LoadingProgress.tsx and jobProgress.ts: keep the
 // constants, step lists and rules in step with the web.
 
-enum class LoadingStepId(val label: String, val weight: Int) {
-    Pending("Loading\u2026", 1),
-    Fetch("Fetching audio", 10),
-    Queued("Queued", 0),
-    Beats("Detecting beats", 55),
-    Features("Extracting features", 25),
-    Track("Spinning up the track", 10),
-    Swing("Adding swing", 1),
-    Samples("Loading samples", 1),
-    Remix("Building remix", 1)
+enum class LoadingStepId(@param:StringRes val label: Int, val weight: Int) {
+    Pending(R.string.loading_pending, 1),
+    Fetch(R.string.loading_fetch, 10),
+    Queued(R.string.loading_queued, 0),
+    Beats(R.string.loading_beats, 55),
+    Features(R.string.loading_features, 25),
+    Track(R.string.loading_track, 10),
+    Swing(R.string.loading_swing, 1),
+    Samples(R.string.loading_samples, 1),
+    Remix(R.string.loading_remix, 1)
 }
 
 // Beats include decoding the audio. Track builds the analysis output and cues up the track; it ends
 // every analysis and is the whole task for an already analyzed track. Only an analysis shows the ring;
 // mode renders queue behind the load of the same track.
 enum class LoadingTask(
-    val title: String,
+    @param:StringRes val title: Int,
     val steps: List<LoadingStepId>,
     val ring: Boolean = false,
     val mode: Boolean = false
 ) {
     ServerAnalysis(
-        "Analyzing track",
+        R.string.loading_analyzing,
         listOf(LoadingStepId.Fetch, LoadingStepId.Queued, LoadingStepId.Beats, LoadingStepId.Features, LoadingStepId.Track),
         ring = true
     ),
     LocalAnalysis(
-        "Analyzing track",
+        R.string.loading_analyzing,
         listOf(LoadingStepId.Beats, LoadingStepId.Features, LoadingStepId.Track),
         ring = true
     ),
-    Track("Loading track", listOf(LoadingStepId.Track)),
+    Track(R.string.loading_loading_track, listOf(LoadingStepId.Track)),
 
     // A load waiting for its first reply, before the app knows which steps it has.
-    Pending("Loading track", listOf(LoadingStepId.Pending)),
-    Swing("Preparing Swing mode", listOf(LoadingStepId.Swing), mode = true),
-    WubMachine("Building the Wub Machine remix", listOf(LoadingStepId.Remix), mode = true),
+    Pending(R.string.loading_loading_track, listOf(LoadingStepId.Pending)),
+    Swing(R.string.playback_preparing_swing, listOf(LoadingStepId.Swing), mode = true),
+    WubMachine(R.string.playback_preparing_wub_machine, listOf(LoadingStepId.Remix), mode = true),
 
     // The samples step shows only when the render really loads them.
     WubMachineWithSamples(
-        "Building the Wub Machine remix",
+        R.string.playback_preparing_wub_machine,
         listOf(LoadingStepId.Samples, LoadingStepId.Remix),
         mode = true
     )
@@ -65,7 +68,7 @@ data class LoadingStep(
     val activeId: LoadingStepId,
     // 0..1 within the step; null when the step reports no progress.
     val progress: Float? = null,
-    val message: String? = null
+    val message: UiText? = null
 )
 
 // What the screen reports about one load. `key` identifies the track; `finished` means the real work is done.
@@ -74,7 +77,7 @@ data class LiveLoading(
     val key: String,
     val activeId: LoadingStepId,
     val progress: Float?,
-    val message: String?,
+    val message: UiText?,
     val finished: Boolean
 )
 
@@ -204,8 +207,8 @@ fun localLoadingStep(stage: LocalAnalysisStage, progress: Float?): LoadingStep {
     }
 }
 
-fun queuedMessage(ahead: Int?): String {
-    return if (ahead == null) "Queued • Next in line" else "Queued • $ahead ahead of you"
+fun queuedMessage(ahead: Int?): UiText {
+    return ahead?.let { UiText.Plural(R.plurals.status_queued_ahead, it) } ?: UiText.Res(R.string.status_queued_next)
 }
 
 fun serverJobLoadingStep(status: String, progress: Double?, serverMessage: String?): LoadingStep {

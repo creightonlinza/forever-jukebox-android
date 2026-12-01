@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.ui
 
+import androidx.annotation.StringRes
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.ui.loading.LoadingStep
 import com.foreverjukebox.app.autocanonizer.AutocanonizerData
 import com.foreverjukebox.app.BuildConfig
@@ -47,17 +49,15 @@ enum class SearchPanelTab {
     Upload
 }
 
-enum class PlaybackMode(val label: String) {
-    Jukebox("Jukebox"),
-    Autocanonizer("Autocanonizer"),
-    WubMachine("Wub Machine")
+enum class PlaybackMode(@param:StringRes val label: Int) {
+    Jukebox(R.string.playback_jukebox),
+    Autocanonizer(R.string.playback_autocanonizer),
+    WubMachine(R.string.playback_wub_machine)
 }
 
 /** Order of the play-mode menus, matching the web app's select. */
 val playModeMenuOrder: List<PlaybackMode> =
     listOf(PlaybackMode.Jukebox, PlaybackMode.Autocanonizer, PlaybackMode.WubMachine)
-
-const val WUB_MACHINE_LOOP_LABEL = "Loop the track"
 
 // Jukebox is the implicit default and maps to null so untagged/legacy tracks fall
 // back to jukebox on the way back in; the other modes are persisted explicitly.
@@ -77,22 +77,22 @@ fun FavoritePlayMode?.toPlaybackMode(): PlaybackMode = when (this) {
 
 enum class JukeboxAudioMode(
     val wireValue: String,
-    val label: String,
+    @param:StringRes val label: Int,
     val playbackRate: Double,
     val nativeModeCode: Int,
     val supportsIntensity: Boolean = false
 ) {
-    Off("off", "Off", 1.0, 0),
-    Nightcore("nightcore", "Nightcore", 1.2, 1, supportsIntensity = true),
-    Daycore("daycore", "Daycore", 0.8, 2, supportsIntensity = true),
-    Vaporwave("vaporwave", "Vaporwave", 0.65, 3, supportsIntensity = true),
-    EightD("eight_d", "8D Audio", 1.0, 4),
-    Lofi("lofi", "Lofi", 1.0, 5),
-    EightBit("eight_bit", "8-Bit", 1.0, 6),
-    Underwater("underwater", "Underwater", 1.0, 7),
-    Cathedral("cathedral", "Cathedral", 1.0, 8),
-    Cowbell("cowbell", "More Cowbell", 1.0, 9),
-    Swing("swing", "Swing", 1.0, 10);
+    Off("off", R.string.common_off, 1.0, 0),
+    Nightcore("nightcore", R.string.audio_modes_nightcore, 1.2, 1, supportsIntensity = true),
+    Daycore("daycore", R.string.audio_modes_daycore, 0.8, 2, supportsIntensity = true),
+    Vaporwave("vaporwave", R.string.audio_modes_vaporwave, 0.65, 3, supportsIntensity = true),
+    EightD("eight_d", R.string.audio_modes_eight_d, 1.0, 4),
+    Lofi("lofi", R.string.audio_modes_lofi, 1.0, 5),
+    EightBit("eight_bit", R.string.audio_modes_eight_bit, 1.0, 6),
+    Underwater("underwater", R.string.audio_modes_underwater, 1.0, 7),
+    Cathedral("cathedral", R.string.audio_modes_cathedral, 1.0, 8),
+    Cowbell("cowbell", R.string.audio_modes_cowbell, 1.0, 9),
+    Swing("swing", R.string.audio_modes_swing, 1.0, 10);
 
     companion object {
         fun fromWireValue(value: String?): JukeboxAudioMode? {
@@ -133,20 +133,20 @@ object AudioModeIntensity {
 
 data class AudioModeOption(
     val wireValue: String,
-    val label: String
+    val label: UiText
 )
 
 val localAudioModeOptions: List<AudioModeOption> = JukeboxAudioMode.entries.map {
-    AudioModeOption(wireValue = it.wireValue, label = it.label)
+    AudioModeOption(wireValue = it.wireValue, label = UiText.Res(it.label))
 }
 
-enum class SleepTimerOption(val label: String, val durationMs: Long?) {
-    Off("Off", null),
-    Minutes15("15 minutes", 15L * 60L * 1000L),
-    Minutes30("30 minutes", 30L * 60L * 1000L),
-    Minutes45("45 minutes", 45L * 60L * 1000L),
-    Hour1("1 hour", 60L * 60L * 1000L),
-    Hours2("2 hours", 2L * 60L * 60L * 1000L)
+enum class SleepTimerOption(val label: UiText, val durationMs: Long?) {
+    Off(UiText.Res(R.string.sleep_timer_off), null),
+    Minutes15(UiText.Res(R.string.sleep_timer_minutes, 15), 15L * 60L * 1000L),
+    Minutes30(UiText.Res(R.string.sleep_timer_minutes, 30), 30L * 60L * 1000L),
+    Minutes45(UiText.Res(R.string.sleep_timer_minutes, 45), 45L * 60L * 1000L),
+    Hour1(UiText.Res(R.string.sleep_timer_one_hour), 60L * 60L * 1000L),
+    Hours2(UiText.Res(R.string.sleep_timer_two_hours), 2L * 60L * 60L * 1000L)
 }
 
 data class SleepTimerUiState(
@@ -159,7 +159,7 @@ data class ExportUiState(
     val isExporting: Boolean = false,
     val progressPercent: Int = 0,
     val completedFileName: String? = null,
-    val errorMessage: String? = null
+    val errorMessage: UiText? = null
 )
 
 data class UiState(
@@ -172,7 +172,7 @@ data class UiState(
     val localSelectedFileName: String? = null,
     val localAnalysisJsonPath: String? = null,
     val localCachedTracks: List<LocalCachedTrack> = emptyList(),
-    val localCachedTrackErrorMessage: String? = null,
+    val localCachedTrackErrorMessage: UiText? = null,
     val localAnalysisSortKey: FavoriteSortKey = FavoriteSortKey.Title,
     val localAnalysisSortDirection: FavoriteSortDirection = FavoriteSortDirection.Ascending,
     val themeMode: ThemeMode = DefaultThemeMode,
@@ -197,7 +197,7 @@ data class UiState(
     val feedbackForm: FeedbackForm? = null,
     val loadingAudioFeedbackEnabled: Boolean = false,
     val castDebugOverlayEnabled: Boolean = false,
-    val trackLengthLimitErrorMessage: String? = null,
+    val trackLengthLimitErrorMessage: UiText? = null,
     val favoritesSyncLoading: Boolean = false,
     val listenFavoriteToggleInFlight: Boolean = false,
     val versionUpdatePrompt: VersionUpdatePrompt? = null,
@@ -235,7 +235,7 @@ data class VersionUpdatePrompt(
 
 data class WhatsNewPrompt(
     val versionCode: Int,
-    val title: String,
+    val title: UiText,
     val bullets: List<String>
 )
 
@@ -243,20 +243,20 @@ data class SearchState(
     val query: String = "",
     val topSongs: List<RemoteSongItem> = emptyList(),
     val topSongsLoading: Boolean = false,
-    val topSongsErrorMessage: String? = null,
+    val topSongsErrorMessage: UiText? = null,
     val trendingSongs: List<RemoteSongItem> = emptyList(),
     val trendingSongsLoading: Boolean = false,
-    val trendingSongsErrorMessage: String? = null,
+    val trendingSongsErrorMessage: UiText? = null,
     val recentSongs: List<RemoteSongItem> = emptyList(),
     val recentSongsLoading: Boolean = false,
-    val recentSongsErrorMessage: String? = null,
+    val recentSongsErrorMessage: UiText? = null,
     val spotifyResults: List<RemoteMusicSearchItem> = emptyList(),
     val spotifyLoading: Boolean = false,
     val videoMatches: List<RemoteVideoSearchItem> = emptyList(),
     val youtubeLoading: Boolean = false,
     val pendingTrackName: String? = null,
     val pendingTrackArtist: String? = null,
-    val urlErrorMessage: String? = null
+    val urlErrorMessage: UiText? = null
 )
 
 data class AutocanonizerUiState(
@@ -298,8 +298,8 @@ data class PlaybackState(
     val jukeboxAudioModeIntensity: Int = AudioModeIntensity.DEFAULT,
     val canonizerFinishOutSong: Boolean = false,
     val analysisProgress: Int? = null,
-    val analysisMessage: String? = null,
-    val analysisErrorMessage: String? = null,
+    val analysisMessage: UiText? = null,
+    val analysisErrorMessage: UiText? = null,
     // Set with each surfaced error: the failure is one an immediate retry cannot fix.
     val analysisErrorRetryBlocked: Boolean = false,
     val analysisInFlight: Boolean = false,
@@ -311,7 +311,8 @@ data class PlaybackState(
     val loadingShown: Boolean = false,
     // Bumped for every new track, so the loading screen can tell one track's load from the next.
     val loadSerial: Int = 0,
-    val playTitle: String = "",
+    // True once a load has a title; a cast load sets it even untitled, so the cast notification shows "Unknown".
+    val hasDisplayTitle: Boolean = false,
     val audioLoaded: Boolean = false,
     val analysisLoaded: Boolean = false,
     // True once the player holds a swung copy of the loaded track.
@@ -551,7 +552,7 @@ fun shouldShowLocalLoadingCancel(mode: AppMode?, playback: PlaybackState): Boole
     return mode == AppMode.Local &&
         playback.analysisInFlight &&
         !playback.audioLoading &&
-        playback.analysisMessage != "Loading audio"
+        playback.analysisMessage != AUDIO_LOADING_MESSAGE
 }
 
 fun shouldShowPlayAfterLoadedOption(mode: AppMode?, playback: PlaybackState): Boolean {
@@ -566,7 +567,7 @@ fun shouldStartPlayAfterLoaded(playback: PlaybackState): Boolean {
         playback.audioLoaded &&
         playback.analysisLoaded &&
         !playback.isLoading() &&
-        playback.analysisErrorMessage.isNullOrBlank() &&
+        playback.analysisErrorMessage == null &&
         !playback.isPreparingRenderedAudio() &&
         !playback.isRunning
 }
@@ -661,7 +662,7 @@ fun PlaybackState.retryTrackIdOrNull(): String? {
 fun shouldRetryFailedLoadFromTransport(state: UiState): Boolean {
     return BuildConfig.SERVER_MODE_AVAILABLE &&
         state.appMode == AppMode.Server &&
-        !state.playback.analysisErrorMessage.isNullOrBlank() &&
+        state.playback.analysisErrorMessage != null &&
         !state.playback.isTrackLoading() &&
         !state.playback.retryTrackIdOrNull().isNullOrBlank()
 }
@@ -684,7 +685,7 @@ fun shouldOfferInAppLoadRetry(state: UiState): Boolean {
  * [shouldRetryFailedLoadFromTransport]'s call.
  */
 fun failedTrackStillPlayable(playback: PlaybackState): Boolean {
-    return !playback.analysisErrorMessage.isNullOrBlank() &&
+    return playback.analysisErrorMessage != null &&
         !playback.isCasting &&
         playback.audioLoaded &&
         playback.analysisLoaded &&
@@ -783,7 +784,7 @@ fun shouldShowFullscreenVisualization(playback: PlaybackState): Boolean {
     return !playback.isCasting &&
         playback.audioLoaded &&
         playback.analysisLoaded &&
-        playback.analysisErrorMessage.isNullOrBlank()
+        playback.analysisErrorMessage == null
 }
 
 fun stateAfterFullscreenVisualizationOpen(current: UiState): UiState {
@@ -833,7 +834,7 @@ fun PlaybackState.castControlsReady(): Boolean {
         hasCastTrack() &&
         castTransfer == null &&
         castPlaybackState != "loading" &&
-        analysisErrorMessage.isNullOrBlank()
+        analysisErrorMessage == null
 }
 
 fun shouldShowPlaybackTransport(playback: PlaybackState): Boolean {
@@ -842,8 +843,8 @@ fun shouldShowPlaybackTransport(playback: PlaybackState): Boolean {
 
 /** What the cast screen's status area should show; null renders the idle cast content. */
 sealed interface CastScreenStatus {
-    data class Failed(val message: String, val canRetry: Boolean) : CastScreenStatus
-    data class Analyzing(val progress: Int?, val message: String?, val showCancel: Boolean) : CastScreenStatus
+    data class Failed(val message: UiText, val canRetry: Boolean) : CastScreenStatus
+    data class Analyzing(val progress: Int?, val message: UiText, val showCancel: Boolean) : CastScreenStatus
     data class Uploading(val percent: Int?) : CastScreenStatus
     data object WaitingForReceiver : CastScreenStatus
 }
@@ -851,7 +852,7 @@ sealed interface CastScreenStatus {
 fun resolveCastScreenStatus(mode: AppMode?, playback: PlaybackState): CastScreenStatus? {
     if (!playback.isCasting) return null
     val error = playback.analysisErrorMessage
-    if (!error.isNullOrBlank()) {
+    if (error != null) {
         // Retry only makes sense for errors from the cast pipeline (upload/pull/receiver), which
         // set castPlaybackState = "error"; local analysis failures have nothing to re-send.
         return CastScreenStatus.Failed(error, canRetry = playback.castPlaybackState == "error")
@@ -860,9 +861,9 @@ fun resolveCastScreenStatus(mode: AppMode?, playback: PlaybackState): CastScreen
         return CastScreenStatus.Analyzing(
             progress = playback.analysisProgress,
             message = if (playback.analysisCalculating) {
-                "Calculating pathways"
+                UiText.Res(R.string.loading_calculating_pathways)
             } else {
-                playback.analysisMessage ?: "Processing audio"
+                playback.analysisMessage ?: UiText.Res(R.string.loading_processing_audio)
             },
             showCancel = shouldShowLocalLoadingCancel(mode, playback)
         )
@@ -888,17 +889,14 @@ fun PlaybackState.shouldShowCastNotification(): Boolean {
     if (isRunning) return true
     if (!trackTitle.isNullOrBlank() || !trackArtist.isNullOrBlank()) return true
     if (!shareTrackIdOrNull().isNullOrBlank()) return true
-    return playTitle.isNotBlank()
+    return hasDisplayTitle
 }
 
-fun PlaybackState.castNotificationTitle(): String? {
-    val title = trackTitle?.takeIf { it.isNotBlank() }
-    if (title != null) {
-        return title
-    }
-    val fallback = playTitle.takeIf { it.isNotBlank() } ?: return null
-    val split = fallback.substringBefore(" — ").trim()
-    return split.ifBlank { fallback }
+// A cast load with no track title shows "Unknown" until the receiver reports one.
+fun PlaybackState.castNotificationTitle(): UiText? = when {
+    !trackTitle.isNullOrBlank() -> UiText.Raw(trackTitle)
+    hasDisplayTitle -> UiText.Res(R.string.common_unknown)
+    else -> null
 }
 
 fun shouldCancelLocalAnalysisOnTabChange(
@@ -970,7 +968,7 @@ fun stateAfterCastAnalysisCancel(current: UiState): UiState {
             analysisCalculating = false,
             trackTitle = null,
             trackArtist = null,
-            playTitle = ""
+            hasDisplayTitle = false
         )
     )
 }
@@ -980,7 +978,7 @@ fun stateAfterCastAnalysisCancel(current: UiState): UiState {
  * receiver discarded the track, so the cast screen resets to its idle no-track content instead of
  * showing the same message a second time as a Failed status.
  */
-fun stateAfterCastTrackRejection(current: UiState, message: String): UiState {
+fun stateAfterCastTrackRejection(current: UiState, message: UiText): UiState {
     val cleared = stateAfterCastAnalysisCancel(current)
     return cleared.copy(
         playback = cleared.playback.copy(

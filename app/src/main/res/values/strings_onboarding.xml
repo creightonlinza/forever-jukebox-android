@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_entry_tracks_title">Your analyzed tracks</string>
+    <string name="onboarding_entry_tracks_body">Every track you analyze is saved here. Tap one to play it again, or long-press it to add it to your playlist.</string>
+    <string name="onboarding_entry_add_audio_title">Load a track</string>
+    <!-- "Add Audio" is the label of the button that opens the file picker; use the same text as that button. -->
+    <string name="onboarding_entry_add_audio_body">Tap Add Audio and pick a song on this device. The app finds its beats and builds an endless, branching version of it.</string>
+
+    <string name="onboarding_playback_mode_title">Switch playback modes</string>
+    <!-- Jukebox, Autocanonizer and Wub Machine are playback mode names. Keep Autocanonizer and Wub Machine in English. -->
+    <string name="onboarding_playback_mode_body">Jukebox jumps between similar beats forever. Open this menu for Autocanonizer or Wub Machine.</string>
+    <string name="onboarding_playback_viz_title">Change the visualization</string>
+    <string name="onboarding_playback_viz_body">Pick how the beats and branches are drawn. Tap any beat to jump playback to it.</string>
+    <string name="onboarding_playback_tools_title">Track tools</string>
+    <string name="onboarding_playback_tools_body">These tools work on the track that is loaded.</string>
+    <!-- Follows the Tune button name and a colon, so it starts in lower case. -->
+    <string name="onboarding_tools_tune_description">how often the track jumps, how far, and which branches it takes</string>
+    <!-- Follows the Info button name and a colon, so it starts in lower case. -->
+    <string name="onboarding_tools_info_description">track length, and the beats and branches the analysis found</string>
+    <!-- Short name of the icon button that saves the track as an audio file. -->
+    <string name="onboarding_tools_export">Export</string>
+    <!-- Follows the Export button name and a colon, so it starts in lower case. -->
+    <string name="onboarding_tools_export_description">save the endless version as an audio file</string>
+
+    <string name="onboarding_tuning_threshold_title">Branch similarity</string>
+    <string name="onboarding_tuning_threshold_body">How alike two beats must sound to branch between them. Higher finds more branches; lower keeps only the closest matches.</string>
+    <string name="onboarding_tuning_min_jump_title">Minimum jump distance</string>
+    <string name="onboarding_tuning_min_jump_body">Leaves out branches shorter than this share of the track, so every jump travels further.</string>
+    <string name="onboarding_tuning_branch_probability_title">Branch probability</string>
+    <!-- "Branch Ramp Speed" is the label of a tuning slider; use the same text as that slider. -->
+    <string name="onboarding_tuning_branch_probability_body">The chance of a jump at each branch point. It starts at the low end after a jump and climbs to the high end at the Branch Ramp Speed.</string>
+    <string name="onboarding_tuning_audio_modes_title">Audio modes</string>
+    <!-- Nightcore, Vaporwave and 8D Audio are audio mode names; use the same names as the audio mode list. Keep Nightcore in English. -->
+    <string name="onboarding_tuning_audio_modes_body">Effects such as Nightcore, Vaporwave and 8D Audio, applied as the track plays.</string>
+</resources>

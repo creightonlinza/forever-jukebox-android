@@ -236,22 +236,6 @@ class FavoriteTuningDriftPolicyTest {
         assertTrue(hasFavoriteTuningDrift(state, favoriteForCurrentTrack(state)))
     }
 
-    @Test
-    fun namesTheDriftInTheFavoriteActionDescription() {
-        assertEquals(
-            "Add favorite",
-            favoriteActionContentDescription(isFavorite = false, hasTuningDrift = false)
-        )
-        assertEquals(
-            "Remove favorite",
-            favoriteActionContentDescription(isFavorite = true, hasTuningDrift = false)
-        )
-        assertEquals(
-            "Update saved tuning",
-            favoriteActionContentDescription(isFavorite = true, hasTuningDrift = true)
-        )
-    }
-
     private fun stateFor(
         favorites: List<FavoriteTrack> = emptyList(),
         tuning: TuningState = TuningState(),

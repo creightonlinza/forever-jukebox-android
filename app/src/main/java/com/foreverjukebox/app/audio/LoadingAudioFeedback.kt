@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
 import com.foreverjukebox.app.R
+import com.foreverjukebox.app.ui.UiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -23,12 +24,12 @@ class LoadingAudioFeedbackController(
     private val player: LoadingAudioFeedbackPlayer
 ) {
     private var hadActiveLoading = false
-    private var failurePlayedForMessage: String? = null
+    private var failurePlayedForMessage: UiText? = null
 
     fun update(
         enabled: Boolean,
         loading: Boolean,
-        failureMessage: String?
+        failureMessage: UiText?
     ) {
         if (!enabled) {
             hadActiveLoading = false
@@ -45,15 +46,14 @@ class LoadingAudioFeedbackController(
         }
 
         player.stopLoadingPulse()
-        val resolvedFailure = failureMessage?.trim()?.takeIf { it.isNotBlank() }
         if (
             hadActiveLoading &&
-            resolvedFailure != null &&
-            resolvedFailure != LOCAL_ANALYSIS_CANCELLED_MESSAGE &&
-            resolvedFailure != failurePlayedForMessage
+            failureMessage != null &&
+            failureMessage != LOCAL_ANALYSIS_CANCELLED_MESSAGE &&
+            failureMessage != failurePlayedForMessage
         ) {
             player.playFailure()
-            failurePlayedForMessage = resolvedFailure
+            failurePlayedForMessage = failureMessage
         }
         hadActiveLoading = false
     }
@@ -64,7 +64,7 @@ class LoadingAudioFeedbackController(
     }
 
     companion object {
-        const val LOCAL_ANALYSIS_CANCELLED_MESSAGE = "Analysis cancelled."
+        val LOCAL_ANALYSIS_CANCELLED_MESSAGE: UiText = UiText.Res(R.string.loading_analysis_cancelled)
     }
 }
 

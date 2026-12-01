@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s: the track title; %2$s: the artist. -->
+    <string name="playback_title_artist">%1$s — %2$s</string>
+    <!-- Button that opens the tuning panel. -->
+    <string name="playback_tune">Tune</string>
+    <string name="playback_export_audio">Export audio</string>
+    <!-- Button that shares a link to the current track. -->
+    <string name="playback_share">Share</string>
+    <string name="playback_visualization_label">Visualization:</string>
+    <!-- Visualization picker text when no visualization is chosen. -->
+    <string name="playback_select_visualization">Select</string>
+    <string name="playback_finish_track">Finish out the track</string>
+    <string name="playback_fullscreen">Fullscreen</string>
+    <string name="playback_exit_fullscreen">Exit fullscreen</string>
+
+    <string name="play_delete_within_window">Delete within 30 minutes of creation</string>
+    <string name="play_delete_expired">Track can no longer be deleted</string>
+    <string name="play_track_deleted">Track deleted</string>
+    <!-- Screen reader label of the button that opens the report dialog. -->
+    <string name="play_report_title">Report track</string>
+    <string name="play_share_link">Share Forever Jukebox link</string>
+    <!-- %1$d: the largest number of favorites a user can save. -->
+    <string name="play_favorites_maximum">Maximum favorites reached (%1$d).</string>
+    <string name="play_favorite_tuning_updated">Favorite tuning updated</string>
+    <string name="play_favorites_added">Added to Favorites</string>
+    <!-- %1$s: the file name of the exported audio. -->
+    <string name="play_export_saved">Saved to Music as %1$s</string>
+    <string name="play_status_no_track">No track selected.</string>
+
+    <string name="playlist_saved">Saved Playlist</string>
+    <!-- %1$s: the title of the last track played. -->
+    <string name="playlist_continue_listening">Continue listening: %1$s</string>
+    <string name="playlist_previous">Previous playlist track</string>
+    <string name="playlist_next">Next playlist track</string>
+    <string name="playlist_reorder">Reorder</string>
+    <string name="playlist_move_up">Move up</string>
+    <string name="playlist_move_down">Move down</string>
+    <string name="playlist_remove">Remove from playlist</string>
+    <!-- Button that removes every track from the playlist. -->
+    <string name="playlist_clear_button">Clear</string>
+
+    <!-- %1$s: the Cast device name, or cast_device_fallback. -->
+    <string name="cast_connected_to">Connected to %1$s</string>
+    <!-- %1$s: the Cast device name, or cast_device_fallback. -->
+    <string name="cast_sending_to">Sending to %1$s…</string>
+    <!-- %1$s: the Cast device name, or cast_device_fallback. -->
+    <string name="cast_loading_on">Loading on %1$s…</string>
+    <!-- Stands in for the Cast device name when the device reports none. -->
+    <string name="cast_device_fallback">cast device</string>
+    <string name="cast_choose_track">Choose a track to start casting.</string>
+
+    <string name="loading_cancel_analysis">Cancel Analysis</string>
+    <string name="loading_play_when_ready">Play when ready</string>
+    <string name="loading_retry">Retry</string>
+
+    <!-- %1$s: the remix play position; %2$s: the remix length. Both as m:ss. -->
+    <string name="a11y_remix_position">Remix position %1$s, total %2$s</string>
+    <!-- %1$s: the label of a checkbox option, for example Finish out the track. -->
+    <string name="a11y_enable_option">Enable %1$s</string>
+    <!-- %1$s: the label of a checkbox option, for example Finish out the track. -->
+    <string name="a11y_disable_option">Disable %1$s</string>
+    <!-- Autocanonizer: blue and green are the two cursor colors. %1$s, %2$s: their positions; %3$s: the track length. -->
+    <string name="a11y_canon_positions">Blue position %1$s, green position %2$s, total %3$s</string>
+</resources>

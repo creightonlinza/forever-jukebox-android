@@ -11,6 +11,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
+import com.foreverjukebox.app.ui.UiText
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 
@@ -35,7 +36,8 @@ internal class JukeboxPlayer(
     private val readLocalStatus: () -> LocalPlaybackStatus,
     private val readPositionMs: () -> Long,
     private val commandHandler: JukeboxCommandHandler,
-    private val artworkData: ByteArray?
+    private val artworkData: ByteArray?,
+    private val resolveText: (UiText) -> String
 ) : SimpleBasePlayer(looper) {
     private var published = PlaybackSessionState.published.value
     private var override = SessionOverride()
@@ -177,11 +179,17 @@ internal class JukeboxPlayer(
     }
 
     private fun mediaItemFor(spec: JukeboxSessionSpec): MediaItemData {
-        val key = MediaItemKey(spec.title, spec.artist, spec.durationMs, spec.showsArtwork)
+        // Keyed on the resolved text, so a language change rebuilds the item.
+        val key = MediaItemKey(
+            resolveText(spec.title),
+            spec.artist?.let(resolveText).orEmpty(),
+            spec.durationMs,
+            spec.showsArtwork
+        )
         cachedItem?.takeIf { key == cachedItemKey }?.let { return it }
         val metadata = MediaMetadata.Builder()
-            .setTitle(spec.title)
-            .setArtist(spec.artist)
+            .setTitle(key.title)
+            .setArtist(key.artist)
         if (spec.showsArtwork && artworkData != null) {
             metadata.setArtworkData(artworkData, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
         }

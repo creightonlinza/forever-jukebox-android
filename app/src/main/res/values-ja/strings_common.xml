@@ -1,0 +1,24 @@
+<resources>
+    <string name="common_close">閉じる</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_ok">OK</string>
+    <string name="common_delete">削除</string>
+    <string name="common_reset">リセット</string>
+    <string name="common_apply">適用</string>
+    <string name="common_set">設定</string>
+    <string name="common_search">検索</string>
+    <string name="common_faq">よくある質問</string>
+    <string name="common_settings">設定</string>
+    <string name="common_info">情報</string>
+    <string name="common_playlist">プレイリスト</string>
+    <string name="common_title">タイトル</string>
+    <string name="common_artist">アーティスト</string>
+    <string name="common_error">エラー</string>
+    <string name="common_unknown">不明</string>
+    <string name="common_light">ライト</string>
+    <string name="common_dark">ダーク</string>
+    <string name="common_casting_unavailable">現在キャストは利用できません。</string>
+    <string name="common_favorites_removed">お気に入りから削除しました</string>
+    <string name="common_link_not_allowed">このサーバーではリンクから曲を追加できません。</string>
+    <string name="common_upload_not_allowed">このサーバーではアップロードできません。</string>
+</resources>

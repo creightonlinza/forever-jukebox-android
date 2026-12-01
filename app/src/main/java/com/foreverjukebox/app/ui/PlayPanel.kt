@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,6 +47,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.engine.isCustomAnchorEdge
 import com.foreverjukebox.app.ui.onboarding.OnboardingPlaybackReadyEffect
+import androidx.compose.ui.res.stringResource
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.visualization.visualizationLabels
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -67,6 +69,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 @Suppress("AssignedValueIsNeverRead")
 fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val playback = state.playback
     val tuning = state.tuning
     val loadingTrackMetadata = resolveLoadingTrackMetadata(
@@ -104,7 +107,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
     var reportSending by remember { mutableStateOf(false) }
     var showExport by key(trackId) { rememberSaveable { mutableStateOf(false) } }
     val coroutineScope = rememberCoroutineScope()
-    val vizLabels = visualizationLabels
+    val vizLabels = visualizationLabels.map { stringResource(it) }
     var jumpLine by remember { mutableStateOf(playback.jumpLine) }
     val confirmDeleteCurrentTrack: () -> Unit = {
         coroutineScope.launch {
@@ -112,7 +115,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
             if (!deleted && viewModel.state.value.playback.deleteInFlight) {
                 return@launch
             }
-            val deletedText = if (!deleted) "Track can no longer be deleted" else "Track deleted"
+            val deletedText = if (!deleted) R.string.play_delete_expired else R.string.play_track_deleted
             Toast.makeText(context, deletedText, Toast.LENGTH_SHORT).show()
         }
     }
@@ -129,17 +132,18 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, url)
             }
-            context.startActivity(Intent.createChooser(shareIntent, "Share Forever Jukebox link"))
+            context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.play_share_link)))
         }
     }
     val onToggleFavorite: () -> Unit = {
         if (playback.shareTrackIdOrNull() != null) {
             val result = viewModel.toggleFavoriteForCurrent()
             val message = when (result) {
-                FavoriteToggleResult.LimitReached -> "Maximum favorites reached (${state.maxFavorites})."
-                FavoriteToggleResult.Removed -> "Removed from Favorites"
-                FavoriteToggleResult.Updated -> "Favorite tuning updated"
-                FavoriteToggleResult.Added -> "Added to Favorites"
+                FavoriteToggleResult.LimitReached ->
+                    resources.getString(R.string.play_favorites_maximum, state.maxFavorites)
+                FavoriteToggleResult.Removed -> resources.getString(R.string.common_favorites_removed)
+                FavoriteToggleResult.Updated -> resources.getString(R.string.play_favorite_tuning_updated)
+                FavoriteToggleResult.Added -> resources.getString(R.string.play_favorites_added)
                 FavoriteToggleResult.BlockedInFlight,
                 FavoriteToggleResult.NoTrack -> null
             }
@@ -164,14 +168,14 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
 
     LaunchedEffect(state.export.completedFileName) {
         val fileName = state.export.completedFileName ?: return@LaunchedEffect
-        Toast.makeText(context, "Saved to Music as $fileName", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, resources.getString(R.string.play_export_saved, fileName), Toast.LENGTH_LONG).show()
         showExport = false
         viewModel.consumeExportResult()
     }
 
     LaunchedEffect(state.export.errorMessage) {
         val message = state.export.errorMessage ?: return@LaunchedEffect
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        Toast.makeText(context, message.resolve(resources), Toast.LENGTH_LONG).show()
         viewModel.consumeExportResult()
     }
 
@@ -186,7 +190,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
     }
     OnboardingPlaybackReadyEffect(
         ready = !loadingShown &&
-            playback.analysisErrorMessage.isNullOrBlank() &&
+            playback.analysisErrorMessage == null &&
             resolveListenContentMode(playback) == ListenContentMode.LocalReady
     )
 
@@ -194,9 +198,10 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (!playback.isCasting && !playback.analysisErrorMessage.isNullOrBlank()) {
+        val analysisError = playback.analysisErrorMessage
+        if (!playback.isCasting && analysisError != null) {
             LoadingFailedStatus(
-                message = playback.analysisErrorMessage,
+                message = analysisError.resolve(),
                 onRetry = if (shouldOfferInAppLoadRetry(state)) {
                     { viewModel.retryFailedLoad() }
                 } else {
@@ -237,9 +242,10 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
         }
 
         val showSavedPlaylist = shouldShowSavedPlaylistButton(state)
+        val untitled = stringResource(R.string.common_untitled)
         val resumeTitle = if (shouldShowContinueListeningButton(state)) {
             state.playlist.resumeTrack()?.let { track ->
-                track.title?.takeIf { it.isNotBlank() } ?: "Untitled"
+                track.title?.takeIf { it.isNotBlank() } ?: untitled
             }
         } else {
             null
@@ -314,7 +320,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        "No track selected.",
+                        stringResource(R.string.play_status_no_track),
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     ResumeShortcutsRow(
@@ -474,13 +480,15 @@ private fun playlistDropDetector(onDrop: () -> Unit, onCancel: () -> Unit) =
 private fun playlistMoveActions(
     index: Int,
     lastIndex: Int,
+    moveUpLabel: String,
+    moveDownLabel: String,
     onMove: (from: Int, to: Int) -> Unit
 ): List<CustomAccessibilityAction> = buildList {
     if (index > 0) {
-        add(CustomAccessibilityAction("Move up") { onMove(index, index - 1); true })
+        add(CustomAccessibilityAction(moveUpLabel) { onMove(index, index - 1); true })
     }
     if (index < lastIndex) {
-        add(CustomAccessibilityAction("Move down") { onMove(index, index + 1); true })
+        add(CustomAccessibilityAction(moveDownLabel) { onMove(index, index + 1); true })
     }
 }
 
@@ -516,9 +524,12 @@ internal fun PlaylistDialog(
         }
     }
     val revertMove: () -> Unit = { latestOrderedKeysState.value = latestPlaylistKeys }
+    val moveUpLabel = stringResource(R.string.playlist_move_up)
+    val moveDownLabel = stringResource(R.string.playlist_move_down)
+    val untitled = stringResource(R.string.common_untitled)
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Playlist") },
+        title = { Text(stringResource(R.string.common_playlist)) },
         text = {
             LazyColumn(
                 state = lazyListState,
@@ -537,7 +548,7 @@ internal fun PlaylistDialog(
                     }
                     ReorderableItem(reorderState, key = key) { isDragging ->
                         val selected = index == playlist.currentIndex
-                        val displayTitle = track.title?.takeIf { it.isNotBlank() } ?: "Untitled"
+                        val displayTitle = track.title?.takeIf { it.isNotBlank() } ?: untitled
                         val displayArtist = track.artist?.takeIf { it.isNotBlank() }
                         Row(
                             modifier = Modifier
@@ -556,7 +567,7 @@ internal fun PlaylistDialog(
                             // leaves taps unconsumed, so a short press would select the track.
                             Icon(
                                 Icons.Default.DragHandle,
-                                contentDescription = "Reorder",
+                                contentDescription = stringResource(R.string.playlist_reorder),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .padding(start = 8.dp)
@@ -566,6 +577,8 @@ internal fun PlaylistDialog(
                                         customActions = playlistMoveActions(
                                             index = index,
                                             lastIndex = playlist.tracks.lastIndex,
+                                            moveUpLabel = moveUpLabel,
+                                            moveDownLabel = moveDownLabel,
                                             onMove = onMove
                                         )
                                     }
@@ -612,7 +625,7 @@ internal fun PlaylistDialog(
                                 ) {
                                     Icon(
                                         Icons.Default.Close,
-                                        contentDescription = "Remove from playlist",
+                                        contentDescription = stringResource(R.string.playlist_remove),
                                         tint = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(14.dp)
                                     )
@@ -624,30 +637,35 @@ internal fun PlaylistDialog(
             }
         },
         confirmButton = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Button(
-                    onClick = onClear,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.height(SmallButtonHeight)
+            CompactTouchTarget {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Clear", style = MaterialTheme.typography.labelSmall)
-                }
-                Button(
-                    onClick = onClose,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.height(SmallButtonHeight)
-                ) {
-                    Text("Close", style = MaterialTheme.typography.labelSmall)
+                    Button(
+                        onClick = onClear,
+                        colors = pillButtonColors(),
+                        border = pillButtonBorder(),
+                        shape = PillShape,
+                        contentPadding = SmallButtonPadding,
+                        modifier = Modifier.heightIn(min = SmallButtonHeight)
+                    ) {
+                        Text(
+                            stringResource(R.string.playlist_clear_button),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                    Button(
+                        onClick = onClose,
+                        colors = pillButtonColors(),
+                        border = pillButtonBorder(),
+                        shape = PillShape,
+                        contentPadding = SmallButtonPadding,
+                        modifier = Modifier.heightIn(min = SmallButtonHeight)
+                    ) {
+                        Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             }
         }

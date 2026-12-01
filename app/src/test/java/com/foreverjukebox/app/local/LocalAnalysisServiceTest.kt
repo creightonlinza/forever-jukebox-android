@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.local
 
+import com.foreverjukebox.app.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -115,7 +116,7 @@ class LocalAnalysisServiceTest {
         assertEquals(0, resampler.calls)
         assertEquals(0, analyzer.calls)
         assertFalse(progressEvents.isEmpty())
-        assertTrue(progressEvents.all { it.status == "Wrapping up" })
+        assertTrue(progressEvents.all { it.status == R.string.loading_wrapping_up })
         assertEquals("Cached Track", completed.artifact.title)
         assertEquals("Cached Artist", completed.artifact.artist)
         assertEquals(cachedFile.absolutePath, completed.artifact.analysisJsonFile.absolutePath)

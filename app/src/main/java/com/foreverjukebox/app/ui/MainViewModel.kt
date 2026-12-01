@@ -18,6 +18,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.foreverjukebox.app.AppLog
 import com.foreverjukebox.app.BuildConfig
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.AppPreferences
 import com.foreverjukebox.app.data.FavoritePlayMode
@@ -53,7 +54,7 @@ import com.foreverjukebox.app.playback.SleepTimer
 import com.foreverjukebox.app.playback.PlaybackStartResult
 import com.foreverjukebox.app.visualization.defaultVisualizationIndex
 import com.foreverjukebox.app.visualization.visualizationCount
-import com.foreverjukebox.app.visualization.visualizationLabels
+import com.foreverjukebox.app.visualization.visualizationIds
 import com.foreverjukebox.app.cast.CastRelayClient
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -61,6 +62,7 @@ import java.io.InputStream
 import java.net.ConnectException
 import java.net.URI
 import java.net.UnknownHostException
+import java.text.NumberFormat
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.asRequestBody
 import kotlin.coroutines.cancellation.CancellationException
@@ -578,7 +580,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     },
                     playMode = analyticsPlayMode(current.playback.playMode),
                     casting = current.playback.isCasting.toString(),
-                    viz = visualizationLabels.getOrNull(current.playback.activeVizIndex).orEmpty()
+                    viz = visualizationIds.getOrNull(current.playback.activeVizIndex).orEmpty()
                 )
             }.distinctUntilChanged().collect { keys ->
                 diagnostics.setCrashKey("app_mode", keys.appMode)
@@ -1633,37 +1635,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun addTrackToPlaylistFromLongPress(track: PlaylistTrack, analyticsSource: String?) {
         val playlist = state.value.playlist
         if (playlist.isInactiveSavedPlaylist()) {
-            viewModelScope.launch { showToast("Load a track before starting a playlist.") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_load_track_first)) }
             return
         }
         if (!playlist.isInitialized()) {
             val current = currentPlaylistTrackOrNull()
             if (current == null) {
-                viewModelScope.launch { showToast("Load a track before starting a playlist.") }
+                viewModelScope.launch { showToast(UiText.Res(R.string.playlist_load_track_first)) }
                 return
             }
             if (current == track || initializePlaylist(current, track).tracks.size < 2) {
-                viewModelScope.launch { showToast("Already in playlist.") }
+                viewModelScope.launch { showToast(UiText.Res(R.string.playlist_already_added)) }
                 return
             }
             updatePlaylistState { initializePlaylist(current, track) }
             logPlaylistAdd(analyticsSource, track)
             syncPlaybackServiceSession()
-            viewModelScope.launch { showToast("Added to playlist.") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_added)) }
             return
         }
         if (playlist.containsTrack(track)) {
-            viewModelScope.launch { showToast("Already in playlist.") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_already_added)) }
             return
         }
         if (playlist.tracks.size >= MAX_PLAYLIST_TRACKS) {
-            viewModelScope.launch { showToast("Playlist is full.") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_full)) }
             return
         }
         updatePlaylistState { it.appendTrack(track) }
         logPlaylistAdd(analyticsSource, track)
         syncPlaybackServiceSession()
-        viewModelScope.launch { showToast("Added to playlist.") }
+        viewModelScope.launch { showToast(UiText.Res(R.string.playlist_added)) }
     }
 
     private fun logPlaylistAdd(source: String?, track: PlaylistTrack) {
@@ -1757,7 +1759,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (favorites.size >= sanitizeMaxFavorites(currentState.maxFavorites)) {
                 FavoriteToggleResult.LimitReached
             } else {
-                val title = playback.trackTitle?.takeIf { it.isNotBlank() } ?: "Untitled"
+                // Blank stays blank in the stored favorite; the list shows its own fallback.
+                val title = playback.trackTitle?.takeIf { it.isNotBlank() }.orEmpty()
                 val artist = playback.trackArtist?.takeIf { it.isNotBlank() } ?: ""
                 val newFavorite = FavoriteTrack(
                     uniqueSongId = currentCanonicalId,
@@ -1805,7 +1808,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun removeFavoriteForMissingJob(jobId: String) {
         val remaining = favoritesWithoutTrack(state.value.favorites, jobId) ?: return
         favoritesController.updateFavorites(remaining)
-        showToast("Removed from Favorites")
+        showToast(UiText.Res(R.string.common_favorites_removed))
     }
 
     fun refreshTopSongs() {
@@ -1912,7 +1915,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         beginOutsideSelection()
         val baseUrl = state.value.baseUrl
         if (baseUrl.isBlank()) return
-        val name = item.name ?: "Untitled"
+        val name = item.name.orEmpty()
         val artist = item.artist ?: ""
         val duration = item.duration ?: return
         if (showTrackLengthLimitIfExceeded(duration)) {
@@ -1921,7 +1924,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Spotify picks have no YouTube id yet, so track_id is omitted (matches web).
         analytics.logSelectTrack("search", null, analyticsSearchResultTitle(name, artist))
         remoteTrackLoadCoordinator.launch {
-            if (artist.isNotBlank()) {
+            // The lookup needs both fields (the server rejects a blank one).
+            if (name.isNotBlank() && artist.isNotBlank()) {
                 try {
                     val response = serverGateway.getJobByTrack(baseUrl, name, artist)
                     if (shouldReuseLookupJob(response)) {
@@ -2116,7 +2120,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         raw = response.error,
                         errorCode = response.errorCode,
                         sourceProvider = response.sourceProvider ?: SOURCE_PROVIDER_YOUTUBE,
-                        fallback = "Loading failed."
+                        fallback = ErrorDisplay.LOADING_FAILED
                     )
                 )
                 return@launchServerTrackLoadWithCache true
@@ -2126,7 +2130,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             adoptLoadedTrackIntoPlaylist(
                 playlistTrackForServerTrack(responseId, resolvedTitle, resolvedArtist, null)
             )
-            playbackCoordinator.setAnalysisQueued(response.progress?.roundToInt(), response.message)
+            playbackCoordinator.setAnalysisQueued(response.progress?.roundToInt(), response.message?.let(UiText::Raw))
             playbackCoordinator.setJobLoadingStep(response.status, response.progress, response.message)
             playbackCoordinator.setLastJobId(responseId)
             playbackCoordinator.startPoll(responseId)
@@ -2152,7 +2156,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val normalized = normalizeSupportedSourceUrl(rawUrl)
         if (normalized == null) {
             updateSearchState {
-                it.copy(urlErrorMessage = "Enter a YouTube, SoundCloud, or Bandcamp link.")
+                it.copy(urlErrorMessage = UiText.Res(R.string.error_enter_supported_link))
             }
             return
         }
@@ -2256,8 +2260,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val maxUploadSize = state.value.maxUploadSizeBytes
             if (maxUploadSize != null && sizeBytes != null && sizeBytes > maxUploadSize) {
                 showToast(
-                    "This file is larger than the server's " +
-                        "${formatUploadSizeLimitMb(maxUploadSize)} upload limit."
+                    UiText.Res(R.string.upload_too_large, formatUploadSizeLimitMb(maxUploadSize))
                 )
                 return@launch
             }
@@ -2351,7 +2354,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     lastPercent = percent
                     viewModelScope.launch {
                         if (requestJob?.isActive != false) {
-                            playbackCoordinator.setAnalysisProgress(percent, "Uploading...")
+                            playbackCoordinator.setAnalysisProgress(percent, UiText.Res(R.string.upload_uploading))
                             playbackCoordinator.setLoadingStep(
                                 LoadingStep(LoadingTask.ServerAnalysis, LoadingStepId.Fetch, percent / 100f)
                             )
@@ -2395,7 +2398,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     private suspend fun queueForCast(
         fallbackSourceProvider: String? = null,
-        httpErrorMessage: (statusCode: Int, responseBody: String?) -> String? = { _, _ -> null },
+        httpErrorMessage: (statusCode: Int, responseBody: String?) -> UiText? = { _, _ -> null },
         request: suspend (baseUrl: String) -> CastQueueResponse
     ): String? {
         val baseUrl = state.value.baseUrl.trim()
@@ -2800,7 +2803,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         raw = started.error,
                         errorCode = started.errorCode,
                         sourceProvider = started.sourceProvider ?: provider,
-                        fallback = "Loading failed."
+                        fallback = ErrorDisplay.LOADING_FAILED
                     )
                 )
                 return@launchServerTrackLoadWithCache true
@@ -2816,7 +2819,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             adoptLoadedTrackIntoPlaylist(
                 playlistTrackForServerTrack(responseId, resolvedTitle, resolvedArtist, tuningParams)
             )
-            playbackCoordinator.setAnalysisQueued(started.progress?.roundToInt(), started.message)
+            playbackCoordinator.setAnalysisQueued(started.progress?.roundToInt(), started.message?.let(UiText::Raw))
             playbackCoordinator.setJobLoadingStep(started.status, started.progress, started.message)
             playbackCoordinator.setLastJobId(responseId)
             playbackCoordinator.startPoll(responseId)
@@ -2935,7 +2938,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         applyActiveTab(TabId.Play, recordHistory = true)
-        playbackCoordinator.setAnalysisQueued(null, response.message)
+        playbackCoordinator.setAnalysisQueued(null, response.message?.let(UiText::Raw))
         try {
             val handled = remoteTrackLoadCoordinator.loadOrPoll(
                 response,
@@ -2944,18 +2947,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (handled) {
                 return
             }
-            playbackCoordinator.setAnalysisError("Loading failed.")
+            playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (error: IOException) {
             AppLog.warn(TAG, "Failed to load existing job", error)
-            playbackCoordinator.setAnalysisError("Loading failed.")
+            playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
         } catch (error: IllegalArgumentException) {
             AppLog.warn(TAG, "Failed to load existing job", error)
-            playbackCoordinator.setAnalysisError("Loading failed.")
+            playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
         } catch (error: IllegalStateException) {
             AppLog.warn(TAG, "Failed to load existing job", error)
-            playbackCoordinator.setAnalysisError("Loading failed.")
+            playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
         }
     }
 
@@ -2983,7 +2986,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             diagnostics.logAnalysisStarted("server")
-            playbackCoordinator.setAnalysisQueued(null, "Fetching audio...")
+            playbackCoordinator.setAnalysisQueued(null, UiText.Res(R.string.status_fetching_audio))
             var attempt = 1
             while (true) {
                 try {
@@ -2992,7 +2995,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         diagnostics.logAnalysisCompleted("server")
                     } else {
                         diagnostics.logAnalysisFailed("server", "unhandled")
-                        playbackCoordinator.setAnalysisError("Loading failed.")
+                        playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
                     }
                     return@launch
                 } catch (cancel: CancellationException) {
@@ -3013,7 +3016,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         )
                         AppLog.warn(TAG, failureLogMessage, error)
                         playbackCoordinator.setAnalysisError(
-                            "Loading failed.",
+                            ErrorDisplay.LOADING_FAILED,
                             cause = error,
                             expected = missingJob
                         )
@@ -3036,7 +3039,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             diagnostics.logAnalysisCompleted("server")
                             return@launch
                         }
-                        playbackCoordinator.setAnalysisQueued(null, "Fetching audio...")
+                        playbackCoordinator.setAnalysisQueued(null, UiText.Res(R.string.status_fetching_audio))
                         continue
                     }
                     val surface = resolveServerLoadFailureSurface(
@@ -3055,12 +3058,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } catch (error: IllegalArgumentException) {
                     diagnostics.logAnalysisFailed("server", error.javaClass.simpleName)
                     AppLog.warn(TAG, failureLogMessage, error)
-                    playbackCoordinator.setAnalysisError("Loading failed.", cause = error)
+                    playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED, cause = error)
                     return@launch
                 } catch (error: IllegalStateException) {
                     diagnostics.logAnalysisFailed("server", error.javaClass.simpleName)
                     AppLog.warn(TAG, failureLogMessage, error)
-                    playbackCoordinator.setAnalysisError("Loading failed.", cause = error)
+                    playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED, cause = error)
                     return@launch
                 }
             }
@@ -3071,7 +3074,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (!current.audioLoaded || !controller.player.hasAudio()) {
             val audioReady = playbackCoordinator.ensureAudioReady()
             if (!audioReady) {
-                playbackCoordinator.setAnalysisError("Audio unavailable. Reload the track.")
+                playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_audio_unavailable))
                 return false
             }
         }
@@ -3081,7 +3084,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         val trackId = current.shareTrackIdOrNull()
         if (!trackId.isNullOrBlank()) {
-            playbackCoordinator.setAnalysisQueued(null, "Restoring track...")
+            playbackCoordinator.setAnalysisQueued(null, UiText.Res(R.string.status_restoring_track))
             loadTrackByIdInternal(
                 trackId = trackId,
                 title = current.trackTitle,
@@ -3090,7 +3093,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             return false
         }
-        playbackCoordinator.setAnalysisError("Analysis unavailable. Reload the track.")
+        playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_analysis_unavailable))
         return false
     }
 
@@ -3142,7 +3145,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (current.isPreparingSwing()) {
-            viewModelScope.launch { showToast("$PREPARING_SWING_LABEL...") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.toast_playback_preparing_swing)) }
             return
         }
         startOrResumeJukeboxPlayback(current)
@@ -3170,7 +3173,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun handleSwingFailed() {
-        viewModelScope.launch { showToast("Swing mode failed. Using Normal mode.") }
+        viewModelScope.launch { showToast(UiText.Res(R.string.toast_playback_swing_failed)) }
         resetAudioModeDefaults()
     }
 
@@ -3207,7 +3210,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (current.isPreparingWubMachine()) {
-            viewModelScope.launch { showToast("${preparingWubMachineLabel(current)}...") }
+            val toast = if (current.wubLoadingSamples) {
+                R.string.toast_loading_samples
+            } else {
+                R.string.toast_playback_preparing_wub_machine
+            }
+            viewModelScope.launch { showToast(UiText.Res(toast)) }
             wubMachineCoordinator.playWhenReady()
             return
         }
@@ -3233,7 +3241,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (!current.audioLoaded || !controller.player.hasAudio()) {
                 val ready = playbackCoordinator.ensureAudioReady()
                 if (!ready) {
-                    playbackCoordinator.setAnalysisError("Audio unavailable. Reload the track.")
+                    playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_audio_unavailable))
                     return@launch
                 }
             }
@@ -3316,13 +3324,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (current.lastJobId.isNullOrBlank()) {
-            viewModelScope.launch { showToast("Select a track before playing.") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.toast_select_track_first)) }
             return
         }
         val command = if (current.isRunning) "pause" else "play"
         val sent = sendCastCommand(command)
         if (!sent) {
-            viewModelScope.launch { showToast("Connect to a Cast device first.") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.cast_connect_first)) }
             return
         }
         if (command == "play") {
@@ -3434,13 +3442,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         syncPlaybackServiceSession()
     }
 
-    private fun handleJukeboxPlaybackFailure(reason: String, userMessage: String? = null) {
+    private fun handleJukeboxPlaybackFailure(reason: String, userMessage: UiText? = null) {
         AppLog.error(TAG, "Jukebox playback failure surfaced to UI: $reason")
         playbackCoordinator.stopListenTimer()
         // No service teardown here: setAnalysisError syncs the playback service
         // session, which keeps a retryable failed notification up (or resolves to
         // Hidden and stops the service when there is nothing to retry).
-        playbackCoordinator.setAnalysisError(userMessage ?: "Playback failed.")
+        playbackCoordinator.setAnalysisError(userMessage ?: UiText.Res(R.string.error_playback_failed))
     }
 
     private fun toggleAutocanonizerPlayback(current: PlaybackState) {
@@ -3478,7 +3486,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     resetTimers = false
                 )
                 if (!started) {
-                    playbackCoordinator.setAnalysisError("Autocanonizer not ready.")
+                    playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_autocanonizer_not_ready))
                     return@launch
                 }
             } else {
@@ -3517,7 +3525,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 resetTimers = true
             )
             if (!started) {
-                playbackCoordinator.setAnalysisError("Autocanonizer not ready.")
+                playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_autocanonizer_not_ready))
                 return@launch
             }
             playbackCoordinator.updateListenTimeDisplay()
@@ -3540,7 +3548,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (!current.audioLoaded || !controller.player.hasAudio()) {
             val ready = playbackCoordinator.ensureAudioReady()
             if (!ready) {
-                playbackCoordinator.setAnalysisError("Audio unavailable. Reload the track.")
+                playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_audio_unavailable))
                 return false
             }
         }
@@ -3548,7 +3556,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             controller.syncAutocanonizerAudio()
         }
         if (!controller.autocanonizer.isReady()) {
-            playbackCoordinator.setAnalysisError("Autocanonizer not ready.")
+            playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_autocanonizer_not_ready))
             return false
         }
         return true
@@ -3623,7 +3631,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun notifyCastUnavailable() {
         viewModelScope.launch {
-            showToast("Casting isn't available right now.")
+            showToast(UiText.Res(R.string.common_casting_unavailable))
         }
     }
 
@@ -3702,12 +3710,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (blockPlaybackChangeWhileLoading()) return
         val baseUrl = state.value.baseUrl.trim()
         if (baseUrl.isBlank()) {
-            viewModelScope.launch { showToast("Set a base URL first.") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.toast_set_base_url_first)) }
             return
         }
         val retryRequest = failedLoadRetryRequest(state.value.playback)
         if (retryRequest == null) {
-            viewModelScope.launch { showToast("Nothing to retry.") }
+            viewModelScope.launch { showToast(UiText.Res(R.string.toast_nothing_to_retry)) }
             return
         }
         remoteTrackLoadCoordinator.cancel()
@@ -3826,7 +3834,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 false
             }
             onFinished()
-            showToast(if (reported) "Track reported" else "Unable to report track")
+            showToast(UiText.Res(if (reported) R.string.toast_report_reported else R.string.toast_report_failed))
         }
     }
 
@@ -3840,29 +3848,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         SleepTimer.set(getApplication(), option.durationMs)
     }
 
-    private fun formatMinutes(value: Double): String {
-        return if (value % 1.0 == 0.0) {
-            value.toInt().toString()
-        } else {
-            ((value * 100).roundToInt() / 100.0).toString()
-        }
-    }
+    // Locale number format: a decimal comma where the language uses one, at most 2 decimals.
+    private fun formatMinutes(value: Double): String =
+        NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(value)
+
+    private fun serverTrackLengthLimitMessage(maxTrackLengthMinutes: Double): UiText =
+        UiText.Res(R.string.error_search_max_track_length, formatMinutes(maxTrackLengthMinutes))
 
     // Fallback for a track-length cast rejection that arrived without a
     // message. The relay/receiver own the duration cap and normally send the
     // specific wording; the app deliberately carries no copy of the limit.
-    private fun castTrackLengthLimitErrorMessage(): String {
-        return "This track can't be cast due to Chromecast memory limitations."
-    }
+    private fun castTrackLengthLimitErrorMessage(): UiText = UiText.Res(R.string.cast_track_too_long)
 
     private fun showServerTrackLengthLimitError() {
         val maxTrackLengthMinutes = state.value.maxTrackLengthMinutes
         val message = if (maxTrackLengthMinutes != null && maxTrackLengthMinutes > 0) {
-            "The maximum track length for this server is ${formatMinutes(maxTrackLengthMinutes)} minutes."
+            serverTrackLengthLimitMessage(maxTrackLengthMinutes)
         } else {
-            "This track exceeds the server's maximum allowed length."
+            UiText.Res(R.string.error_track_too_long)
         }
-        playbackCoordinator.setAnalysisError("Loading failed.")
+        playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
         _state.update { it.copy(trackLengthLimitErrorMessage = message) }
     }
 
@@ -3886,9 +3891,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         ) {
             _state.update {
                 it.copy(
-                    trackLengthLimitErrorMessage =
-                        "The maximum track length for this server is " +
-                            "${formatMinutes(maxTrackLengthMinutes)} minutes."
+                    trackLengthLimitErrorMessage = serverTrackLengthLimitMessage(maxTrackLengthMinutes)
                 )
             }
             return true
@@ -4055,7 +4058,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // cast status sync write activeVizIndex straight to state, so restores, initial
         // render, and rotation never log. Re-picking the active entry isn't a change.
         if (index != state.value.playback.activeVizIndex) {
-            visualizationLabels.getOrNull(index)?.let(analytics::logSelectViz)
+            visualizationIds.getOrNull(index)?.let(analytics::logSelectViz)
         }
         _state.update { it.copy(playback = it.playback.copy(activeVizIndex = index)) }
         viewModelScope.launch {
@@ -4275,12 +4278,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         playback = it.playback.copy(
                             jukeboxAudioMode = requestedAudioMode,
                             jukeboxAudioModeIntensity = requestedIntensity,
-                            playTitle = buildPlayTitle(
-                                title = it.playback.trackTitle,
-                                artist = it.playback.trackArtist,
-                                playMode = it.playback.playMode,
-                                audioMode = requestedAudioMode
-                            )
+                            hasDisplayTitle = !it.playback.trackTitle.isNullOrBlank()
                         )
                     )
                 }
@@ -4357,12 +4355,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     playback = it.playback.copy(
                         jukeboxAudioMode = JukeboxAudioMode.Off,
                         jukeboxAudioModeIntensity = AudioModeIntensity.DEFAULT,
-                        playTitle = buildPlayTitle(
-                            title = it.playback.trackTitle,
-                            artist = it.playback.trackArtist,
-                            playMode = it.playback.playMode,
-                            audioMode = JukeboxAudioMode.Off
-                        )
+                        hasDisplayTitle = !it.playback.trackTitle.isNullOrBlank()
                     )
                 )
             }
@@ -4557,7 +4550,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun allowsUserSource(
         allowed: Boolean,
         entryPoint: UserSourceEntryPoint,
-        deniedMessage: String
+        deniedMessage: UiText
     ): Boolean {
         if (allowed || serverConfigState == ServerConfigState.Missing) {
             return true
@@ -4580,25 +4573,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         remoteTrackLoadCoordinator.launch {
             playbackCoordinator.setAnalysisQueued(
                 playback.analysisProgress,
-                playback.analysisMessage ?: "Resuming load..."
+                playback.analysisMessage ?: UiText.Res(R.string.status_resuming_load)
             )
             try {
                 val response = serverGateway.getAnalysis(baseUrl, jobId)
                 val handled = remoteTrackLoadCoordinator.loadOrPoll(response, fallbackJobId = jobId)
                 if (!handled) {
-                    playbackCoordinator.setAnalysisError("Loading failed.")
+                    playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
                 }
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (error: IOException) {
                 AppLog.warn(TAG, "Failed to recover server load state", error)
-                playbackCoordinator.setAnalysisError("Loading failed.", expected = error.isNotFound())
+                playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED, expected = error.isNotFound())
             } catch (error: IllegalArgumentException) {
                 AppLog.warn(TAG, "Failed to recover server load state", error)
-                playbackCoordinator.setAnalysisError("Loading failed.")
+                playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
             } catch (error: IllegalStateException) {
                 AppLog.warn(TAG, "Failed to recover server load state", error)
-                playbackCoordinator.setAnalysisError("Loading failed.")
+                playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
             }
         }
     }
@@ -4607,7 +4600,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (localAnalysisCoordinator.isAnalysisRunning()) {
             return
         }
-        playbackCoordinator.setAnalysisError("Analysis interrupted. Please retry.")
+        playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_analysis_interrupted))
     }
 
     private fun checkForAppUpdateOnce() {
@@ -4678,9 +4671,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun showToast(message: String) {
+    private suspend fun showToast(message: UiText) {
         withContext(Dispatchers.Main) {
-            android.widget.Toast.makeText(getApplication(), message, android.widget.Toast.LENGTH_SHORT).show()
+            val context = getApplication<Application>().appLocaleContext()
+            android.widget.Toast.makeText(context, message.resolve(context), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -4688,24 +4682,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private const val TAG = "MainViewModel"
         private const val GITHUB_REPO_OWNER = "creightonlinza"
         private const val GITHUB_REPO_NAME = "forever-jukebox-android"
-        private const val LOADING_LOCK_MESSAGE = "Please wait for the current track to finish loading."
-        private const val OUTPUT_DEVICE_UNAVAILABLE_MESSAGE =
-            "Playback failed: the audio output isn't responding. If you're using a " +
-                "Bluetooth device, try reconnecting it or switching to another output."
+        private val LOADING_LOCK_MESSAGE: UiText = UiText.Res(R.string.toast_wait_for_loading)
+        private val OUTPUT_DEVICE_UNAVAILABLE_MESSAGE: UiText = UiText.Res(R.string.error_output_device_unavailable)
         private const val SERVER_LOAD_NETWORK_MAX_ATTEMPTS = 3
         private const val SERVER_LOAD_NETWORK_BASE_RETRY_DELAY_MS = 2000L
         private const val RANDOM_BRANCH_DELTA_PERCENT_SCALE = 500.0
-        private const val SHARE_NEEDS_SERVER_MODE_MESSAGE = "Switch to server mode to add tracks."
-        private const val SHARE_NO_SERVER_MESSAGE = "Set up a Forever Jukebox server first."
-        private const val SHARE_URL_NOT_ALLOWED_MESSAGE =
-            "This server doesn't allow adding tracks by link."
-        private const val SHARE_UPLOAD_NOT_ALLOWED_MESSAGE = "This server doesn't allow uploads."
-        private const val SHARE_UNSUPPORTED_MESSAGE =
-            "Share a YouTube, SoundCloud, or Bandcamp link."
-        private const val CAST_QUEUE_FAILURE_MESSAGE = "Unable to queue this track for casting."
-        private const val FEEDBACK_SENT_MESSAGE = "Feedback sent. Thank you!"
-        private const val FEEDBACK_FAILURE_MESSAGE =
-            "Couldn't send feedback. Check your connection and try again."
+        private val SHARE_NEEDS_SERVER_MODE_MESSAGE: UiText = UiText.Res(R.string.share_needs_server_mode)
+        private val SHARE_NO_SERVER_MESSAGE: UiText = UiText.Res(R.string.share_no_server)
+        private val SHARE_URL_NOT_ALLOWED_MESSAGE: UiText = UiText.Res(R.string.common_link_not_allowed)
+        private val SHARE_UPLOAD_NOT_ALLOWED_MESSAGE: UiText = UiText.Res(R.string.common_upload_not_allowed)
+        private val SHARE_UNSUPPORTED_MESSAGE: UiText = UiText.Res(R.string.share_unsupported)
+        private val CAST_QUEUE_FAILURE_MESSAGE: UiText = UiText.Res(R.string.cast_queue_failed)
+        private val FEEDBACK_SENT_MESSAGE: UiText = UiText.Res(R.string.toast_feedback_sent)
+        private val FEEDBACK_FAILURE_MESSAGE: UiText = UiText.Res(R.string.toast_feedback_failed)
     }
 }
 
@@ -4743,7 +4732,7 @@ internal fun isRetryableNetworkError(error: IOException): Boolean =
 /** What a final server-load failure surfaces: the user-facing message, the throwable
  *  recorded with it, and the diagnostics reason. */
 internal data class ServerLoadFailureSurface(
-    val message: String,
+    val message: UiText,
     val cause: Throwable,
     val reason: String
 )
@@ -4768,13 +4757,13 @@ internal fun resolveServerLoadFailureSurface(
             cachedDecodeFailure
         ).apply { addSuppressed(error) }
         return ServerLoadFailureSurface(
-            message = "Loading failed.",
+            message = ErrorDisplay.LOADING_FAILED,
             cause = rootError,
             reason = cachedDecodeFailure.javaClass.simpleName
         )
     }
     return ServerLoadFailureSurface(
-        message = if (retryableNetwork) "Network error." else "Loading failed.",
+        message = if (retryableNetwork) UiText.Res(R.string.error_network) else ErrorDisplay.LOADING_FAILED,
         cause = error,
         reason = error.javaClass.simpleName
     )

@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.HttpStatusException
 import com.foreverjukebox.app.data.isJobNotFound
 import com.foreverjukebox.app.data.isNotFound
@@ -47,7 +48,7 @@ class ServerLoadFailurePolicyTest {
             cachedDecodeFailure = decodeFailure
         )
 
-        assertEquals("Loading failed.", surface.message)
+        assertEquals(ErrorDisplay.LOADING_FAILED, surface.message)
         assertEquals("IllegalStateException", surface.reason)
         assertSame(decodeFailure, surface.cause.cause)
         assertTrue(surface.cause.suppressed.contains(networkFailure))
@@ -64,7 +65,7 @@ class ServerLoadFailurePolicyTest {
             cachedDecodeFailure = null
         )
 
-        assertEquals("Network error.", surface.message)
+        assertEquals(UiText.Res(R.string.error_network), surface.message)
         assertSame(networkFailure, surface.cause)
         assertEquals("UnknownHostException", surface.reason)
     }
@@ -79,7 +80,7 @@ class ServerLoadFailurePolicyTest {
             cachedDecodeFailure = null
         )
 
-        assertEquals("Loading failed.", surface.message)
+        assertEquals(ErrorDisplay.LOADING_FAILED, surface.message)
         assertSame(failure, surface.cause)
         assertEquals("IOException", surface.reason)
     }
@@ -97,7 +98,7 @@ class ServerLoadFailurePolicyTest {
             cachedDecodeFailure = decodeFailure
         )
 
-        assertEquals("Loading failed.", surface.message)
+        assertEquals(ErrorDisplay.LOADING_FAILED, surface.message)
         assertSame(failure, surface.cause)
     }
 }

@@ -1,0 +1,24 @@
+<resources>
+    <string name="onboarding_entry_tracks_title">Tus pistas analizadas</string>
+    <string name="onboarding_entry_tracks_body">Cada pista que analizas se guarda aquí. Toca una para volver a reproducirla o mantenla presionada para añadirla a tu playlist.</string>
+    <string name="onboarding_entry_add_audio_title">Carga una pista</string>
+    <string name="onboarding_entry_add_audio_body">Toca Añadir audio y elige una canción de este dispositivo. La app encuentra sus beats y crea una versión infinita y ramificada.</string>
+    <string name="onboarding_playback_mode_title">Cambia el modo de reproducción</string>
+    <string name="onboarding_playback_mode_body">El modo Jukebox salta sin fin entre beats similares. Abre este menú para elegir Autocanonizer o Wub Machine.</string>
+    <string name="onboarding_playback_viz_title">Cambia la visualización</string>
+    <string name="onboarding_playback_viz_body">Elige cómo se dibujan los beats y las ramas. Toca cualquier beat para que la reproducción salte a él.</string>
+    <string name="onboarding_playback_tools_title">Herramientas de la pista</string>
+    <string name="onboarding_playback_tools_body">Estas herramientas funcionan con la pista cargada.</string>
+    <string name="onboarding_tools_tune_description">con qué frecuencia salta la pista, a qué distancia y qué ramas toma</string>
+    <string name="onboarding_tools_info_description">la duración de la pista y los beats y ramas que encontró el análisis</string>
+    <string name="onboarding_tools_export">Exportar</string>
+    <string name="onboarding_tools_export_description">guarda la versión infinita como archivo de audio</string>
+    <string name="onboarding_tuning_threshold_title">Similitud de ramas</string>
+    <string name="onboarding_tuning_threshold_body">Cuánto deben parecerse dos beats para poder saltar entre ellos. Un valor más alto encuentra más ramas; uno más bajo conserva solo las coincidencias más cercanas.</string>
+    <string name="onboarding_tuning_min_jump_title">Distancia mínima de salto</string>
+    <string name="onboarding_tuning_min_jump_body">Descarta las ramas más cortas que esta fracción de la pista, para que cada salto llegue más lejos.</string>
+    <string name="onboarding_tuning_branch_probability_title">Probabilidad de rama</string>
+    <string name="onboarding_tuning_branch_probability_body">La probabilidad de saltar en cada beat con ramas. Empieza en el valor mínimo después de un salto y sube hasta el máximo según la Velocidad de transición de ramas.</string>
+    <string name="onboarding_tuning_audio_modes_title">Modos de audio</string>
+    <string name="onboarding_tuning_audio_modes_body">Efectos como Nightcore, Vaporwave y Audio 8D, que se aplican mientras suena la pista.</string>
+</resources>

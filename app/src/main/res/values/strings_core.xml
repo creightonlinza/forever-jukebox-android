@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Brand and product names stay English in every language. -->
+    <string name="common_app_name" translatable="false">Forever Jukebox</string>
+    <string name="playback_autocanonizer" translatable="false">Autocanonizer</string>
+    <string name="playback_wub_machine" translatable="false">Wub Machine</string>
+    <string name="audio_modes_nightcore" translatable="false">Nightcore</string>
+    <string name="audio_modes_lofi" translatable="false">Lofi</string>
+    <string name="viz_arc" translatable="false">Arc</string>
+    <string name="viz_classic" translatable="false">Classic</string>
+    <string name="viz_galaxy" translatable="false">Galaxy</string>
+    <string name="viz_grid" translatable="false">Grid</string>
+    <string name="viz_infinite" translatable="false">Infinite</string>
+    <string name="viz_wave" translatable="false">Wave</string>
+
+    <string name="common_untitled">Untitled</string>
+    <!-- Audio mode option: no effect applied. -->
+    <string name="common_off">Off</string>
+
+    <string name="playback_jukebox">Jukebox</string>
+    <string name="playback_loop_track">Loop the track</string>
+    <string name="playback_preparing_swing">Preparing Swing mode</string>
+    <string name="playback_preparing_wub_machine">Building the Wub Machine remix</string>
+    <string name="playback_wub_machine_failed">The Wub Machine remix failed. Press play to try again.</string>
+
+    <string name="audio_modes_daycore">Daycore</string>
+    <string name="audio_modes_vaporwave">Vaporwave</string>
+    <string name="audio_modes_eight_d">8D Audio</string>
+    <string name="audio_modes_eight_bit">8-Bit</string>
+    <string name="audio_modes_underwater">Underwater</string>
+    <string name="audio_modes_cathedral">Cathedral</string>
+    <string name="audio_modes_cowbell">More Cowbell</string>
+    <string name="audio_modes_swing">Swing</string>
+
+    <!-- Sleep timer option and countdown value: no timer is set. -->
+    <string name="sleep_timer_off">Off</string>
+    <!-- The count is never 1. -->
+    <string name="sleep_timer_minutes" tools:ignore="PluralsCandidate">%1$d minutes</string>
+    <string name="sleep_timer_one_hour">1 hour</string>
+    <string name="sleep_timer_two_hours">2 hours</string>
+
+    <string name="report_reasons_wrong_track">Wrong song, version, or title (live, remix, cover, mislabeled, etc.)</string>
+    <string name="report_reasons_bad_audio">Bad audio (poor quality, cut off, or incomplete)</string>
+    <string name="report_reasons_other">Other</string>
+
+    <string name="loading_analyzing">Analyzing track</string>
+    <string name="loading_loading_track">Loading track</string>
+    <string name="loading_pending">Loading…</string>
+    <string name="loading_fetch">Fetching audio</string>
+    <string name="loading_queued">Queued</string>
+    <string name="loading_beats">Detecting beats</string>
+    <string name="loading_features">Extracting features</string>
+    <string name="loading_track">Spinning up the track</string>
+    <string name="loading_swing">Adding swing</string>
+    <string name="loading_samples">Loading samples</string>
+    <string name="loading_remix">Building remix</string>
+    <string name="loading_audio">Loading audio</string>
+    <string name="loading_processing_audio">Processing audio</string>
+    <string name="loading_processing_beats">Processing beats</string>
+    <string name="loading_processing_features">Processing features</string>
+    <string name="loading_wrapping_up">Wrapping up</string>
+    <string name="loading_calculating_pathways">Calculating pathways</string>
+    <string name="loading_analysis_cancelled">Analysis cancelled.</string>
+
+    <string name="status_loading_failed">Loading failed.</string>
+    <string name="status_queued_next">Queued • Next in line</string>
+    <!-- %1$d: the number of tracks ahead of this one in the server queue. -->
+    <plurals name="status_queued_ahead">
+        <item quantity="one">Queued • %1$d ahead of you</item>
+        <item quantity="other">Queued • %1$d ahead of you</item>
+    </plurals>
+
+    <string name="errors_youtube_blocked">YouTube is temporarily blocking this server. Please try again later.</string>
+    <!-- %1$s: the audio source name, for example YouTube, SoundCloud or Bandcamp. -->
+    <string name="errors_source_fetch_failed">%1$s fetch failed.</string>
+
+    <string name="error_local_analysis_failed">Local analysis failed.</string>
+    <string name="error_unsupported_audio_format">Unsupported audio format</string>
+    <string name="error_local_track_too_large">This track is too large to analyze on this device.</string>
+    <!-- %1$d: the approximate longest track length in minutes this device can analyze. -->
+    <plurals name="error_local_track_too_long">
+        <item quantity="one">This track is too long to analyze on this device (limit about %1$d minute).</item>
+        <item quantity="other">This track is too long to analyze on this device (limit about %1$d minutes).</item>
+    </plurals>
+    <string name="error_native_analysis_unavailable">Native local analysis is unavailable.</string>
+    <string name="error_local_source_unlinked">This analysis isn\'t linked to a source file. Use Add Audio to re-link it.</string>
+    <string name="error_local_source_missing">The source audio file is no longer available. Use Add Audio to analyze it again.</string>
+
+    <string name="export_note">Exports using current tuning and deleted branches.</string>
+    <!-- %1$s: the audio mode name, for example Nightcore. -->
+    <string name="export_note_mode">Exports using current tuning and deleted branches. Audio mode: %1$s.</string>
+    <!-- %1$s: the audio mode name; %2$d: the effect intensity in percent (50 to 150). -->
+    <string name="export_note_mode_intensity">Exports using current tuning and deleted branches. Audio mode: %1$s (intensity %2$d).</string>
+
+    <!-- Media notification title while a track loads. -->
+    <string name="notification_loading">Loading</string>
+    <!-- Media notification title while a track loads; %1$d is the percent done. -->
+    <string name="notification_loading_progress">Loading - %1$d%%</string>
+    <string name="notification_loading_failed">Loading Failed</string>
+    <!-- A track title with its mode: %1$s is the track title, %2$s the mode label, for example Nightcore or autocanonized. -->
+    <string name="notification_title_audio_mode">%1$s (%2$s)</string>
+</resources>

@@ -5,8 +5,10 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import com.foreverjukebox.app.AppLog
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.LOCAL_TRACK_ID_PREFIX
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -104,8 +106,7 @@ class LocalAnalysisService(
                 CachedLocalAnalysis(
                     localId = "$LOCAL_TRACK_ID_PREFIX$cacheKey",
                     title = metadata?.title?.takeIf { it.isNotBlank() }
-                        ?: extractTrackField(analysisJson, "title")
-                        ?: "Local Track",
+                        ?: extractTrackField(analysisJson, "title").orEmpty(),
                     artist = metadata?.artist ?: extractTrackField(analysisJson, "artist"),
                     sourceUri = metadata?.sourceUri,
                     durationSeconds = extractTrackField(analysisJson, "duration")?.toDoubleOrNull(),
@@ -172,7 +173,12 @@ class LocalAnalysisService(
         val localId = "$LOCAL_TRACK_ID_PREFIX$cacheKey"
         val analysisFile = cacheDir.resolve("$cacheKey.analysis.json")
         logInfo("Local analysis start: localId=$localId")
-        fun emitProgress(percent: Int, status: String, stage: LocalAnalysisStage, stageProgress: Float? = null) {
+        fun emitProgress(
+            percent: Int,
+            @StringRes status: Int,
+            stage: LocalAnalysisStage,
+            stageProgress: Float? = null
+        ) {
             trySend(
                 LocalAnalysisUpdate.Progress(
                     percent = percent.coerceIn(0, 100),
@@ -186,7 +192,7 @@ class LocalAnalysisService(
         try {
             runExclusively(runCancelled) {
                 if (analysisFile.exists()) {
-                    emitProgress(95, "Wrapping up", LocalAnalysisStage.Cached)
+                    emitProgress(95, R.string.loading_wrapping_up, LocalAnalysisStage.Cached)
                     val cachedText = analysisFile.readText()
                     val cachedJson = json.parseToJsonElement(cachedText)
                     val cachedTitle = extractTrackField(cachedJson, "title") ?: fallbackTitle
@@ -200,7 +206,7 @@ class LocalAnalysisService(
                             updatedAtEpochMs = System.currentTimeMillis()
                         )
                     )
-                    emitProgress(100, "Wrapping up", LocalAnalysisStage.Cached)
+                    emitProgress(100, R.string.loading_wrapping_up, LocalAnalysisStage.Cached)
                     trySend(
                         LocalAnalysisUpdate.Completed(
                             LocalAnalysisArtifact(
@@ -217,22 +223,22 @@ class LocalAnalysisService(
                     return@runExclusively
                 }
 
-                emitProgress(1, "Processing audio", LocalAnalysisStage.Decode)
+                emitProgress(1, R.string.loading_processing_audio, LocalAnalysisStage.Decode)
                 logInfo("Stage Decoding start")
                 val decoded = decoder.decodeToMono(uriString) { decodePercent ->
                     val mapped = 1 + (decodePercent * 0.19).toInt()
-                    emitProgress(mapped, "Processing audio", LocalAnalysisStage.Decode)
+                    emitProgress(mapped, R.string.loading_processing_audio, LocalAnalysisStage.Decode)
                 }
                 logInfo(
                     "Stage Decoding complete: samples=${decoded.monoSamples.size}, sampleRate=${decoded.sampleRate}, heap=${heapSummary()}"
                 )
                 ensureNotCancelled(runCancelled)
 
-                emitProgress(22, "Processing audio", LocalAnalysisStage.Decode)
+                emitProgress(22, R.string.loading_processing_audio, LocalAnalysisStage.Decode)
                 var monoSource: FloatArray? = decoded.monoSamples
                 ensureNotCancelled(runCancelled)
 
-                emitProgress(30, "Processing audio", LocalAnalysisStage.Decode)
+                emitProgress(30, R.string.loading_processing_audio, LocalAnalysisStage.Decode)
                 logInfo("Stage Resample 22050 start: sourceSamples=${monoSource!!.size}, heap=${heapSummary()}")
                 val mono22050 = resampler.resample(monoSource!!, decoded.sampleRate, 22_050)
                 logInfo("Stage Resample 22050 complete: samples=${mono22050.size}, heap=${heapSummary()}")
@@ -243,7 +249,7 @@ class LocalAnalysisService(
                 decoded.monoSamples = FloatArray(0)
                 ensureNotCancelled(runCancelled)
 
-                emitProgress(40, "Processing audio", LocalAnalysisStage.Decode)
+                emitProgress(40, R.string.loading_processing_audio, LocalAnalysisStage.Decode)
                 logInfo("Stage Upsample 44100 start: sourceSamples=${mono22050.size}, heap=${heapSummary()}")
                 val mono44100From22050 = resampler.resample(mono22050, 22_050, 44_100)
                 logInfo("Stage Upsample 44100 complete: samples=${mono44100From22050.size}, heap=${heapSummary()}")
@@ -271,16 +277,24 @@ class LocalAnalysisService(
                 ) { stage, stagePercent ->
                     val fraction = stagePercent / 100f
                     when (stage) {
-                        "madmom beats" ->
-                            emitProgress(45 + (stagePercent * 0.24).toInt(), "Processing beats", LocalAnalysisStage.Beats, fraction)
-                        "Essentia features" ->
-                            emitProgress(70 + (stagePercent * 0.20).toInt(), "Processing features", LocalAnalysisStage.Features, fraction)
+                        "madmom beats" -> emitProgress(
+                            45 + (stagePercent * 0.24).toInt(),
+                            R.string.loading_processing_beats,
+                            LocalAnalysisStage.Beats,
+                            fraction
+                        )
+                        "Essentia features" -> emitProgress(
+                            70 + (stagePercent * 0.20).toInt(),
+                            R.string.loading_processing_features,
+                            LocalAnalysisStage.Features,
+                            fraction
+                        )
                     }
                 }
                 logInfo("Stage Analyzer complete: heap=${heapSummary()}")
                 ensureNotCancelled(runCancelled)
 
-                emitProgress(95, "Wrapping up", LocalAnalysisStage.WrapUp)
+                emitProgress(95, R.string.loading_wrapping_up, LocalAnalysisStage.WrapUp)
                 // The cache directory can disappear between the start of a long
                 // analysis and this write: the OS trims app caches under storage
                 // pressure, and Settings' "Clear cache" removes the whole tree.
@@ -296,7 +310,7 @@ class LocalAnalysisService(
                     )
                 )
 
-                emitProgress(100, "Wrapping up", LocalAnalysisStage.WrapUp)
+                emitProgress(100, R.string.loading_wrapping_up, LocalAnalysisStage.WrapUp)
                 trySend(
                     LocalAnalysisUpdate.Completed(
                         LocalAnalysisArtifact(

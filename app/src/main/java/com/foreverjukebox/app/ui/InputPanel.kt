@@ -44,9 +44,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.ui.onboarding.OnboardingTarget
 import com.foreverjukebox.app.ui.onboarding.onboardingTarget
 
@@ -104,7 +106,7 @@ fun InputPanel(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SubTabCard(
-                    label = "Add Audio",
+                    label = stringResource(R.string.input_add_audio),
                     icon = Icons.Outlined.AudioFile,
                     iconTint = LocalThemeTokens.current.titleAccent,
                     onClick = { filePicker.launch(localAnalysisMimeTypesForPicker()) },
@@ -118,10 +120,13 @@ fun InputPanel(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Completed Analysis", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            stringResource(R.string.input_completed_analysis),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                         if (state.localCachedTracks.isEmpty()) {
                             Text(
-                                text = "No completed analyses yet.",
+                                text = stringResource(R.string.input_no_completed),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         } else {
@@ -144,7 +149,7 @@ fun InputPanel(
                             OutlinedTextField(
                                 value = query,
                                 onValueChange = { query = it },
-                                label = { Text("Search completed analysis") },
+                                label = { Text(stringResource(R.string.input_search_completed)) },
                                 textStyle = MaterialTheme.typography.bodySmall,
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -159,7 +164,7 @@ fun InputPanel(
                                         ) {
                                             Icon(
                                                 Icons.Default.Close,
-                                                contentDescription = "Clear completed analysis search"
+                                                contentDescription = stringResource(R.string.input_clear_search)
                                             )
                                         }
                                     }
@@ -171,7 +176,7 @@ fun InputPanel(
                             )
                             if (sorted.isEmpty()) {
                                 Text(
-                                    text = "No completed analyses match \"$trimmedQuery\".",
+                                    text = stringResource(R.string.input_no_completed_match, trimmedQuery),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             } else {
@@ -180,7 +185,7 @@ fun InputPanel(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     CompletedAnalysisSortHeaderCell(
-                                        text = "Title",
+                                        text = stringResource(R.string.common_title),
                                         column = FavoriteSortKey.Title,
                                         sortKey = sortKey,
                                         sortDirection = sortDirection,
@@ -188,7 +193,7 @@ fun InputPanel(
                                         modifier = Modifier.weight(1f, fill = true)
                                     )
                                     CompletedAnalysisSortHeaderCell(
-                                        text = "Artist",
+                                        text = stringResource(R.string.common_artist),
                                         column = FavoriteSortKey.Artist,
                                         sortKey = sortKey,
                                         sortDirection = sortDirection,
@@ -197,6 +202,7 @@ fun InputPanel(
                                     )
                                     Spacer(modifier = Modifier.width(24.dp))
                                 }
+                                val untitled = stringResource(R.string.common_untitled)
                                 LazyColumn(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -204,7 +210,7 @@ fun InputPanel(
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     items(sorted, key = { it.localId }) { track ->
-                                        val displayTitle = track.title.ifBlank { "Untitled" }
+                                        val displayTitle = track.title.ifBlank { untitled }
                                         val displayArtist = favoriteDisplayArtist(track.artist)
                                         Row(
                                             modifier = Modifier
@@ -231,7 +237,7 @@ fun InputPanel(
                                                 }
                                                 if (track.sourceUri.isNullOrBlank()) {
                                                     Text(
-                                                        text = "Not linked to a source file. Use Add Audio to re-link.",
+                                                        text = stringResource(R.string.input_not_linked),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
@@ -250,7 +256,8 @@ fun InputPanel(
                                             ) {
                                                 Icon(
                                                     Icons.Default.Close,
-                                                    contentDescription = "Delete completed analysis",
+                                                    contentDescription =
+                                                        stringResource(R.string.input_delete_completed),
                                                     tint = MaterialTheme.colorScheme.onSurface,
                                                     modifier = Modifier.size(12.dp)
                                                 )
@@ -307,16 +314,17 @@ private fun CompletedAnalysisSortHeaderCell(
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
         )
         if (active) {
             Spacer(modifier = Modifier.width(2.dp))
             Icon(
                 Icons.Filled.ArrowDropDown,
                 contentDescription = if (sortDirection == FavoriteSortDirection.Ascending) {
-                    "Sorted ascending"
+                    stringResource(R.string.input_sorted_ascending)
                 } else {
-                    "Sorted descending"
+                    stringResource(R.string.input_sorted_descending)
                 },
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier

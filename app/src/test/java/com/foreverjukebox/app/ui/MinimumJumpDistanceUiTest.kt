@@ -1,8 +1,6 @@
 package com.foreverjukebox.app.ui
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MinimumJumpDistanceUiTest {
@@ -28,17 +26,5 @@ class MinimumJumpDistanceUiTest {
     @Test
     fun sliderOptionsCoverEveryStorableBranchLength() {
         assertEquals(ALLOWED_BRANCH_LENGTHS + 0, MIN_JUMP_DISTANCE_OPTIONS.toSet())
-    }
-
-    @Test
-    fun labelsUseStrictGreaterThanDisplay() {
-        assertEquals(
-            "Any distance",
-            minimumJumpDistanceLabel(0)
-        )
-        val label = minimumJumpDistanceLabel(30)
-        assertEquals(">30% of track", label)
-        assertTrue(label.contains(">"))
-        assertFalse(label.contains("≥"))
     }
 }

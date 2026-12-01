@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.playback.PlaybackSessionSurface
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,7 +55,7 @@ class SwingPlaybackPolicyTest {
     fun preparingShowsAsLoadingEverywhere() {
         val preparing = loadedSwing.copy(swingProgress = 40, isPaused = true)
 
-        assertEquals(PREPARING_SWING_LABEL, playbackTransportContentDescription(preparing))
+        assertEquals(R.string.playback_preparing_swing, playbackTransportContentDescription(preparing))
         assertEquals(ListenContentMode.None, resolveListenContentMode(preparing))
         assertEquals(
             PlaybackSessionSurface.Loading(progressBucket = 40),

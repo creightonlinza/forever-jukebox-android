@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.playback
 
+import com.foreverjukebox.app.ui.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -120,7 +121,7 @@ class JukeboxCommandHandlerTest {
     private fun handler(target: FakeTarget, events: FakeEvents) =
         JukeboxCommandHandler(target, events) { warnings += it }
 
-    private val cast = PlaybackSessionSurface.Cast(isPlaying = true, title = "T", artist = "A")
+    private val cast = PlaybackSessionSurface.Cast(isPlaying = true, title = UiText.Raw("T"), artist = "A")
 
     @Test
     fun localPlayStartsPausedPlaybackAndAsksTheUiToResync() {

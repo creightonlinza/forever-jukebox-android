@@ -1,6 +1,7 @@
 package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.BuildConfig
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.playback.CAST_COMMAND_NAMESPACE
 import com.foreverjukebox.app.cast.CastRelayClient
 import com.google.android.gms.cast.framework.CastSession
@@ -14,7 +15,7 @@ class CastPlaybackCoordinator(
     private val updateState: ((UiState) -> UiState) -> Unit,
     private val onCastUnavailable: () -> Unit,
     private val onSyncCastNotification: () -> Unit,
-    private val castTrackLengthLimitErrorMessage: () -> String,
+    private val castTrackLengthLimitErrorMessage: () -> UiText,
     private val scope: CoroutineScope,
     private val castRelayClient: CastRelayClient,
     private val buildUploadSource: CastLocalUploadSourceFactory,
@@ -88,11 +89,6 @@ class CastPlaybackCoordinator(
         }
         val session = castController.getSession() ?: return
         ensureCastStatusListener(session)
-        val displayTitle = if (artist.isNullOrBlank()) {
-            title?.takeIf { it.isNotBlank() } ?: "Unknown"
-        } else {
-            "${title?.takeIf { it.isNotBlank() } ?: "Unknown"} — $artist"
-        }
         val resolvedCastTuningParams = TuningParamsCodec.buildCastLoadPayload(
             raw = tuningParams,
             highlightAnchorBranch = currentState.tuning.highlightAnchorBranch
@@ -107,7 +103,7 @@ class CastPlaybackCoordinator(
             it.copy(
                 playback = it.playback.copy(
                     playMode = PlaybackMode.Jukebox,
-                    playTitle = displayTitle,
+                    hasDisplayTitle = true,
                     trackTitle = title,
                     trackArtist = artist,
                     trackDurationSeconds = null,
@@ -193,11 +189,6 @@ class CastPlaybackCoordinator(
         val session = castController.getSession() ?: return false
         ensureCastStatusListener(session)
         val currentState = getState()
-        val displayTitle = if (artist.isNullOrBlank()) {
-            title?.takeIf { it.isNotBlank() } ?: "Unknown"
-        } else {
-            "${title?.takeIf { it.isNotBlank() } ?: "Unknown"} — $artist"
-        }
         val resolvedCastTuningParams = TuningParamsCodec.buildCastLoadPayload(
             raw = tuningParams,
             highlightAnchorBranch = currentState.tuning.highlightAnchorBranch
@@ -208,7 +199,7 @@ class CastPlaybackCoordinator(
             it.copy(
                 playback = it.playback.copy(
                     playMode = PlaybackMode.Jukebox,
-                    playTitle = displayTitle,
+                    hasDisplayTitle = true,
                     trackTitle = title,
                     trackArtist = artist,
                     trackDurationSeconds = null,
@@ -317,8 +308,7 @@ class CastPlaybackCoordinator(
                 // The relay's duration cap fired at ingest — surface it through
                 // the same track-length dialog a receiver-side rejection uses,
                 // resetting the cast screen to its idle no-track content.
-                val message = result.message?.takeIf { it.isNotBlank() }
-                    ?: castTrackLengthLimitErrorMessage()
+                val message = ErrorDisplay.cast(result.message, result.errorCode, castTrackLengthLimitErrorMessage())
                 updateState { stateAfterCastTrackRejection(it, message) }
                 onSyncCastNotification()
             }
@@ -327,7 +317,7 @@ class CastPlaybackCoordinator(
         }
     }
 
-    private fun postCastError(message: String) {
+    private fun postCastError(message: UiText) {
         updateState {
             it.copy(
                 playback = it.playback.copy(
@@ -431,19 +421,17 @@ class CastPlaybackCoordinator(
 
     private fun handleCastStatusMessage(message: String) {
         val status = parseCastStatusMessage(message) ?: return
-        if (status.errorCode == CAST_CONTENT_NOT_FOUND_ERROR_CODE && maybeRetryContentNotFound()) {
+        if (status.errorCode == ErrorDisplay.CAST_CONTENT_NOT_FOUND_ERROR_CODE && maybeRetryContentNotFound()) {
             return
         }
         updateState { current ->
             val reduced = reduceCastStatus(current, status)
-            if (status.errorCode == CAST_TRACK_TOO_LONG_ERROR_CODE ||
-                status.errorCode == CAST_TRACK_DURATION_UNKNOWN_ERROR_CODE
+            if (status.errorCode == ErrorDisplay.CAST_TRACK_TOO_LONG_ERROR_CODE ||
+                status.errorCode == ErrorDisplay.CAST_TRACK_DURATION_UNKNOWN_ERROR_CODE
             ) {
                 stateAfterCastTrackRejection(
                     reduced,
-                    status.error
-                        .takeIf { it.isNotBlank() }
-                        ?: castTrackLengthLimitErrorMessage()
+                    ErrorDisplay.cast(status.error, status.errorCode, castTrackLengthLimitErrorMessage())
                 )
             } else {
                 reduced
@@ -472,21 +460,12 @@ class CastPlaybackCoordinator(
     }
 
     private companion object {
-        const val CAST_TRACK_TOO_LONG_ERROR_CODE = "cast_track_too_long"
-        const val CAST_TRACK_DURATION_UNKNOWN_ERROR_CODE = "cast_track_duration_unknown"
-        const val CAST_CONTENT_NOT_FOUND_ERROR_CODE = "cast_content_not_found"
-
-        const val CAST_FILE_TOO_LARGE_MESSAGE =
-            "This track is too large to cast (over 20 MB)."
-        const val CAST_RELAY_UNREACHABLE_MESSAGE =
-            "Couldn't reach the cast relay. Check your connection and try again."
-        const val CAST_RELAY_GUARD_MESSAGE =
-            "The cast relay is temporarily full. Try again in a moment."
-        const val CAST_SOURCE_UNAVAILABLE_MESSAGE =
-            "This track's source file is no longer accessible. Use Add Audio to re-pick the file."
-        const val CAST_PULL_FORBIDDEN_MESSAGE =
-            "The cast relay doesn't allow this jukebox server. Check the app configuration."
-        const val CAST_PULL_FAILED_MESSAGE =
-            "Couldn't start casting this track. Try again."
+        val CAST_FILE_TOO_LARGE_MESSAGE: UiText =
+            UiText.Res(R.string.cast_file_too_large, formatMegabytes(CastRelayClient.MAX_AUDIO_BYTES))
+        val CAST_RELAY_UNREACHABLE_MESSAGE: UiText = UiText.Res(R.string.cast_relay_unreachable)
+        val CAST_RELAY_GUARD_MESSAGE: UiText = UiText.Res(R.string.cast_relay_full)
+        val CAST_SOURCE_UNAVAILABLE_MESSAGE: UiText = UiText.Res(R.string.cast_source_unavailable)
+        val CAST_PULL_FORBIDDEN_MESSAGE: UiText = UiText.Res(R.string.cast_pull_forbidden)
+        val CAST_PULL_FAILED_MESSAGE: UiText = UiText.Res(R.string.cast_start_failed)
     }
 }

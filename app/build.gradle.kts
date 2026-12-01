@@ -26,6 +26,9 @@ plugins {
     id("com.google.firebase.crashlytics")
 }
 
+// The in-app language list; each needs a values-<tag> folder.
+val appLanguageTags = listOf("en", "es", "pt", "de", "fr", "ja")
+
 // google-services.json is untracked: only builds made from this project — locally or
 // from the release workflows, which restore it from a secret — carry Firebase config.
 // Anyone else's build compiles and runs identically minus Crashlytics and Analytics,
@@ -168,6 +171,8 @@ extensions.configure<ApplicationExtension>("android") {
 
         // Base URL of the Cast relay (fj-android-cast) that casting uploads to; blank turns Cast off.
         buildConfigField("String", "RELAY_CAST_BASE_URL", buildProperty("relayCastBaseUrl"))
+        val languageTagsJava = appLanguageTags.joinToString(prefix = "{", postfix = "}") { "\"$it\"" }
+        buildConfigField("String[]", "APP_LANGUAGE_TAGS", languageTagsJava)
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
@@ -250,6 +255,14 @@ extensions.configure<ApplicationExtension>("android") {
         // The Wub Machine samples are opened through AssetFileDescriptor, which needs them
         // stored uncompressed.
         noCompress.add("webm")
+        generateLocaleConfig = true
+        // Keeps library resources to the app's own languages, so no screen mixes in a language the app lacks.
+        localeFilters += appLanguageTags
+    }
+
+    bundle {
+        // The in-app language picker needs every language installed, whatever the device languages are.
+        language { enableSplit = false }
     }
 
     buildFeatures {
@@ -346,6 +359,7 @@ tasks.named("check").configure {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.compose.ui:ui:1.10.3")
     implementation("androidx.compose.ui:ui-tooling-preview:1.10.3")

@@ -1,0 +1,24 @@
+<resources>
+    <string name="onboarding_entry_tracks_title">解析した曲</string>
+    <string name="onboarding_entry_tracks_body">解析した曲はすべてここに保存されます。タップするともう一度再生でき、長押しするとプレイリストに追加できます。</string>
+    <string name="onboarding_entry_add_audio_title">曲を読み込む</string>
+    <string name="onboarding_entry_add_audio_body">「音声を追加」をタップして、このデバイスにある曲を選びます。アプリがビートを検出し、分岐しながら終わりなく続くバージョンを作ります。</string>
+    <string name="onboarding_playback_mode_title">再生モードを切り替える</string>
+    <string name="onboarding_playback_mode_body">Jukeboxは似たビートの間をずっとジャンプし続けます。AutocanonizerやWub Machineはこのメニューから選べます。</string>
+    <string name="onboarding_playback_viz_title">ビジュアライザーを変更</string>
+    <string name="onboarding_playback_viz_body">ビートと分岐の表示方法を選べます。ビートをタップすると、その位置にジャンプして再生します。</string>
+    <string name="onboarding_playback_tools_title">曲のツール</string>
+    <string name="onboarding_playback_tools_body">読み込んだ曲に使えるツールです。</string>
+    <string name="onboarding_tools_tune_description">ジャンプの頻度や距離、どの分岐を使うか</string>
+    <string name="onboarding_tools_info_description">曲の長さと、解析で見つかったビートと分岐</string>
+    <string name="onboarding_tools_export">エクスポート</string>
+    <string name="onboarding_tools_export_description">終わりなく続くバージョンを音声ファイルとして保存</string>
+    <string name="onboarding_tuning_threshold_title">分岐の類似度</string>
+    <string name="onboarding_tuning_threshold_body">2つのビートがどれだけ似ていれば分岐するかを決めます。高くすると分岐が増え、低くすると特によく似たものだけが残ります。</string>
+    <string name="onboarding_tuning_min_jump_title">最小ジャンプ距離</string>
+    <string name="onboarding_tuning_min_jump_body">曲全体に対してこの割合より短い分岐を除外し、ジャンプがより遠くへ飛ぶようにします。</string>
+    <string name="onboarding_tuning_branch_probability_title">分岐確率</string>
+    <string name="onboarding_tuning_branch_probability_body">各分岐ポイントでジャンプする確率です。ジャンプ後は最小値から始まり、「分岐確率の上昇速度」に従って最大値まで上がります。</string>
+    <string name="onboarding_tuning_audio_modes_title">オーディオモード</string>
+    <string name="onboarding_tuning_audio_modes_body">Nightcore、Vaporwave、8Dオーディオなど、再生中の曲にかけるエフェクトです。</string>
+</resources>

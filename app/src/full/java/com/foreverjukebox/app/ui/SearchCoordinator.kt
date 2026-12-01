@@ -229,19 +229,19 @@ class SearchCoordinator(
                     return@launch
                 }
                 logError("Song refresh failed for $feed", error)
-                updateSearchState { setFeedErrorMessage(it, feed, "Loading failed.") }
+                updateSearchState { setFeedErrorMessage(it, feed, ErrorDisplay.LOADING_FAILED) }
             } catch (error: IllegalArgumentException) {
                 if (!isRequestCurrent(generation, baseUrl)) {
                     return@launch
                 }
                 logError("Song refresh failed for $feed", error)
-                updateSearchState { setFeedErrorMessage(it, feed, "Loading failed.") }
+                updateSearchState { setFeedErrorMessage(it, feed, ErrorDisplay.LOADING_FAILED) }
             } catch (error: IllegalStateException) {
                 if (!isRequestCurrent(generation, baseUrl)) {
                     return@launch
                 }
                 logError("Song refresh failed for $feed", error)
-                updateSearchState { setFeedErrorMessage(it, feed, "Loading failed.") }
+                updateSearchState { setFeedErrorMessage(it, feed, ErrorDisplay.LOADING_FAILED) }
             } finally {
                 if (isRequestCurrent(generation, baseUrl)) {
                     updateSearchState { setFeedLoading(it, feed, false) }
@@ -285,7 +285,7 @@ class SearchCoordinator(
     private fun setFeedErrorMessage(
         search: SearchState,
         feed: SongsFeed,
-        errorMessage: String?
+        errorMessage: UiText?
     ): SearchState {
         return when (feed) {
             SongsFeed.Top -> search.copy(topSongsErrorMessage = errorMessage)

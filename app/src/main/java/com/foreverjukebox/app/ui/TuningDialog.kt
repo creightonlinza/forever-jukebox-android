@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,7 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.engine.MIN_THRESHOLD
 import com.foreverjukebox.app.ui.onboarding.OnboardingDialog
 import com.foreverjukebox.app.ui.onboarding.OnboardingTarget
@@ -57,17 +61,17 @@ internal fun minJumpDistanceIndexForPercent(percent: Int): Int {
     return MIN_JUMP_DISTANCE_OPTIONS.indexOf(percent).coerceAtLeast(0)
 }
 
-internal fun minimumJumpDistanceLabel(percent: Int): String {
+internal fun minimumJumpDistanceLabel(percent: Int): UiText {
     return if (percent == 0) {
-        "Any distance"
+        UiText.Res(R.string.tuning_any_distance)
     } else {
-        ">$percent% of track"
+        UiText.Res(R.string.tuning_percent_of_track, percent)
     }
 }
 
-private enum class TuningDialogTab(val title: String) {
-    Tuning("Tuning"),
-    AudioMode("Audio Mode")
+private enum class TuningDialogTab(@param:StringRes val title: Int) {
+    Tuning(R.string.tuning_title),
+    AudioMode(R.string.tuning_audio_mode)
 }
 
 private val TuningDialogContentHeight = 420.dp
@@ -291,7 +295,7 @@ fun TuningDialog(
                             } else {
                                 Modifier
                             },
-                            text = { Text(tab.title, style = MaterialTheme.typography.labelSmall) }
+                            text = { Text(stringResource(tab.title), style = MaterialTheme.typography.labelSmall) }
                         )
                     }
                 }
@@ -341,80 +345,91 @@ fun TuningDialog(
                         )
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                CompactTouchTarget {
                     Row(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.Start,
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // The row stays when empty so Close and Apply keep their place on the right.
-                        if (showReset) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.Start,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // The row stays when empty so Close and Apply keep their place on the right.
+                            if (showReset) {
+                                OutlinedButton(
+                                    onClick = {
+                                        when (selectedTab) {
+                                            TuningDialogTab.Tuning -> onResetBranchTuning()
+                                            TuningDialogTab.AudioMode -> onResetAudioMode()
+                                        }
+                                        onDismiss()
+                                    },
+                                    colors = pillOutlinedButtonColors(),
+                                    border = pillButtonBorder(),
+                                    shape = PillShape,
+                                    contentPadding = SmallButtonPadding,
+                                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                                ) {
+                                    Text(
+                                        stringResource(R.string.common_reset),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.weight(2f),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             OutlinedButton(
-                                onClick = {
-                                    when (selectedTab) {
-                                        TuningDialogTab.Tuning -> onResetBranchTuning()
-                                        TuningDialogTab.AudioMode -> onResetAudioMode()
-                                    }
-                                    onDismiss()
-                                },
+                                onClick = onDismiss,
                                 colors = pillOutlinedButtonColors(),
                                 border = pillButtonBorder(),
                                 shape = PillShape,
                                 contentPadding = SmallButtonPadding,
-                                modifier = Modifier.height(SmallButtonHeight)
+                                modifier = Modifier.heightIn(min = SmallButtonHeight)
                             ) {
-                                Text("Reset", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.weight(2f),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedButton(
-                            onClick = onDismiss,
-                            colors = pillOutlinedButtonColors(),
-                            border = pillButtonBorder(),
-                            shape = PillShape,
-                            contentPadding = SmallButtonPadding,
-                            modifier = Modifier.height(SmallButtonHeight)
-                        ) {
-                            Text("Close", style = MaterialTheme.typography.labelSmall)
-                        }
-                        Button(
-                            onClick = {
-                                onApply(
-                                    chosenThresholdOrAuto(
-                                        threshold = threshold.toInt(),
-                                        thresholdChosen = thresholdChosen,
-                                        thresholdMoved = thresholdMoved,
-                                        computedThreshold = computedThreshold
-                                    ),
-                                    probRange.start / 100.0,
-                                    probRange.endInclusive / 100.0,
-                                    ramp / 500.0,
-                                    highlightAnchorBranch,
-                                    justBackwards,
-                                    selectedMinJumpDistancePercent,
-                                    removeSequential,
-                                    audioModeWireValue,
-                                    audioModeIntensity.toInt()
+                                Text(
+                                    stringResource(R.string.common_close),
+                                    style = MaterialTheme.typography.labelSmall
                                 )
-                                onDismiss()
-                            },
-                            colors = pillButtonColors(),
-                            border = pillButtonBorder(),
-                            shape = PillShape,
-                            contentPadding = SmallButtonPadding,
-                            modifier = Modifier.height(SmallButtonHeight)
-                        ) {
-                            Text("Apply", style = MaterialTheme.typography.labelSmall)
+                            }
+                            Button(
+                                onClick = {
+                                    onApply(
+                                        chosenThresholdOrAuto(
+                                            threshold = threshold.toInt(),
+                                            thresholdChosen = thresholdChosen,
+                                            thresholdMoved = thresholdMoved,
+                                            computedThreshold = computedThreshold
+                                        ),
+                                        probRange.start / 100.0,
+                                        probRange.endInclusive / 100.0,
+                                        ramp / 500.0,
+                                        highlightAnchorBranch,
+                                        justBackwards,
+                                        selectedMinJumpDistancePercent,
+                                        removeSequential,
+                                        audioModeWireValue,
+                                        audioModeIntensity.toInt()
+                                    )
+                                    onDismiss()
+                                },
+                                colors = pillButtonColors(),
+                                border = pillButtonBorder(),
+                                shape = PillShape,
+                                contentPadding = SmallButtonPadding,
+                                modifier = Modifier.heightIn(min = SmallButtonHeight)
+                            ) {
+                                Text(
+                                    stringResource(R.string.common_apply),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
                         }
                     }
                 }
@@ -448,7 +463,7 @@ private fun TuningTabContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TuningControlGroup(OnboardingTarget.TuningThreshold) {
-            SliderLabelRow("Branch Similarity Threshold", "${threshold.toInt()}")
+            SliderLabelRow(stringResource(R.string.tuning_similarity_threshold), "${threshold.toInt()}")
             Slider(
                 value = threshold,
                 onValueChange = onThresholdChange,
@@ -458,8 +473,8 @@ private fun TuningTabContent(
         }
         TuningControlGroup(OnboardingTarget.TuningMinJumpDistance) {
             SliderLabelRow(
-                "Min Jump Distance",
-                minimumJumpDistanceLabel(selectedMinJumpDistancePercent)
+                stringResource(R.string.tuning_min_jump_distance),
+                minimumJumpDistanceLabel(selectedMinJumpDistancePercent).resolve()
             )
             Slider(
                 value = minJumpIndex,
@@ -470,7 +485,7 @@ private fun TuningTabContent(
         }
         TuningControlGroup(OnboardingTarget.TuningBranchProbability) {
             SliderLabelRow(
-                "Branch Probability",
+                stringResource(R.string.tuning_probability),
                 "${probRange.start.toInt()}–${probRange.endInclusive.toInt()}%"
             )
             RangeSlider(
@@ -480,7 +495,7 @@ private fun TuningTabContent(
                 steps = 49
             )
         }
-        SliderLabelRow("Branch Ramp Speed", "${ramp.toInt()}%")
+        SliderLabelRow(stringResource(R.string.tuning_ramp_speed), "${ramp.toInt()}%")
         Slider(
             value = ramp,
             onValueChange = onRampChange,
@@ -488,17 +503,17 @@ private fun TuningTabContent(
             steps = 49
         )
         LabeledSwitchRow(
-            label = "Allow only reverse branches",
+            label = stringResource(R.string.tuning_only_reverse),
             checked = justBackwards,
             onCheckedChange = onJustBackwardsChange
         )
         LabeledSwitchRow(
-            label = "Remove sequential branches",
+            label = stringResource(R.string.tuning_remove_sequential),
             checked = removeSequential,
             onCheckedChange = onRemoveSequentialChange
         )
         LabeledSwitchRow(
-            label = "Highlight forced anchor jump",
+            label = stringResource(R.string.tuning_highlight_anchor),
             checked = highlightAnchorBranch,
             onCheckedChange = onHighlightAnchorBranchChange
         )
@@ -533,19 +548,19 @@ private fun AudioModeTabContent(
                     selected = option.wireValue == selectedWireValue,
                     onClick = { onSelectWireValue(option.wireValue) },
                     enabled = isPickerEnabled,
-                    label = { Text(option.label, style = MaterialTheme.typography.labelSmall) },
+                    label = { Text(option.label.resolve(), style = MaterialTheme.typography.labelSmall) },
                     shape = PillShape
                 )
             }
         }
         if (!isPickerEnabled) {
             Text(
-                "Not supported by this receiver",
+                stringResource(R.string.tuning_audio_mode_unsupported),
                 style = MaterialTheme.typography.bodySmall
             )
         }
         if (selectedSupportsIntensity) {
-            SliderLabelRow("Audio Mode Intensity", "${intensity.toInt()}%")
+            SliderLabelRow(stringResource(R.string.tuning_audio_intensity), "${intensity.toInt()}%")
             Slider(
                 value = intensity,
                 onValueChange = onIntensityChange,
@@ -590,7 +605,8 @@ private fun LabeledSwitchRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label)
+        // Weighting the label keeps the switch on screen; a long label wraps.
+        Text(label, modifier = Modifier.weight(1f).padding(end = 12.dp))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

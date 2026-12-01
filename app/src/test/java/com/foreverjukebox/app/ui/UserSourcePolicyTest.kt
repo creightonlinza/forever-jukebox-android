@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import java.util.Locale
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -160,7 +161,7 @@ class UserSourcePolicyTest {
     @Test
     fun megabytesFormatSpacesTheUnitOnDemandAndFloorsAtZero() {
         assertEquals("20MB", formatMegabytes(20L * 1024 * 1024, unitSeparator = ""))
-        assertEquals("2.5MB", formatMegabytes((2.5 * 1024 * 1024).toLong(), unitSeparator = ""))
+        assertEquals("2.5MB", formatMegabytes((2.5 * 1024 * 1024).toLong(), unitSeparator = "", locale = Locale.US))
         assertEquals("0MB", formatMegabytes(0L, unitSeparator = ""))
         assertEquals("0MB", formatMegabytes(-1L, unitSeparator = ""))
     }

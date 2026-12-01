@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,17 +41,17 @@ class CastNotificationPolicyTest {
         val playback = PlaybackState(
             isCasting = true,
             trackTitle = "Golden Song",
-            playTitle = "Golden Song — Artist"
+            hasDisplayTitle = true
         )
-        assertEquals("Golden Song", playback.castNotificationTitle())
+        assertEquals(UiText.Raw("Golden Song"), playback.castNotificationTitle())
     }
 
     @Test
-    fun castNotificationTitleFallsBackToPlayTitlePrefix() {
+    fun castNotificationTitleShowsUnknownForUntitledCastLoad() {
         val playback = PlaybackState(
             isCasting = true,
-            playTitle = "Golden Song — Artist"
+            hasDisplayTitle = true
         )
-        assertEquals("Golden Song", playback.castNotificationTitle())
+        assertEquals(UiText.Res(R.string.common_unknown), playback.castNotificationTitle())
     }
 }

@@ -47,4 +47,4 @@ jobs:
           distribution: "temurin"
 
       - name: Run Android Lint
-        run: ./gradlew :app:lintFullDebug
+        run: ./gradlew :app:lintFullDebug :app:lintPlayDebug

@@ -8,10 +8,13 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -49,6 +52,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -71,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.widget.Toast
 import com.foreverjukebox.app.BuildConfig
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.ThemeMode
 import com.foreverjukebox.app.ui.onboarding.OnboardingDebugSettingsSection
@@ -94,6 +99,7 @@ fun HeaderBar(
     onOpenFeedback: () -> Unit
 ) {
     val context = LocalContext.current
+    val castUnavailableText = stringResource(R.string.common_casting_unavailable)
     // Saveable so the settings dialog survives activity recreation.
     var showSettings by rememberSaveable { mutableStateOf(false) }
 
@@ -117,11 +123,7 @@ fun HeaderBar(
                     enabled = true,
                     onSessionStarted = onCastSessionStarted,
                     onDisabledClick = {
-                        Toast.makeText(
-                            context,
-                            "Casting isn't available right now.",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        Toast.makeText(context, castUnavailableText, Toast.LENGTH_SHORT).show()
                     }
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -135,7 +137,7 @@ fun HeaderBar(
             ) {
                 Icon(
                     Icons.Filled.Settings,
-                    contentDescription = "Settings",
+                    contentDescription = stringResource(R.string.common_settings),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -383,25 +385,27 @@ private fun SettingsDialog(
                 modifier = Modifier,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(
-                    onClick = {
-                        if (BuildConfig.SERVER_MODE_AVAILABLE && selectedMode == AppMode.Server) {
-                            onEditBaseUrl(trimmedUrl)
-                            onEditAdminKey(trimmedAdminKey)
-                        }
-                        if (selectedMode != state.appMode) {
-                            onAppModeChange(selectedMode)
-                        }
-                        onDismiss()
-                    },
-                    enabled = canSave,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.height(SmallButtonHeight)
-                ) {
-                    Text("Save", style = MaterialTheme.typography.labelSmall)
+                CompactTouchTarget {
+                    Button(
+                        onClick = {
+                            if (BuildConfig.SERVER_MODE_AVAILABLE && selectedMode == AppMode.Server) {
+                                onEditBaseUrl(trimmedUrl)
+                                onEditAdminKey(trimmedAdminKey)
+                            }
+                            if (selectedMode != state.appMode) {
+                                onAppModeChange(selectedMode)
+                            }
+                            onDismiss()
+                        },
+                        enabled = canSave,
+                        colors = pillButtonColors(),
+                        border = pillButtonBorder(),
+                        shape = PillShape,
+                        contentPadding = SmallButtonPadding,
+                        modifier = Modifier.heightIn(min = SmallButtonHeight)
+                    ) {
+                        Text(stringResource(R.string.settings_save), style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             }
         },
@@ -411,7 +415,7 @@ private fun SettingsDialog(
                 verticalAlignment = Alignment.Top
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Settings")
+                    Text(stringResource(R.string.common_settings))
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -420,17 +424,23 @@ private fun SettingsDialog(
                             versionLabel,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        OutlinedButton(
-                            onClick = onOpenWhatsNew,
-                            colors = pillOutlinedButtonColors(),
-                            border = pillButtonBorder(),
-                            shape = PillShape,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                            modifier = Modifier.height(24.dp)
-                        ) {
-                            Text("What's New", style = MaterialTheme.typography.labelSmall)
+                        CompactTouchTarget {
+                            OutlinedButton(
+                                onClick = onOpenWhatsNew,
+                                colors = pillOutlinedButtonColors(),
+                                border = pillButtonBorder(),
+                                shape = PillShape,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                modifier = Modifier.heightIn(min = 24.dp)
+                            ) {
+                                Text(
+                                    stringResource(R.string.whats_new_label),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -438,7 +448,7 @@ private fun SettingsDialog(
                 SquareIconButton(onClick = onOpenSleepTimer) {
                     Icon(
                         imageVector = Icons.Outlined.Timer,
-                        contentDescription = "Sleep timer",
+                        contentDescription = stringResource(R.string.settings_sleep_timer),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -446,7 +456,7 @@ private fun SettingsDialog(
                     SquareIconButton(onClick = onOpenFeedback) {
                         Icon(
                             imageVector = Icons.Filled.BugReport,
-                            contentDescription = "Send feedback or report a bug",
+                            contentDescription = stringResource(R.string.feedback_open),
                             tint = LocalThemeTokens.current.danger,
                             // The bug glyph is drawn shorter inside its 24dp box than the
                             // timer beside it, so it needs a nudge to look the same size.
@@ -457,43 +467,55 @@ private fun SettingsDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                LanguageSetting()
                 ServerModeSettingsSection(
                     selectedMode = selectedMode,
                     onModeChange = { mode -> selectedMode = mode },
                     onOpenServerSettings = { showServerSettings = true }
                 )
-                Text("Theme")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { onThemeChange(ThemeMode.System) },
-                        colors = pillOutlinedButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.height(SmallButtonHeight)
+                Text(stringResource(R.string.settings_theme))
+                CompactTouchTarget {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("System", style = MaterialTheme.typography.labelSmall)
-                    }
-                    OutlinedButton(
-                        onClick = { onThemeChange(ThemeMode.Light) },
-                        colors = pillOutlinedButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.height(SmallButtonHeight)
-                    ) {
-                        Text("Light", style = MaterialTheme.typography.labelSmall)
-                    }
-                    OutlinedButton(
-                        onClick = { onThemeChange(ThemeMode.Dark) },
-                        colors = pillOutlinedButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.height(SmallButtonHeight)
-                    ) {
-                        Text("Dark", style = MaterialTheme.typography.labelSmall)
+                        OutlinedButton(
+                            onClick = { onThemeChange(ThemeMode.System) },
+                            colors = pillOutlinedButtonColors(),
+                            border = pillButtonBorder(),
+                            shape = PillShape,
+                            contentPadding = SmallButtonPadding,
+                            modifier = Modifier.heightIn(min = SmallButtonHeight)
+                        ) {
+                            Text(
+                                stringResource(R.string.settings_theme_system),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { onThemeChange(ThemeMode.Light) },
+                            colors = pillOutlinedButtonColors(),
+                            border = pillButtonBorder(),
+                            shape = PillShape,
+                            contentPadding = SmallButtonPadding,
+                            modifier = Modifier.heightIn(min = SmallButtonHeight)
+                        ) {
+                            Text(stringResource(R.string.common_light), style = MaterialTheme.typography.labelSmall)
+                        }
+                        OutlinedButton(
+                            onClick = { onThemeChange(ThemeMode.Dark) },
+                            colors = pillOutlinedButtonColors(),
+                            border = pillButtonBorder(),
+                            shape = PillShape,
+                            contentPadding = SmallButtonPadding,
+                            modifier = Modifier.heightIn(min = SmallButtonHeight)
+                        ) {
+                            Text(stringResource(R.string.common_dark), style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 }
                 Row(
@@ -501,7 +523,10 @@ private fun SettingsDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Enable loading sound effects")
+                    Text(
+                        stringResource(R.string.settings_loading_sounds),
+                        modifier = Modifier.weight(1f).padding(end = 12.dp)
+                    )
                     Switch(
                         checked = state.loadingAudioFeedbackEnabled,
                         onCheckedChange = onLoadingAudioFeedbackChange
@@ -513,7 +538,7 @@ private fun SettingsDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Cast debug overlay (debug)")
+                        Text("Cast debug overlay (debug)", modifier = Modifier.weight(1f).padding(end = 12.dp))
                         Switch(
                             checked = state.castDebugOverlayEnabled,
                             onCheckedChange = onCastDebugOverlayChange
@@ -523,17 +548,22 @@ private fun SettingsDialog(
                 // Clearing the cache only applies to server-mode downloads. In local
                 // mode, stored analyses are removed individually from the Input screen.
                 if (BuildConfig.SERVER_MODE_AVAILABLE && selectedMode == AppMode.Server) {
-                    Text("Cache")
-                    OutlinedButton(
-                        onClick = onClearCache,
-                        enabled = cacheEnabled,
-                        colors = pillOutlinedButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.height(SmallButtonHeight)
-                    ) {
-                        Text("Clear $cacheLabel", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.settings_cache))
+                    CompactTouchTarget {
+                        OutlinedButton(
+                            onClick = onClearCache,
+                            enabled = cacheEnabled,
+                            colors = pillOutlinedButtonColors(),
+                            border = pillButtonBorder(),
+                            shape = PillShape,
+                            contentPadding = SmallButtonPadding,
+                            modifier = Modifier.heightIn(min = SmallButtonHeight)
+                        ) {
+                            Text(
+                                stringResource(R.string.settings_clear_size, cacheLabel),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
                     }
                 }
                 OnboardingDebugSettingsSection()
@@ -564,25 +594,27 @@ private fun ServerSettingsDialog(
     AlertDialog(
         onDismissRequest = onDone,
         confirmButton = {
-            Button(
-                onClick = onDone,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Done", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = onDone,
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.settings_done), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("Server Settings") },
+        title = { Text(stringResource(R.string.settings_server_settings)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("API Base URL")
+                Text(stringResource(R.string.settings_api_base_url))
                 OutlinedTextField(
                     value = baseUrl,
                     onValueChange = onBaseUrlChange,
-                    label = { Text("Example: http://192.168.1.100") },
+                    label = { Text(stringResource(R.string.settings_api_base_url_example)) },
                     textStyle = MaterialTheme.typography.bodySmall,
                     singleLine = true,
                     isError = trimmedUrl.isNotEmpty() && !isValidServerUrl,
@@ -595,7 +627,7 @@ private fun ServerSettingsDialog(
                 )
                 if (isCleartextUrlToUnrecognizedHost(trimmedUrl)) {
                     Text(
-                        "HTTP only works for private/local addresses. Use HTTPS for public servers.",
+                        stringResource(R.string.settings_http_private_only),
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -603,7 +635,7 @@ private fun ServerSettingsDialog(
                 OutlinedTextField(
                     value = adminKey,
                     onValueChange = onAdminKeyChange,
-                    label = { Text("Admin Key (optional)") },
+                    label = { Text(stringResource(R.string.settings_admin_key)) },
                     textStyle = MaterialTheme.typography.bodySmall,
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),

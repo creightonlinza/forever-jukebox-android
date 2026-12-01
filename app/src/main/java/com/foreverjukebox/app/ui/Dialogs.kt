@@ -34,12 +34,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 
 @Composable
@@ -54,51 +56,51 @@ fun FeedbackDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(
-                onClick = {
-                    onSubmit(feedback.trim())
-                    onDismiss()
-                },
-                enabled = feedback.isNotBlank(),
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Send", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = {
+                        onSubmit(feedback.trim())
+                        onDismiss()
+                    },
+                    enabled = feedback.isNotBlank(),
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.feedback_send), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
         dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Cancel", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    colors = pillOutlinedButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("Feedback & Bug Reporting") },
+        title = { Text(stringResource(R.string.feedback_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Tell us what's broken, what's confusing, or what you'd like to see. " +
-                        if (serverMode) {
-                            "Your app version, device model, server address, and a link to " +
-                                "the current track are included automatically."
-                        } else {
-                            "Your app version and device model are included automatically."
-                        },
+                    stringResource(
+                        if (serverMode) R.string.feedback_description_server else R.string.feedback_description
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
                 OutlinedTextField(
                     value = feedback,
                     onValueChange = { feedback = it },
-                    label = { Text("What's on your mind?") },
+                    label = { Text(stringResource(R.string.feedback_placeholder)) },
                     textStyle = MaterialTheme.typography.bodySmall,
                     minLines = 4,
                     keyboardOptions = KeyboardOptions(
@@ -149,58 +151,55 @@ fun SleepTimerDialog(
             )
         )
     }
-    val hasActiveTimer = remainingMs > 0L
-    val countdownText = if (hasActiveTimer) {
+    val countdownText = if (remainingMs > 0L) {
         formatDuration(remainingMs.toDouble() / 1000.0)
     } else {
-        "Off"
+        stringResource(R.string.sleep_timer_off)
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(
-                onClick = {
-                    val next = reduceSleepTimerDialogSelection(
-                        state = selectionState,
-                        action = SleepTimerDialogAction.Set
-                    )
-                    selectionState = next
-                    onSelectOption(next.appliedOption)
-                    onDismiss()
-                },
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Set", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = {
+                        val next = reduceSleepTimerDialogSelection(
+                            state = selectionState,
+                            action = SleepTimerDialogAction.Set
+                        )
+                        selectionState = next
+                        onSelectOption(next.appliedOption)
+                        onDismiss()
+                    },
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_set), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
         dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Close", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    colors = pillOutlinedButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("Sleep Timer") },
+        title = { Text(stringResource(R.string.settings_sleep_timer)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    if (hasActiveTimer) {
-                        "Current countdown: $countdownText"
-                    } else {
-                        "Current countdown: Off"
-                    }
-                )
-                Text("Select timer length")
+                Text(stringResource(R.string.sleep_timer_current_countdown, countdownText))
+                Text(stringResource(R.string.sleep_timer_select_length))
                 Box {
                     OutlinedButton(
                         onClick = { showOptions = true },
@@ -215,7 +214,7 @@ fun SleepTimerDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(selectionState.pendingOption.label)
+                            Text(selectionState.pendingOption.label.resolve(), modifier = Modifier.weight(1f))
                             Icon(
                                 imageVector = Icons.Filled.ArrowDropDown,
                                 contentDescription = null
@@ -228,7 +227,7 @@ fun SleepTimerDialog(
                     ) {
                         SleepTimerOption.entries.forEach { option ->
                             DropdownMenuItem(
-                                text = { Text(option.label) },
+                                text = { Text(option.label.resolve()) },
                                 onClick = {
                                     showOptions = false
                                     selectionState = reduceSleepTimerDialogSelection(
@@ -254,33 +253,37 @@ fun VersionUpdateDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            Button(
-                onClick = onDownload,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Download from GitHub", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = onDownload,
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.update_download_github), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
         dismissButton = {
-            OutlinedButton(
-                onClick = onClose,
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Close", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                OutlinedButton(
+                    onClick = onClose,
+                    colors = pillOutlinedButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("Update Available") },
+        title = { Text(stringResource(R.string.update_available)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("New version found: $latestVersion")
+                Text(stringResource(R.string.update_new_version, latestVersion))
             }
         }
     )
@@ -294,18 +297,20 @@ fun WhatsNewDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            Button(
-                onClick = onClose,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("OK", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = onClose,
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_ok), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text(prompt.title) },
+        title = { Text(prompt.title.resolve()) },
         text = {
             Column(
                 modifier = Modifier
@@ -339,18 +344,20 @@ fun ErrorMessageDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            Button(
-                onClick = onClose,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("OK", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = onClose,
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_ok), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("Error") },
+        title = { Text(stringResource(R.string.common_error)) },
         text = { Text(message) }
     )
 }
@@ -364,34 +371,38 @@ fun DeleteTrackDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = pillButtonColors(),
-                border = BorderStroke(1.dp, dangerColor),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text(
-                    "Delete",
-                    color = dangerColor,
-                    style = MaterialTheme.typography.labelSmall
-                )
+            CompactTouchTarget {
+                Button(
+                    onClick = onConfirm,
+                    colors = pillButtonColors(),
+                    border = BorderStroke(1.dp, dangerColor),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(
+                        stringResource(R.string.common_delete),
+                        color = dangerColor,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
             }
         },
         dismissButton = {
-            Button(
-                onClick = onDismiss,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Cancel", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = onDismiss,
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("Delete track?") }
+        title = { Text(stringResource(R.string.delete_track_question)) }
     )
 }
 
@@ -411,36 +422,40 @@ fun ReportTrackDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = { selectedReason?.let(onReport) },
-                enabled = canReport,
-                colors = pillButtonColors(),
-                border = BorderStroke(1.dp, dangerColor.copy(alpha = if (canReport) 1f else 0.4f)),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text(
-                    "Report",
-                    color = dangerColor.copy(alpha = if (canReport) 1f else 0.4f),
-                    style = MaterialTheme.typography.labelSmall
-                )
+            CompactTouchTarget {
+                Button(
+                    onClick = { selectedReason?.let(onReport) },
+                    enabled = canReport,
+                    colors = pillButtonColors(),
+                    border = BorderStroke(1.dp, dangerColor.copy(alpha = if (canReport) 1f else 0.4f)),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(
+                        stringResource(R.string.report_button),
+                        color = dangerColor.copy(alpha = if (canReport) 1f else 0.4f),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
             }
         },
         dismissButton = {
-            Button(
-                onClick = onDismiss,
-                enabled = !sending,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Cancel", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = onDismiss,
+                    enabled = !sending,
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("Report track") },
+        title = { Text(stringResource(R.string.report_title)) },
         text = {
             Column(
                 modifier = Modifier.selectableGroup(),
@@ -466,7 +481,7 @@ fun ReportTrackDialog(
                             enabled = !sending,
                             modifier = Modifier.size(20.dp)
                         )
-                        Text(reason.label, style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(reason.label), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -490,33 +505,35 @@ fun AppModeDialog(
     AlertDialog(
         onDismissRequest = {},
         confirmButton = {
-            Button(
-                onClick = { onConfirm(selectedMode, trimmedUrl) },
-                enabled = canConfirm,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("OK", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = { onConfirm(selectedMode, trimmedUrl) },
+                    enabled = canConfirm,
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_ok), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("App Mode") },
+        title = { Text(stringResource(R.string.settings_app_mode)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Choose how this app connects.")
+                Text(stringResource(R.string.settings_app_mode_prompt))
                 AppModeDialogModeToggle(
                     selectedMode = selectedMode,
                     onModeChange = { selectedMode = it },
                     modifier = Modifier.height(SmallButtonHeight)
                 )
                 if (requiresServerUrl) {
-                    Text("API Base URL")
+                    Text(stringResource(R.string.settings_api_base_url))
                     OutlinedTextField(
                         value = urlInput,
                         onValueChange = { urlInput = it },
-                        label = { Text("Example: http://192.168.1.100") },
+                        label = { Text(stringResource(R.string.settings_api_base_url_example)) },
                         textStyle = MaterialTheme.typography.bodySmall,
                         singleLine = true,
                         isError = trimmedUrl.isNotEmpty() && !isValidServerUrl,
@@ -529,14 +546,14 @@ fun AppModeDialog(
                     )
                     if (trimmedUrl.isNotEmpty() && !isValidServerUrl) {
                         Text(
-                            "Enter a valid http(s) URL.",
+                            stringResource(R.string.settings_invalid_url),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
                     if (isCleartextUrlToUnrecognizedHost(trimmedUrl)) {
                         Text(
-                            "HTTP only works for private/local addresses. Use HTTPS for public servers.",
+                            stringResource(R.string.settings_http_private_only),
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -558,23 +575,25 @@ fun TrackInfoDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            Button(
-                onClick = onClose,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Close", style = MaterialTheme.typography.labelSmall)
+            CompactTouchTarget {
+                Button(
+                    onClick = onClose,
+                    colors = pillButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
+                }
             }
         },
-        title = { Text("Track Info") },
+        title = { Text(stringResource(R.string.info_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Track Length: $durationText")
-                Text("Total Beats: $totalBeats")
-                Text("Total Branches: $totalBranches")
+                Text(stringResource(R.string.info_track_length, durationText))
+                Text(stringResource(R.string.info_total_beats, totalBeats))
+                Text(stringResource(R.string.info_total_branches, totalBranches))
             }
         }
     )

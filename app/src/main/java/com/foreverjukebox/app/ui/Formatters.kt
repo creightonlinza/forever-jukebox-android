@@ -4,18 +4,19 @@ import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.round
 
-/**
- * Bytes as megabytes with at most one decimal, e.g. "20 MB" or "2.5 MB". [unitSeparator] is what
- * goes between the number and the unit, so a caller wanting "20MB" passes an empty string.
- */
-fun formatMegabytes(bytes: Long, unitSeparator: String = " "): String {
+// Megabytes with at most one decimal in the locale's number format: "20 MB", "2.5 MB", or "2.5MB" with "".
+fun formatMegabytes(
+    bytes: Long,
+    unitSeparator: String = " ",
+    locale: Locale = Locale.getDefault(Locale.Category.FORMAT)
+): String {
     val mb = bytes.coerceAtLeast(0).toDouble() / (1024.0 * 1024.0)
     // Rounded in Double so a size beyond Int range keeps its magnitude instead of saturating.
     val rounded = round(mb * 10.0) / 10.0
     return if (rounded % 1.0 == 0.0) {
         "${rounded.toLong()}${unitSeparator}MB"
     } else {
-        String.format(Locale.US, "%.1f${unitSeparator}MB", rounded)
+        String.format(locale, "%.1f${unitSeparator}MB", rounded)
     }
 }
 
