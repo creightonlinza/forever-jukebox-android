@@ -1,13 +1,7 @@
 <resources>
     <string name="faq_what_body">O Forever Jukebox é uma modernização de código aberto do &lt;a href=\"%1$s\">Infinite Jukebox&lt;/a> e do &lt;a href=\"%2$s\">Autocanonizer&lt;/a>, de Paul Lamere — reconstruído do zero por &lt;a href=\"%3$s\">Creighton Linza&lt;/a>. Ele gera uma versão em constante evolução de qualquer música.</string>
-    <string name="faq_what_full_build">A versão completa pode funcionar só localmente neste dispositivo ou se conectar a um servidor do Forever Jukebox para pesquisar e carregar faixas pelo servidor.</string>
     <string name="faq_how_engine_body">O áudio é processado pelo mecanismo de análise do Forever Jukebox, que se aproxima da antiga análise Echo Nest do Spotify (hoje descontinuada) extraindo batidas, segmentos e características relacionadas. Essas características conduzem a reprodução sincronizada com as batidas na interface. Em cada batida, o player pode saltar para outro ponto da faixa com som parecido, com base em timbre, volume, duração do segmento e posição da batida. As visualizações mostram esses possíveis caminhos de salto para cada batida.</string>
     <string name="faq_loading_analyze">A faixa precisa ser analisada localmente ou pelo servidor antes de tocar.</string>
     <string name="faq_playlists_add">Primeiro carregue uma faixa e depois mantenha outra pressionada para adicioná-la à playlist. Um toque rápido ainda troca para essa faixa e começa a carregá-la.</string>
-    <string name="faq_favorites_title">Como funcionam os Favoritos?</string>
-    <string name="faq_favorites_star">Para salvar ou remover um favorito, toque no ícone de estrela da faixa. Os favoritos ficam armazenados neste dispositivo.</string>
-    <string name="faq_favorites_sync">No modo Servidor, você pode sincronizar os Favoritos entre dispositivos com um código do menu Sincronização de favoritos, se o servidor permitir a sincronização.</string>
-    <string name="faq_favorites_tuning_saved">Quando você favorita uma faixa, os ajustes dela também são salvos, e os próximos carregamentos restauram os parâmetros que você escolheu.</string>
-    <string name="faq_favorites_reset_tuning">Use Redefinir no painel de ajustes para restaurar os ajustes padrão (é preciso favoritar de novo para salvar as alterações).</string>
     <string name="faq_license_apache">Oboe, AndroidX/Jetpack Compose, OkHttp, Coil, kotlinx, Google Cast e relatórios de falhas e analytics do Firebase (Apache-2.0).</string>
 </resources>

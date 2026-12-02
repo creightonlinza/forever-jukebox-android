@@ -11,7 +11,7 @@
     <string name="onboarding_playback_tools_body">Diese Tools wirken auf den geladenen Song.</string>
     <string name="onboarding_tools_tune_description">wie oft und wie weit der Song springt und welche Sprungpfade er nimmt</string>
     <string name="onboarding_tools_info_description">die Songlänge sowie die Beats und Sprungpfade, die die Analyse gefunden hat</string>
-    <string name="onboarding_tools_export">Exportieren</string>
+    <string name="onboarding_tools_export">Export</string>
     <string name="onboarding_tools_export_description">die endlose Version als Audiodatei speichern</string>
     <string name="onboarding_tuning_threshold_title">Sprungpfad-Ähnlichkeit</string>
     <string name="onboarding_tuning_threshold_body">Wie ähnlich zwei Beats klingen müssen, damit zwischen ihnen gesprungen werden kann. Ein höherer Wert findet mehr Sprungpfade, ein niedrigerer lässt nur die ähnlichsten Beats zu.</string>

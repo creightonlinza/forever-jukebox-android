@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,7 +26,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
@@ -492,47 +490,16 @@ private fun YoutubePreviewDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            CompactTouchTarget {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = onUseResult,
-                        colors = pillButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.heightIn(min = SmallButtonHeight)
-                    ) {
-                        Text(stringResource(R.string.search_use_result), style = MaterialTheme.typography.labelSmall)
-                    }
-                    Button(
-                        onClick = onOpenYoutube,
-                        colors = pillButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.heightIn(min = SmallButtonHeight)
-                    ) {
-                        Text(stringResource(R.string.search_open_youtube), style = MaterialTheme.typography.labelSmall)
-                    }
-                }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SmallPillButton(stringResource(R.string.search_use_result), onUseResult)
+                SmallPillButton(stringResource(R.string.search_open_youtube), onOpenYoutube)
             }
         },
         dismissButton = {
-            CompactTouchTarget {
-                OutlinedButton(
-                    onClick = onClose,
-                    colors = pillOutlinedButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_close), onClose, outlined = true)
         },
         title = { Text(stringResource(R.string.search_youtube_preview)) },
         text = {

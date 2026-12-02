@@ -22,4 +22,10 @@
     <string name="faq_license_madmom">madmom-beats-port — ビートとダウンビートの検出（コードはBSD 2-Clause、一部にNumPy BSD 3-ClauseとlibmのMITを含む。同梱モデルはCC BY-NC-SA 4.0で非商用。このアプリは非商用で、広告や課金はありません）。</string>
     <string name="faq_license_speexdsp">SpeexDSP — 音声のリサンプリング（BSD 3-Clause）。</string>
     <string name="faq_licenses_notice">帰属表示とライセンスの全文は&lt;a href=\"%1$s\">THIRD_PARTY_LICENSES.md&lt;/a>に記載されています。</string>
+    <string name="faq_what_full_build">フル版では、このデバイスだけでローカルに動作させることも、Forever Jukeboxサーバーに接続して検索やサーバー経由の曲の読み込みを使うこともできます。</string>
+    <string name="faq_favorites_title">お気に入りの使い方は？</string>
+    <string name="faq_favorites_star">曲の星アイコンをタップすると、お気に入りに追加または削除でき、このデバイスに保存されます。</string>
+    <string name="faq_favorites_sync">サーバーモードでは、サーバーで同期が有効になっていれば、お気に入りの同期メニューの同期コードを使って、デバイス間でお気に入りを同期することもできます。</string>
+    <string name="faq_favorites_tuning_saved">曲をお気に入りに追加すると調整も保存されるので、次に読み込んだときに選んだ値が復元されます。</string>
+    <string name="faq_favorites_reset_tuning">調整パネルの「リセット」で、デフォルトの調整に戻せます（変更を保存するには、もう一度お気に入りに追加する必要があります）。</string>
 </resources>

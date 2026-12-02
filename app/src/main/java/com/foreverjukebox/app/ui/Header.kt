@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -385,28 +384,20 @@ private fun SettingsDialog(
                 modifier = Modifier,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CompactTouchTarget {
-                    Button(
-                        onClick = {
-                            if (BuildConfig.SERVER_MODE_AVAILABLE && selectedMode == AppMode.Server) {
-                                onEditBaseUrl(trimmedUrl)
-                                onEditAdminKey(trimmedAdminKey)
-                            }
-                            if (selectedMode != state.appMode) {
-                                onAppModeChange(selectedMode)
-                            }
-                            onDismiss()
-                        },
-                        enabled = canSave,
-                        colors = pillButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.heightIn(min = SmallButtonHeight)
-                    ) {
-                        Text(stringResource(R.string.settings_save), style = MaterialTheme.typography.labelSmall)
+                SmallPillButton(
+                    label = stringResource(R.string.settings_save),
+                    enabled = canSave,
+                    onClick = {
+                        if (BuildConfig.SERVER_MODE_AVAILABLE && selectedMode == AppMode.Server) {
+                            onEditBaseUrl(trimmedUrl)
+                            onEditAdminKey(trimmedAdminKey)
+                        }
+                        if (selectedMode != state.appMode) {
+                            onAppModeChange(selectedMode)
+                        }
+                        onDismiss()
                     }
-                }
+                )
             }
         },
         title = {
@@ -478,45 +469,25 @@ private fun SettingsDialog(
                     onOpenServerSettings = { showServerSettings = true }
                 )
                 Text(stringResource(R.string.settings_theme))
-                CompactTouchTarget {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { onThemeChange(ThemeMode.System) },
-                            colors = pillOutlinedButtonColors(),
-                            border = pillButtonBorder(),
-                            shape = PillShape,
-                            contentPadding = SmallButtonPadding,
-                            modifier = Modifier.heightIn(min = SmallButtonHeight)
-                        ) {
-                            Text(
-                                stringResource(R.string.settings_theme_system),
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = { onThemeChange(ThemeMode.Light) },
-                            colors = pillOutlinedButtonColors(),
-                            border = pillButtonBorder(),
-                            shape = PillShape,
-                            contentPadding = SmallButtonPadding,
-                            modifier = Modifier.heightIn(min = SmallButtonHeight)
-                        ) {
-                            Text(stringResource(R.string.common_light), style = MaterialTheme.typography.labelSmall)
-                        }
-                        OutlinedButton(
-                            onClick = { onThemeChange(ThemeMode.Dark) },
-                            colors = pillOutlinedButtonColors(),
-                            border = pillButtonBorder(),
-                            shape = PillShape,
-                            contentPadding = SmallButtonPadding,
-                            modifier = Modifier.heightIn(min = SmallButtonHeight)
-                        ) {
-                            Text(stringResource(R.string.common_dark), style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SmallPillButton(
+                        label = stringResource(R.string.settings_theme_system),
+                        outlined = true,
+                        onClick = { onThemeChange(ThemeMode.System) }
+                    )
+                    SmallPillButton(
+                        label = stringResource(R.string.common_light),
+                        outlined = true,
+                        onClick = { onThemeChange(ThemeMode.Light) }
+                    )
+                    SmallPillButton(
+                        label = stringResource(R.string.common_dark),
+                        outlined = true,
+                        onClick = { onThemeChange(ThemeMode.Dark) }
+                    )
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -549,22 +520,12 @@ private fun SettingsDialog(
                 // mode, stored analyses are removed individually from the Input screen.
                 if (BuildConfig.SERVER_MODE_AVAILABLE && selectedMode == AppMode.Server) {
                     Text(stringResource(R.string.settings_cache))
-                    CompactTouchTarget {
-                        OutlinedButton(
-                            onClick = onClearCache,
-                            enabled = cacheEnabled,
-                            colors = pillOutlinedButtonColors(),
-                            border = pillButtonBorder(),
-                            shape = PillShape,
-                            contentPadding = SmallButtonPadding,
-                            modifier = Modifier.heightIn(min = SmallButtonHeight)
-                        ) {
-                            Text(
-                                stringResource(R.string.settings_clear_size, cacheLabel),
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    }
+                    SmallPillButton(
+                        label = stringResource(R.string.settings_clear_size, cacheLabel),
+                        outlined = true,
+                        enabled = cacheEnabled,
+                        onClick = onClearCache
+                    )
                 }
                 OnboardingDebugSettingsSection()
             }
@@ -594,18 +555,7 @@ private fun ServerSettingsDialog(
     AlertDialog(
         onDismissRequest = onDone,
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onDone,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.settings_done), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.settings_done), onDone)
         },
         title = { Text(stringResource(R.string.settings_server_settings)) },
         text = {

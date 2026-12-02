@@ -81,6 +81,11 @@ internal class JukeboxPlayer(
         invalidateState()
     }
 
+    // Called on a language change.
+    fun refreshText() {
+        invalidateState()
+    }
+
     fun skipToPrevious() {
         verifyApplicationThread()
         commandHandler.skipToPrevious(surface)

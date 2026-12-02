@@ -22,4 +22,10 @@
     <string name="faq_license_madmom">madmom-beats-port – Beat- und Downbeat-Erkennung (Code BSD 2-Clause, mit NumPy-Teilen unter BSD 3-Clause und libm-Teilen unter MIT; mitgelieferte Modelle CC BY-NC-SA 4.0, nicht kommerziell – diese App ist nicht kommerziell, ohne Werbung und ohne Käufe).</string>
     <string name="faq_license_speexdsp">SpeexDSP – Audio-Resampling (BSD 3-Clause).</string>
     <string name="faq_licenses_notice">Vollständige Quellenangaben und Lizenztexte findest du in &lt;a href=\"%1$s\">THIRD_PARTY_LICENSES.md&lt;/a>.</string>
+    <string name="faq_what_full_build">Die Vollversion kann rein lokal auf diesem Gerät laufen oder sich mit einem Forever-Jukebox-Server verbinden, um Songs zu suchen und über den Server zu laden.</string>
+    <string name="faq_favorites_title">Wie funktionieren Favoriten?</string>
+    <string name="faq_favorites_star">Tippe auf das Sternsymbol eines Songs, um ihn als Favorit zu speichern oder zu entfernen. Favoriten werden auf diesem Gerät gespeichert.</string>
+    <string name="faq_favorites_sync">Im Server-Modus lassen sich Favoriten optional mit einem Synchronisierungscode aus dem Menü „Favoriten-Synchronisierung“ geräteübergreifend synchronisieren, wenn der Server die Synchronisierung aktiviert hat.</string>
+    <string name="faq_favorites_tuning_saved">Wenn du einen Song als Favorit speicherst, wird auch sein Tuning gespeichert, sodass beim nächsten Laden deine gewählten Parameter wiederhergestellt werden.</string>
+    <string name="faq_favorites_reset_tuning">Mit „Zurücksetzen“ im Tuning-Panel stellst du das Standard-Tuning wieder her (um die Änderung zu speichern, musst du den Song erneut als Favorit speichern).</string>
 </resources>

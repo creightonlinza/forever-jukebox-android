@@ -50,8 +50,6 @@ fun UiText.logText(resources: Resources): String {
     }
 }
 
-fun UiText.resolve(context: Context): String = resolve(context.resources)
-
 @Composable
 @ReadOnlyComposable
 fun UiText.resolve(): String = resolve(LocalResources.current)

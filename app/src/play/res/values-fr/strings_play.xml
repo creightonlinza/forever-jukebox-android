@@ -3,5 +3,5 @@
     <string name="play_onboarding_skip_tour">Passer la visite</string>
     <string name="play_onboarding_got_it">J\'ai compris</string>
     <string name="play_onboarding_next">Suivant</string>
-    <string name="play_onboarding_callout_line">%1$s : %2$s</string>
+    <string name="play_onboarding_callout_line">%1$s\u202F: %2$s</string>
 </resources>

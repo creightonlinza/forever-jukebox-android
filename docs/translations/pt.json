@@ -1384,7 +1384,7 @@
    "src": "merged",
    "why": "B's comma attaches Paul Lamere to both; 'reconstruído' agrees with Forever Jukebox."
   },
-  "full/strings_faq_full.xml#faq_what_full_build": {
+  "main/strings_faq.xml#faq_what_full_build": {
    "t": "A versão completa pode funcionar só localmente neste dispositivo ou se conectar a um servidor do Forever Jukebox para pesquisar e carregar faixas pelo servidor.",
    "src": "b"
   },
@@ -1402,24 +1402,24 @@
    "src": "own",
    "why": "Both drafts' 'continua trocando' reads as 'keeps swapping'."
   },
-  "full/strings_faq_full.xml#faq_favorites_title": {
+  "main/strings_faq.xml#faq_favorites_title": {
    "t": "Como funcionam os Favoritos?",
    "src": "a=b"
   },
-  "full/strings_faq_full.xml#faq_favorites_star": {
+  "main/strings_faq.xml#faq_favorites_star": {
    "t": "Para salvar ou remover um favorito, toque no ícone de estrela da faixa. Os favoritos ficam armazenados neste dispositivo.",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_favorites_sync": {
+  "main/strings_faq.xml#faq_favorites_sync": {
    "t": "No modo Servidor, você pode sincronizar os Favoritos entre dispositivos com um código do menu Sincronização de favoritos, se o servidor permitir a sincronização.",
    "src": "own",
    "why": "'você pode' carries 'optionally'; menu name from favorites_sync."
   },
-  "full/strings_faq_full.xml#faq_favorites_tuning_saved": {
+  "main/strings_faq.xml#faq_favorites_tuning_saved": {
    "t": "Quando você favorita uma faixa, os ajustes dela também são salvos, e os próximos carregamentos restauram os parâmetros que você escolheu.",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_favorites_reset_tuning": {
+  "main/strings_faq.xml#faq_favorites_reset_tuning": {
    "t": "Use Redefinir no painel de ajustes para restaurar os ajustes padrão (é preciso favoritar de novo para salvar as alterações).",
    "src": "a"
   },

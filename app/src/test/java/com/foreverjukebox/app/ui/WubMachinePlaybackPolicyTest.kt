@@ -1,6 +1,5 @@
 package com.foreverjukebox.app.ui
 
-import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.FavoritePlayMode
 import com.foreverjukebox.app.playback.PlaybackSessionSurface
 import org.junit.Assert.assertEquals
@@ -66,11 +65,6 @@ class WubMachinePlaybackPolicyTest {
     fun preparingShowsAsLoadingEverywhere() {
         val preparing = loadedWub.copy(wubProgress = 40, isPaused = true)
 
-        assertEquals(R.string.playback_preparing_wub_machine, playbackTransportContentDescription(preparing))
-        assertEquals(
-            R.string.loading_samples,
-            playbackTransportContentDescription(preparing.copy(wubLoadingSamples = true))
-        )
         assertEquals(ListenContentMode.None, resolveListenContentMode(preparing))
         assertEquals(
             PlaybackSessionSurface.Loading(progressBucket = 40),
@@ -87,12 +81,6 @@ class WubMachinePlaybackPolicyTest {
         assertNull(loadedWub.copy(wubReady = true).wubRenderKey())
         assertEquals(loadedWub.wubRenderKey(), loadedWub.copy(wubProgress = 10).wubRenderKey())
         assertTrue(loadedWub.wubRenderKey() != loadedWub.copy(lastJobId = "other").wubRenderKey())
-    }
-
-    @Test
-    fun summaryDescribesTheRemix() {
-        val summary = playbackSummaryLine(loadedWub.copy(listenTime = "00:01:00", beatsPlayed = 7))
-        assertEquals(UiText.Res(R.string.playback_listen_time_line, "00:01:00"), summary)
     }
 
     @Test

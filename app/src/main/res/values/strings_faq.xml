@@ -10,6 +10,7 @@
     <string name="faq_collapse_section">Collapse %1$s</string>
 
     <string name="faq_what_title">What the what?</string>
+    <string name="faq_what_full_build">The full build can run local-only on this device or connect to a Forever Jukebox server for search and server-backed track loading.</string>
 
     <string name="faq_how_title">How does it work?</string>
     <!-- forever-jukebox-android is the repository name; keep it as written. -->
@@ -28,6 +29,12 @@
     <string name="faq_playlists_title">How do Playlists work?</string>
     <string name="faq_playlists_intro">Playlists let you queue up multiple tracks and move between them from the Listen screen.</string>
     <string name="faq_playlists_manage">Tap the playlist icon on the Listen screen to pick, remove, or clear tracks. Previous and next controls skip through the playlist, and playlists are automatically saved.</string>
+
+    <string name="faq_favorites_title">How do Favorites work?</string>
+    <string name="faq_favorites_star">Favorites are saved/unsaved by clicking the star icon on a track and stored on this device.</string>
+    <string name="faq_favorites_sync">In server mode, Favorites can optionally sync across devices using a sync code from the Favorites sync menu when the server enables sync.</string>
+    <string name="faq_favorites_tuning_saved">When you favorite a track, its tuning is saved too, so future loads restore your chosen parameters.</string>
+    <string name="faq_favorites_reset_tuning">Use Reset in the Tune panel to restore default tuning (must be re-favorited to save changes).</string>
 
     <string name="faq_licenses_title">Open source &amp; licenses</string>
     <string name="faq_licenses_intro">Forever Jukebox is free, open-source software licensed under the &lt;a href=\"%1$s\">GNU AGPL v3.0&lt;/a>. The complete source code is available on &lt;a href=\"%2$s\">GitHub&lt;/a>.</string>

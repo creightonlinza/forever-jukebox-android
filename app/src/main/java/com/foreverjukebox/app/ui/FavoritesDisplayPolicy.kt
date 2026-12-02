@@ -29,7 +29,8 @@ internal fun favoriteSortDirectionFromString(raw: String?): FavoriteSortDirectio
         ?: FavoriteSortDirection.Ascending
 }
 
-private val COMBINING_MARKS = Regex("\\p{Mn}+")
+// Latin combining diacritics only: Japanese voicing marks (U+3099, U+309A) change the word.
+private val COMBINING_MARKS = Regex("[\\u0300-\\u036F]+")
 
 // Lower case without accents, so "cafe" finds "Café".
 internal fun String.searchFold(): String =

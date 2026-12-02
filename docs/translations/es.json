@@ -391,9 +391,9 @@
    "src": "platform"
   },
   "main/strings_core.xml#notification_loading_progress": {
-   "t": "Cargando - %1$d%%",
+   "t": "Cargando - %1$d %%",
    "src": "b",
-   "why": "No space before % in a compact notification title; it also keeps the number and sign on one line."
+   "why": "No space before % in a compact notification title; it also keeps the number and sign on one line. Percent spacing follows the platform number format of this language (no-break space)."
   },
   "main/strings_core.xml#notification_loading_failed": {
    "t": "Error al cargar",
@@ -644,8 +644,9 @@
    "src": "web"
   },
   "main/strings_dialogs.xml#tuning_percent_of_track": {
-   "t": ">%1$d%% de la pista",
-   "src": "merged"
+   "t": ">%1$d %% de la pista",
+   "src": "merged",
+   "why": "Percent spacing follows the platform number format of this language (no-break space)."
   },
   "main/strings_dialogs.xml#tuning_audio_mode_unsupported": {
    "t": "No compatible con este receptor",
@@ -1112,8 +1113,9 @@
    "why": "Same wording as the Jukebox export title."
   },
   "main/strings_policies.xml#export_progress": {
-   "t": "Exportando audio (%1$d%%)",
-   "src": "b"
+   "t": "Exportando audio (%1$d %%)",
+   "src": "b",
+   "why": "Percent spacing follows the platform number format of this language (no-break space)."
   },
   "main/strings_policies.xml#export_keeps_running": {
    "t": "La exportación continúa aunque cierres esta ventana.",
@@ -1392,7 +1394,7 @@
    "src": "web",
    "why": "Web text with its tags converted to the Android links."
   },
-  "full/strings_faq_full.xml#faq_what_full_build": {
+  "main/strings_faq.xml#faq_what_full_build": {
    "t": "La versión completa puede funcionar solo de forma local en este dispositivo o conectarse a un servidor de Forever Jukebox para buscar pistas y cargarlas desde el servidor.",
    "src": "merged"
   },
@@ -1408,23 +1410,23 @@
    "t": "Primero carga una pista y luego mantén presionada otra para añadirla a la playlist. Con un toque breve, en cambio, se sustituye la pista actual y empieza a cargarse la nueva.",
    "src": "merged"
   },
-  "full/strings_faq_full.xml#faq_favorites_title": {
+  "main/strings_faq.xml#faq_favorites_title": {
    "t": "¿Cómo funcionan los Favoritos?",
    "src": "web"
   },
-  "full/strings_faq_full.xml#faq_favorites_star": {
+  "main/strings_faq.xml#faq_favorites_star": {
    "t": "Para guardar o quitar una pista de favoritos, toca su icono de estrella. Los favoritos se guardan en este dispositivo.",
    "src": "merged"
   },
-  "full/strings_faq_full.xml#faq_favorites_sync": {
+  "main/strings_faq.xml#faq_favorites_sync": {
    "t": "En el modo servidor, si el servidor tiene la sincronización activada, puedes sincronizar tus favoritos entre dispositivos con un código de sincronización del menú Sincronización de favoritos.",
    "src": "own"
   },
-  "full/strings_faq_full.xml#faq_favorites_tuning_saved": {
+  "main/strings_faq.xml#faq_favorites_tuning_saved": {
    "t": "Cuando marcas una pista como favorita, también se guarda su ajuste, así que al volver a cargarla se restauran los parámetros que elegiste.",
    "src": "merged"
   },
-  "full/strings_faq_full.xml#faq_favorites_reset_tuning": {
+  "main/strings_faq.xml#faq_favorites_reset_tuning": {
    "t": "Usa Restablecer en el panel de ajuste fino para volver al ajuste predeterminado (para guardar los cambios, debes volver a marcar la pista como favorita).",
    "src": "merged"
   },

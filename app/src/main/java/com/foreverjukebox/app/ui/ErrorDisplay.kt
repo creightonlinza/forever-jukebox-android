@@ -73,8 +73,9 @@ object ErrorDisplay {
         val minutes = minutesRegex.find(message)?.groupValues?.get(1)
         return when (code) {
             null -> null
-            SERVER_TRACK_TOO_LONG_CODE -> minutes?.let { UiText.Res(R.string.error_search_max_track_length, it) }
-                ?: UiText.Res(R.string.error_track_too_long)
+            SERVER_TRACK_TOO_LONG_CODE -> minutes?.let { text ->
+                UiText.Res(R.string.error_search_max_track_length, text.toDoubleOrNull()?.let(::formatMinutes) ?: text)
+            } ?: UiText.Res(R.string.error_track_too_long)
             CAST_TRACK_TOO_LONG_ERROR_CODE -> minutes?.toIntOrNull()
                 ?.let { UiText.Plural(R.plurals.cast_track_too_long_minutes, it) }
                 ?: UiText.Res(R.string.cast_track_too_long)

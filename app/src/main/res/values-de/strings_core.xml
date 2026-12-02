@@ -53,7 +53,7 @@
     <string name="export_note_mode">Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s.</string>
     <string name="export_note_mode_intensity">Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s (Intensität %2$d).</string>
     <string name="notification_loading">Wird geladen</string>
-    <string name="notification_loading_progress">Wird geladen – %1$d %%</string>
+    <string name="notification_loading_progress">Wird geladen – %1$d\u00A0%%</string>
     <string name="notification_loading_failed">Laden fehlgeschlagen</string>
     <string name="notification_title_audio_mode">%1$s (%2$s)</string>
 </resources>

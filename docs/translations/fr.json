@@ -1370,7 +1370,7 @@
    "t": "Forever Jukebox est une modernisation open source de l'<a href=\"%1$s\">Infinite Jukebox</a> et de l'<a href=\"%2$s\">Autocanonizer</a> de Paul Lamere, entièrement reconstruite par <a href=\"%3$s\">Creighton Linza</a>. Il génère une version en constante évolution de n'importe quel morceau.",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_what_full_build": {
+  "main/strings_faq.xml#faq_what_full_build": {
    "t": "La version complète peut fonctionner uniquement en local sur cet appareil ou se connecter à un serveur Forever Jukebox pour la recherche et le chargement de morceaux via le serveur.",
    "src": "a"
   },
@@ -1386,24 +1386,24 @@
    "t": "Charge d'abord un morceau, puis appuie de manière prolongée sur un autre morceau pour l'ajouter à la playlist. Un appui court remplace toujours le morceau en cours et lance son chargement.",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_favorites_title": {
+  "main/strings_faq.xml#faq_favorites_title": {
    "t": "Comment fonctionnent les favoris ?",
    "src": "a=b"
   },
-  "full/strings_faq_full.xml#faq_favorites_star": {
+  "main/strings_faq.xml#faq_favorites_star": {
    "t": "Pour ajouter ou retirer un favori, appuie sur l'icône en forme d'étoile d'un morceau. Les favoris sont stockés sur cet appareil.",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_favorites_sync": {
+  "main/strings_faq.xml#faq_favorites_sync": {
    "t": "En mode serveur, si le serveur active la synchronisation, tu peux synchroniser tes favoris entre appareils avec un code de synchronisation depuis le menu de synchronisation des favoris.",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_favorites_tuning_saved": {
+  "main/strings_faq.xml#faq_favorites_tuning_saved": {
    "t": "Quand tu ajoutes un morceau aux favoris, ses réglages sont aussi enregistrés : les prochains chargements restaurent les réglages que tu as choisis.",
    "src": "qa-fix",
    "why": "Glossary: tuning = réglages; 'paramètres' is reserved for system Settings (Paramètres) and made the restored values read as app settings."
   },
-  "full/strings_faq_full.xml#faq_favorites_reset_tuning": {
+  "main/strings_faq.xml#faq_favorites_reset_tuning": {
    "t": "Utilise « Réinitialiser » dans le panneau de réglages pour restaurer les réglages par défaut (ajoute à nouveau le morceau aux favoris pour enregistrer les modifications).",
    "src": "a"
   },

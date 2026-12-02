@@ -3,7 +3,7 @@
     <string name="playback_tune">Régler</string>
     <string name="playback_export_audio">Exporter l\'audio</string>
     <string name="playback_share">Partager</string>
-    <string name="playback_visualization_label">Visualisation :</string>
+    <string name="playback_visualization_label">Visualisation\u202F:</string>
     <string name="playback_select_visualization">Choisir</string>
     <string name="playback_finish_track">Finir le morceau</string>
     <string name="playback_fullscreen">Plein écran</string>
@@ -19,7 +19,7 @@
     <string name="play_export_saved">Enregistré dans le dossier Music sous le nom %1$s</string>
     <string name="play_status_no_track">Aucun morceau sélectionné.</string>
     <string name="playlist_saved">Playlist enregistrée</string>
-    <string name="playlist_continue_listening">Reprendre l\'écoute : %1$s</string>
+    <string name="playlist_continue_listening">Reprendre l\'écoute\u202F: %1$s</string>
     <string name="playlist_previous">Morceau précédent de la playlist</string>
     <string name="playlist_next">Morceau suivant de la playlist</string>
     <string name="playlist_reorder">Réorganiser</string>

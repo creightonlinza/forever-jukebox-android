@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.foreverjukebox.app.BuildConfig
 import com.foreverjukebox.app.R
 
 @Composable
@@ -46,7 +47,9 @@ fun FaqPanel() {
                 FaqHtmlText(
                     stringResource(R.string.faq_what_body, INFINITE_JUKEBOX_URL, AUTOCANONIZER_URL, CREIGHTON_URL)
                 )
-                FaqText(stringResource(R.string.faq_what_full_build))
+                if (BuildConfig.SERVER_MODE_AVAILABLE) {
+                    FaqText(stringResource(R.string.faq_what_full_build))
+                }
             }
 
             FaqAccordionSection(
@@ -89,15 +92,17 @@ fun FaqPanel() {
                 BulletListItem(stringResource(R.string.faq_playlists_manage))
             }
 
-            FaqAccordionSection(
-                title = stringResource(R.string.faq_favorites_title),
-                expanded = expandedSectionIndex == 5,
-                onToggle = { expandedSectionIndex = expandedSectionIndex.nextAccordionIndex(5) }
-            ) {
-                BulletListItem(stringResource(R.string.faq_favorites_star))
-                BulletListItem(stringResource(R.string.faq_favorites_sync))
-                BulletListItem(stringResource(R.string.faq_favorites_tuning_saved))
-                BulletListItem(stringResource(R.string.faq_favorites_reset_tuning))
+            if (BuildConfig.SERVER_MODE_AVAILABLE) {
+                FaqAccordionSection(
+                    title = stringResource(R.string.faq_favorites_title),
+                    expanded = expandedSectionIndex == 5,
+                    onToggle = { expandedSectionIndex = expandedSectionIndex.nextAccordionIndex(5) }
+                ) {
+                    BulletListItem(stringResource(R.string.faq_favorites_star))
+                    BulletListItem(stringResource(R.string.faq_favorites_sync))
+                    BulletListItem(stringResource(R.string.faq_favorites_tuning_saved))
+                    BulletListItem(stringResource(R.string.faq_favorites_reset_tuning))
+                }
             }
 
             FaqAccordionSection(

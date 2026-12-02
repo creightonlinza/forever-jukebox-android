@@ -1,13 +1,7 @@
 <resources>
     <string name="faq_what_body">Forever Jukebox es una modernización de código abierto, basada en &lt;a href=\"%1$s\">Infinite Jukebox&lt;/a> y &lt;a href=\"%2$s\">Autocanonizer&lt;/a> de Paul Lamere — reconstruida desde cero por &lt;a href=\"%3$s\">Creighton Linza&lt;/a>. Genera una versión que evoluciona infinitamente de cualquier canción.</string>
-    <string name="faq_what_full_build">La versión completa puede funcionar solo de forma local en este dispositivo o conectarse a un servidor de Forever Jukebox para buscar pistas y cargarlas desde el servidor.</string>
     <string name="faq_how_engine_body">El audio lo procesa el motor de análisis de Forever Jukebox, que se aproxima al antiguo análisis de Echo Nest de Spotify (ya obsoleto) extrayendo beats, segmentos y características relacionadas. Esas características guían la reproducción sincronizada con los beats en la interfaz. En cada beat, el reproductor puede saltar a otro punto de la pista que suene parecido, según el timbre, el volumen, la duración del segmento y la posición del beat. Las visualizaciones muestran estas posibles rutas de salto para cada beat.</string>
     <string name="faq_loading_analyze">La pista debe analizarse de forma local o en el servidor antes de poder reproducirse.</string>
     <string name="faq_playlists_add">Primero carga una pista y luego mantén presionada otra para añadirla a la playlist. Con un toque breve, en cambio, se sustituye la pista actual y empieza a cargarse la nueva.</string>
-    <string name="faq_favorites_title">¿Cómo funcionan los Favoritos?</string>
-    <string name="faq_favorites_star">Para guardar o quitar una pista de favoritos, toca su icono de estrella. Los favoritos se guardan en este dispositivo.</string>
-    <string name="faq_favorites_sync">En el modo servidor, si el servidor tiene la sincronización activada, puedes sincronizar tus favoritos entre dispositivos con un código de sincronización del menú Sincronización de favoritos.</string>
-    <string name="faq_favorites_tuning_saved">Cuando marcas una pista como favorita, también se guarda su ajuste, así que al volver a cargarla se restauran los parámetros que elegiste.</string>
-    <string name="faq_favorites_reset_tuning">Usa Restablecer en el panel de ajuste fino para volver al ajuste predeterminado (para guardar los cambios, debes volver a marcar la pista como favorita).</string>
     <string name="faq_license_apache">Oboe, AndroidX/Jetpack Compose, OkHttp, Coil, kotlinx, Google Cast y los informes de fallos y la analítica de Firebase (Apache-2.0).</string>
 </resources>

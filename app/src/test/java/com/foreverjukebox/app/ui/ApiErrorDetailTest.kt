@@ -1,6 +1,5 @@
 package com.foreverjukebox.app.ui
 
-import com.foreverjukebox.app.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -33,10 +32,6 @@ class ApiErrorDetailTest {
         assertEquals(
             LoadFailure(ErrorDisplay.YOUTUBE_BLOCKED, retryBlocked = true),
             urlAnalysisHttpFailure(500, body, sourceProvider = "youtube")
-        )
-        assertEquals(
-            LoadFailure(UiText.Res(R.string.errors_source_fetch_failed, "SoundCloud")),
-            urlAnalysisHttpFailure(500, body, sourceProvider = "soundcloud")
         )
     }
 

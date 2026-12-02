@@ -44,18 +44,18 @@
     <string name="error_unsupported_audio_format">Format audio non pris en charge</string>
     <string name="error_local_track_too_large">Ce morceau est trop volumineux pour être analysé sur cet appareil.</string>
     <plurals name="error_local_track_too_long">
-        <item quantity="one">Ce morceau est trop long pour être analysé sur cet appareil (limite : environ %1$d minute).</item>
-        <item quantity="other">Ce morceau est trop long pour être analysé sur cet appareil (limite : environ %1$d minutes).</item>
-        <item quantity="many">Ce morceau est trop long pour être analysé sur cet appareil (limite : environ %1$d minutes).</item>
+        <item quantity="one">Ce morceau est trop long pour être analysé sur cet appareil (limite\u202F: environ %1$d minute).</item>
+        <item quantity="other">Ce morceau est trop long pour être analysé sur cet appareil (limite\u202F: environ %1$d minutes).</item>
+        <item quantity="many">Ce morceau est trop long pour être analysé sur cet appareil (limite\u202F: environ %1$d minutes).</item>
     </plurals>
     <string name="error_native_analysis_unavailable">L\'analyse locale native n\'est pas disponible.</string>
-    <string name="error_local_source_unlinked">Cette analyse n\'est liée à aucun fichier source. Utilise « Ajouter de l\'audio » pour la relier à nouveau.</string>
-    <string name="error_local_source_missing">Le fichier audio source n\'est plus disponible. Utilise « Ajouter de l\'audio » pour l\'analyser à nouveau.</string>
+    <string name="error_local_source_unlinked">Cette analyse n\'est liée à aucun fichier source. Utilise «\u202FAjouter de l\'audio\u202F» pour la relier à nouveau.</string>
+    <string name="error_local_source_missing">Le fichier audio source n\'est plus disponible. Utilise «\u202FAjouter de l\'audio\u202F» pour l\'analyser à nouveau.</string>
     <string name="export_note">L\'export tient compte des réglages actuels et des branches supprimées.</string>
-    <string name="export_note_mode">L\'export tient compte des réglages actuels et des branches supprimées. Mode audio : %1$s.</string>
-    <string name="export_note_mode_intensity">L\'export tient compte des réglages actuels et des branches supprimées. Mode audio : %1$s (intensité %2$d).</string>
+    <string name="export_note_mode">L\'export tient compte des réglages actuels et des branches supprimées. Mode audio\u202F: %1$s.</string>
+    <string name="export_note_mode_intensity">L\'export tient compte des réglages actuels et des branches supprimées. Mode audio\u202F: %1$s (intensité %2$d).</string>
     <string name="notification_loading">Chargement</string>
-    <string name="notification_loading_progress">Chargement – %1$d %%</string>
+    <string name="notification_loading_progress">Chargement – %1$d\u202F%%</string>
     <string name="notification_loading_failed">Échec du chargement</string>
     <string name="notification_title_audio_mode">%1$s (%2$s)</string>
 </resources>

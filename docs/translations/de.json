@@ -821,8 +821,9 @@
    "why": "Starts with the article so the line can start in lower case as the comment asks."
   },
   "main/strings_onboarding.xml#onboarding_tools_export": {
-   "t": "Exportieren",
-   "src": "a"
+   "t": "Export",
+   "src": "a",
+   "why": "Device check: the tour tag row did not fit with \"Exportieren\"; the shorter noun keeps the tags near their icons."
   },
   "main/strings_onboarding.xml#onboarding_tools_export_description": {
    "t": "die endlose Version als Audiodatei speichern",
@@ -1416,7 +1417,7 @@
    "src": "web",
    "why": "Web text with Android link tags; 'Autocanonizer' kept in English per the brief (web says 'Autokanonisierer')."
   },
-  "full/strings_faq_full.xml#faq_what_full_build": {
+  "main/strings_faq.xml#faq_what_full_build": {
    "t": "Die Vollversion kann rein lokal auf diesem Gerät laufen oder sich mit einem Forever-Jukebox-Server verbinden, um Songs zu suchen und über den Server zu laden.",
    "src": "merged"
   },
@@ -1432,25 +1433,25 @@
    "t": "Lade zuerst einen Song und halte dann einen anderen Song gedrückt, um ihn zur Playlist hinzuzufügen. Kurzes Tippen wechselt weiterhin zu diesem Song und startet das Laden.",
    "src": "merged"
   },
-  "full/strings_faq_full.xml#faq_favorites_title": {
+  "main/strings_faq.xml#faq_favorites_title": {
    "t": "Wie funktionieren Favoriten?",
    "src": "web"
   },
-  "full/strings_faq_full.xml#faq_favorites_star": {
+  "main/strings_faq.xml#faq_favorites_star": {
    "t": "Tippe auf das Sternsymbol eines Songs, um ihn als Favorit zu speichern oder zu entfernen. Favoriten werden auf diesem Gerät gespeichert.",
    "src": "merged",
    "why": "'clicking' rendered as tapping."
   },
-  "full/strings_faq_full.xml#faq_favorites_sync": {
+  "main/strings_faq.xml#faq_favorites_sync": {
    "t": "Im Server-Modus lassen sich Favoriten optional mit einem Synchronisierungscode aus dem Menü „Favoriten-Synchronisierung“ geräteübergreifend synchronisieren, wenn der Server die Synchronisierung aktiviert hat.",
    "src": "merged",
    "why": "Menu name matches favorites_sync."
   },
-  "full/strings_faq_full.xml#faq_favorites_tuning_saved": {
+  "main/strings_faq.xml#faq_favorites_tuning_saved": {
    "t": "Wenn du einen Song als Favorit speicherst, wird auch sein Tuning gespeichert, sodass beim nächsten Laden deine gewählten Parameter wiederhergestellt werden.",
    "src": "merged"
   },
-  "full/strings_faq_full.xml#faq_favorites_reset_tuning": {
+  "main/strings_faq.xml#faq_favorites_reset_tuning": {
    "t": "Mit „Zurücksetzen“ im Tuning-Panel stellst du das Standard-Tuning wieder her (um die Änderung zu speichern, musst du den Song erneut als Favorit speichern).",
    "src": "merged"
   },

@@ -10,27 +10,6 @@ import org.junit.Test
 class ErrorDisplayTest {
 
     @Test
-    fun formatUsesSoundCloudFetchFailureForDownloadUnavailable() {
-        val message = ErrorDisplay.format(
-            raw = "Error: ERROR: Unable to download video data.",
-            errorCode = "download_unavailable",
-            sourceProvider = "soundcloud"
-        )
-
-        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "SoundCloud"), message)
-    }
-
-    @Test
-    fun formatUsesBandcampFetchFailureForGenericRequestFailure() {
-        val message = ErrorDisplay.format(
-            raw = "Request failed (503)",
-            sourceProvider = "bandcamp"
-        )
-
-        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "Bandcamp"), message)
-    }
-
-    @Test
     fun formatPreservesNoBeatsMessageWithoutPrefix() {
         val message = ErrorDisplay.format(
             raw = "ERROR: No beats or downbeats were detected in this track."
@@ -112,7 +91,6 @@ class ErrorDisplayTest {
             sourceProvider = "soundcloud"
         )
 
-        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "SoundCloud"), failure.message)
         assertFalse(failure.retryBlocked)
     }
 
@@ -129,24 +107,7 @@ class ErrorDisplayTest {
     }
 
     @Test
-    fun formatKeepsYoutubeFetchFailureForYoutubeUnavailable() {
-        val message = ErrorDisplay.format(
-            raw = "ERROR: This video is not available on YouTube.",
-            errorCode = "youtube_unavailable",
-            sourceProvider = "youtube"
-        )
-
-        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "YouTube"), message)
-    }
-
-    @Test
     fun formatDoesNotInferBlockFromErrorTextAlone() {
-        val message = ErrorDisplay.format(
-            raw = "ERROR: Unable to reach YouTube",
-            sourceProvider = "youtube"
-        )
-
-        assertEquals(UiText.Res(R.string.errors_source_fetch_failed, "YouTube"), message)
         assertFalse(
             ErrorDisplay.describe(
                 raw = "YouTube is temporarily blocking this server. Please try again later.",

@@ -2,16 +2,6 @@ package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.R
 
-// A blank version name gets its own title, so no language has to fit a phrase after "v".
-internal fun whatsNewTitle(versionName: String): UiText {
-    val version = versionName.removePrefix("v").removePrefix("V")
-    return if (version.isBlank()) {
-        UiText.Res(R.string.whats_new_title_current)
-    } else {
-        UiText.Res(R.string.whats_new_title, version)
-    }
-}
-
 internal fun buildWhatsNewPrompt(
     versionCode: Int,
     versionName: String,
@@ -21,9 +11,15 @@ internal fun buildWhatsNewPrompt(
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .ifEmpty { currentWhatsNewBullets }
+    val version = versionName.removePrefix("v").removePrefix("V")
     return WhatsNewPrompt(
         versionCode = versionCode,
-        title = whatsNewTitle(versionName),
+        // A blank version name gets its own title, so no language has to fit a phrase after "v".
+        title = if (version.isBlank()) {
+            UiText.Res(R.string.whats_new_title_current)
+        } else {
+            UiText.Res(R.string.whats_new_title, version)
+        },
         bullets = cleanedBullets
     )
 }

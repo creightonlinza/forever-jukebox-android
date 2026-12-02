@@ -4,9 +4,20 @@ import java.util.Locale
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 
 class UserSourcePolicyTest {
+
+    private val savedLocale = Locale.getDefault()
+
+    // The megabyte format follows the JVM default locale; the expected texts are English.
+    @Before
+    fun pinLocale() = Locale.setDefault(Locale.US)
+
+    @After
+    fun restoreLocale() = Locale.setDefault(savedLocale)
 
     @Test
     fun bareYoutubeIdExpandsToWatchUrl() {
@@ -161,7 +172,7 @@ class UserSourcePolicyTest {
     @Test
     fun megabytesFormatSpacesTheUnitOnDemandAndFloorsAtZero() {
         assertEquals("20MB", formatMegabytes(20L * 1024 * 1024, unitSeparator = ""))
-        assertEquals("2.5MB", formatMegabytes((2.5 * 1024 * 1024).toLong(), unitSeparator = "", locale = Locale.US))
+        assertEquals("2.5MB", formatMegabytes((2.5 * 1024 * 1024).toLong(), unitSeparator = ""))
         assertEquals("0MB", formatMegabytes(0L, unitSeparator = ""))
         assertEquals("0MB", formatMegabytes(-1L, unitSeparator = ""))
     }

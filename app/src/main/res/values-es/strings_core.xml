@@ -55,7 +55,7 @@
     <string name="export_note_mode">Se exporta con el ajuste actual y sin las ramas eliminadas. Modo de audio: %1$s.</string>
     <string name="export_note_mode_intensity">Se exporta con el ajuste actual y sin las ramas eliminadas. Modo de audio: %1$s (intensidad %2$d).</string>
     <string name="notification_loading">Cargando</string>
-    <string name="notification_loading_progress">Cargando - %1$d%%</string>
+    <string name="notification_loading_progress">Cargando - %1$d\u00A0%%</string>
     <string name="notification_loading_failed">Error al cargar</string>
     <string name="notification_title_audio_mode">%1$s (%2$s)</string>
 </resources>

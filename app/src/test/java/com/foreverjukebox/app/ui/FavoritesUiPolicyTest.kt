@@ -67,6 +67,7 @@ class FavoritesUiPolicyTest {
     fun searchFoldIgnoresAccentsAndCase() {
         assertEquals("cafe sao joao", "Café São João".searchFold())
         assertTrue("Für Élise".searchFold().contains("fur elise".searchFold()))
+        assertFalse("ハント".searchFold().contains("バンド".searchFold()))
     }
 
     @Test

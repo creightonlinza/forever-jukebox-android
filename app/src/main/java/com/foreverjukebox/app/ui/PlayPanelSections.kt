@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1107,7 +1106,7 @@ internal fun LoadingProgressIndicator(
         }
         if (progress != null) {
             Text(
-                text = "${progress}%",
+                text = formatPercent(progress),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -1120,20 +1119,12 @@ internal fun LoadingProgressIndicator(
             )
         }
         if (showCancel) {
-            CompactTouchTarget {
-                OutlinedButton(
-                    onClick = onCancel,
-                    colors = pillOutlinedButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.loading_cancel_analysis), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(
+                label = stringResource(R.string.loading_cancel_analysis),
+                outlined = true,
+                modifier = Modifier.padding(top = 8.dp),
+                onClick = onCancel
+            )
         }
     }
 }
@@ -1177,20 +1168,12 @@ internal fun LoadingStatus(
             }
         }
         if (showCancel) {
-            CompactTouchTarget {
-                OutlinedButton(
-                    onClick = onCancel,
-                    colors = pillOutlinedButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier
-                        .padding(top = 12.dp)
-                        .heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(
+                label = stringResource(R.string.common_cancel),
+                outlined = true,
+                modifier = Modifier.padding(top = 12.dp),
+                onClick = onCancel
+            )
         }
     }
 }

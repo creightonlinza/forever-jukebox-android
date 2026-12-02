@@ -15,7 +15,6 @@ class CastPlaybackCoordinator(
     private val updateState: ((UiState) -> UiState) -> Unit,
     private val onCastUnavailable: () -> Unit,
     private val onSyncCastNotification: () -> Unit,
-    private val castTrackLengthLimitErrorMessage: () -> UiText,
     private val scope: CoroutineScope,
     private val castRelayClient: CastRelayClient,
     private val buildUploadSource: CastLocalUploadSourceFactory,
@@ -308,7 +307,7 @@ class CastPlaybackCoordinator(
                 // The relay's duration cap fired at ingest — surface it through
                 // the same track-length dialog a receiver-side rejection uses,
                 // resetting the cast screen to its idle no-track content.
-                val message = ErrorDisplay.cast(result.message, result.errorCode, castTrackLengthLimitErrorMessage())
+                val message = ErrorDisplay.cast(result.message, result.errorCode, CAST_TRACK_TOO_LONG_MESSAGE)
                 updateState { stateAfterCastTrackRejection(it, message) }
                 onSyncCastNotification()
             }
@@ -431,7 +430,7 @@ class CastPlaybackCoordinator(
             ) {
                 stateAfterCastTrackRejection(
                     reduced,
-                    ErrorDisplay.cast(status.error, status.errorCode, castTrackLengthLimitErrorMessage())
+                    ErrorDisplay.cast(status.error, status.errorCode, CAST_TRACK_TOO_LONG_MESSAGE)
                 )
             } else {
                 reduced
@@ -467,5 +466,7 @@ class CastPlaybackCoordinator(
         val CAST_SOURCE_UNAVAILABLE_MESSAGE: UiText = UiText.Res(R.string.cast_source_unavailable)
         val CAST_PULL_FORBIDDEN_MESSAGE: UiText = UiText.Res(R.string.cast_pull_forbidden)
         val CAST_PULL_FAILED_MESSAGE: UiText = UiText.Res(R.string.cast_start_failed)
+        // A track-length rejection with no text: the relay and receiver own the cast duration cap.
+        val CAST_TRACK_TOO_LONG_MESSAGE: UiText = UiText.Res(R.string.cast_track_too_long)
     }
 }

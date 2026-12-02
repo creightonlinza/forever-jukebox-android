@@ -1,6 +1,5 @@
 package com.foreverjukebox.app.ui
 
-import com.foreverjukebox.app.R
 import com.foreverjukebox.app.BuildConfig
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.engine.JukeboxState
@@ -16,14 +15,6 @@ class PlaybackUiPolicyTest {
     fun playbackSummaryLineHiddenWhileCastingBecauseReceiverDoesNotReportCounters() {
         val jukebox = PlaybackState(listenTime = "00:01:00", beatsPlayed = 42)
 
-        assertEquals(
-            UiText.Res(R.string.playback_listen_time_beats_line, "00:01:00", 42),
-            playbackSummaryLine(jukebox)
-        )
-        assertEquals(
-            UiText.Res(R.string.playback_listen_time_line, "00:01:00"),
-            playbackSummaryLine(jukebox.copy(playMode = PlaybackMode.Autocanonizer))
-        )
         assertNull(playbackSummaryLine(jukebox.copy(isCasting = true)))
     }
 

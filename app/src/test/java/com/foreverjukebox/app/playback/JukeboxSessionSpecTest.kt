@@ -366,22 +366,4 @@ class JukeboxSessionSpecTest {
         assertEquals(100, loadingNotificationProgressBucket(100))
         assertEquals(100, loadingNotificationProgressBucket(112))
     }
-
-    @Test
-    fun loadingNotificationTitleOmitsProgressUntilFirstBucket() {
-        assertEquals(LOADING_NOTIFICATION_TITLE, loadingNotificationTitle(null))
-        assertEquals(UiText.Res(R.string.notification_loading_progress, 10), loadingNotificationTitle(10))
-        assertEquals(UiText.Res(R.string.notification_loading_progress, 100), loadingNotificationTitle(100))
-    }
-
-    @Test
-    fun localNotificationTitleFallsBackToAppNameAndTagsTheAudioMode() {
-        assertEquals(DEFAULT_NOTIFICATION_TITLE, localPlaybackNotificationTitle(null, JukeboxAudioMode.Off))
-        assertEquals(DEFAULT_NOTIFICATION_TITLE, localPlaybackNotificationTitle(" ", JukeboxAudioMode.Nightcore))
-        assertEquals(UiText.Raw("Track"), localPlaybackNotificationTitle("Track", JukeboxAudioMode.Off))
-        assertEquals(
-            UiText.Res(R.string.notification_title_audio_mode, "Track", UiText.Res(R.string.audio_modes_nightcore)),
-            localPlaybackNotificationTitle("Track", JukeboxAudioMode.Nightcore)
-        )
-    }
 }

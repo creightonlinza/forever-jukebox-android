@@ -25,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -637,36 +636,13 @@ internal fun PlaylistDialog(
             }
         },
         confirmButton = {
-            CompactTouchTarget {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = onClear,
-                        colors = pillButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.heightIn(min = SmallButtonHeight)
-                    ) {
-                        Text(
-                            stringResource(R.string.playlist_clear_button),
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-                    Button(
-                        onClick = onClose,
-                        colors = pillButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.heightIn(min = SmallButtonHeight)
-                    ) {
-                        Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
-                    }
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SmallPillButton(stringResource(R.string.playlist_clear_button), onClear)
+                SmallPillButton(stringResource(R.string.common_close), onClose)
             }
         }
     )

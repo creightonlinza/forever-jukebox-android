@@ -5,11 +5,9 @@ import com.foreverjukebox.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -124,52 +122,24 @@ fun ExportDialog(
             }
         },
         confirmButton = {
-            CompactTouchTarget {
-                if (export.isExporting) {
-                    Button(
-                        onClick = onCancelExport,
-                        colors = pillButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.heightIn(min = SmallButtonHeight)
-                    ) {
-                        Text(stringResource(R.string.export_cancel), style = MaterialTheme.typography.labelSmall)
+            if (export.isExporting) {
+                SmallPillButton(stringResource(R.string.export_cancel), onCancelExport)
+            } else {
+                SmallPillButton(
+                    label = stringResource(R.string.export_action),
+                    enabled = isDurationValid,
+                    onClick = {
+                        if (isRemix) {
+                            onStart(defaultExportDurationSeconds(trackDurationSeconds))
+                        } else {
+                            parsedSeconds?.let(onStart)
+                        }
                     }
-                } else {
-                    Button(
-                        onClick = {
-                            if (isRemix) {
-                                onStart(defaultExportDurationSeconds(trackDurationSeconds))
-                            } else {
-                                parsedSeconds?.let(onStart)
-                            }
-                        },
-                        enabled = isDurationValid,
-                        colors = pillButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.heightIn(min = SmallButtonHeight)
-                    ) {
-                        Text(stringResource(R.string.export_action), style = MaterialTheme.typography.labelSmall)
-                    }
-                }
+                )
             }
         },
         dismissButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onDismiss,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_close), onDismiss)
         }
     )
 }

@@ -1383,7 +1383,7 @@
    "t": "Forever Jukeboxは、Paul Lamereの<a href=\"%1$s\">Infinite Jukebox</a>と<a href=\"%2$s\">Autocanonizer</a>をオープンソースで現代によみがえらせたもので、<a href=\"%3$s\">Creighton Linza</a>がゼロから作り直しました。どんな曲からでも、永遠に変化し続けるバージョンを生み出します。",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_what_full_build": {
+  "main/strings_faq.xml#faq_what_full_build": {
    "t": "フル版では、このデバイスだけでローカルに動作させることも、Forever Jukeboxサーバーに接続して検索やサーバー経由の曲の読み込みを使うこともできます。",
    "src": "a",
    "why": "フル版 is the plain word for the full build."
@@ -1401,24 +1401,24 @@
    "t": "まず曲を読み込み、別の曲を長押しするとプレイリストに追加できます。短くタップした場合は、これまでどおりその曲に切り替えて読み込みを開始します。",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_favorites_title": {
+  "main/strings_faq.xml#faq_favorites_title": {
    "t": "お気に入りの使い方は？",
    "src": "a=b"
   },
-  "full/strings_faq_full.xml#faq_favorites_star": {
+  "main/strings_faq.xml#faq_favorites_star": {
    "t": "曲の星アイコンをタップすると、お気に入りに追加または削除でき、このデバイスに保存されます。",
    "src": "b"
   },
-  "full/strings_faq_full.xml#faq_favorites_sync": {
+  "main/strings_faq.xml#faq_favorites_sync": {
    "t": "サーバーモードでは、サーバーで同期が有効になっていれば、お気に入りの同期メニューの同期コードを使って、デバイス間でお気に入りを同期することもできます。",
    "src": "a"
   },
-  "full/strings_faq_full.xml#faq_favorites_tuning_saved": {
+  "main/strings_faq.xml#faq_favorites_tuning_saved": {
    "t": "曲をお気に入りに追加すると調整も保存されるので、次に読み込んだときに選んだ値が復元されます。",
    "src": "merged",
    "why": "設定 is kept for Settings, so parameters = 値."
   },
-  "full/strings_faq_full.xml#faq_favorites_reset_tuning": {
+  "main/strings_faq.xml#faq_favorites_reset_tuning": {
    "t": "調整パネルの「リセット」で、デフォルトの調整に戻せます（変更を保存するには、もう一度お気に入りに追加する必要があります）。",
    "src": "a"
   },

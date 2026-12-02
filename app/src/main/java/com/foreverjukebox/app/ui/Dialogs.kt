@@ -1,8 +1,6 @@
 package com.foreverjukebox.app.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,15 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -56,36 +47,17 @@ fun FeedbackDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = {
-                        onSubmit(feedback.trim())
-                        onDismiss()
-                    },
-                    enabled = feedback.isNotBlank(),
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.feedback_send), style = MaterialTheme.typography.labelSmall)
+            SmallPillButton(
+                label = stringResource(R.string.feedback_send),
+                enabled = feedback.isNotBlank(),
+                onClick = {
+                    onSubmit(feedback.trim())
+                    onDismiss()
                 }
-            }
+            )
         },
         dismissButton = {
-            CompactTouchTarget {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    colors = pillOutlinedButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_cancel), onDismiss, outlined = true)
         },
         title = { Text(stringResource(R.string.feedback_title)) },
         text = {
@@ -142,7 +114,7 @@ fun SleepTimerDialog(
     onDismiss: () -> Unit,
     onSelectOption: (SleepTimerOption) -> Unit
 ) {
-    var showOptions by rememberSaveable { mutableStateOf(false) }
+    val showOptions = rememberSaveable { mutableStateOf(false) }
     var selectionState by remember(selectedOption) {
         mutableStateOf(
             SleepTimerDialogSelectionState(
@@ -160,84 +132,37 @@ fun SleepTimerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = {
-                        val next = reduceSleepTimerDialogSelection(
-                            state = selectionState,
-                            action = SleepTimerDialogAction.Set
-                        )
-                        selectionState = next
-                        onSelectOption(next.appliedOption)
-                        onDismiss()
-                    },
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_set), style = MaterialTheme.typography.labelSmall)
+            SmallPillButton(
+                label = stringResource(R.string.common_set),
+                onClick = {
+                    val next = reduceSleepTimerDialogSelection(
+                        state = selectionState,
+                        action = SleepTimerDialogAction.Set
+                    )
+                    selectionState = next
+                    onSelectOption(next.appliedOption)
+                    onDismiss()
                 }
-            }
+            )
         },
         dismissButton = {
-            CompactTouchTarget {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    colors = pillOutlinedButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_close), onDismiss, outlined = true)
         },
         title = { Text(stringResource(R.string.settings_sleep_timer)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.sleep_timer_current_countdown, countdownText))
                 Text(stringResource(R.string.sleep_timer_select_length))
-                Box {
-                    OutlinedButton(
-                        onClick = { showOptions = true },
-                        colors = pillOutlinedButtonColors(),
-                        border = pillButtonBorder(),
-                        shape = PillShape,
-                        contentPadding = SmallButtonPadding,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(selectionState.pendingOption.label.resolve(), modifier = Modifier.weight(1f))
-                            Icon(
-                                imageVector = Icons.Filled.ArrowDropDown,
-                                contentDescription = null
-                            )
-                        }
-                    }
-                    DropdownMenu(
-                        expanded = showOptions,
-                        onDismissRequest = { showOptions = false }
-                    ) {
-                        SleepTimerOption.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option.label.resolve()) },
-                                onClick = {
-                                    showOptions = false
-                                    selectionState = reduceSleepTimerDialogSelection(
-                                        state = selectionState,
-                                        action = SleepTimerDialogAction.SelectOption(option)
-                                    )
-                                }
-                            )
-                        }
-                    }
+                PillDropdown(
+                    selected = selectionState.pendingOption.label.resolve(),
+                    options = SleepTimerOption.entries,
+                    expanded = showOptions,
+                    optionLabel = { it.label.resolve() }
+                ) { option ->
+                    selectionState = reduceSleepTimerDialogSelection(
+                        state = selectionState,
+                        action = SleepTimerDialogAction.SelectOption(option)
+                    )
                 }
             }
         }
@@ -253,32 +178,10 @@ fun VersionUpdateDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onDownload,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.update_download_github), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.update_download_github), onDownload)
         },
         dismissButton = {
-            CompactTouchTarget {
-                OutlinedButton(
-                    onClick = onClose,
-                    colors = pillOutlinedButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_close), onClose, outlined = true)
         },
         title = { Text(stringResource(R.string.update_available)) },
         text = {
@@ -297,18 +200,7 @@ fun WhatsNewDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onClose,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_ok), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_ok), onClose)
         },
         title = { Text(prompt.title.resolve()) },
         text = {
@@ -344,18 +236,7 @@ fun ErrorMessageDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onClose,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_ok), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_ok), onClose)
         },
         title = { Text(stringResource(R.string.common_error)) },
         text = { Text(message) }
@@ -371,36 +252,10 @@ fun DeleteTrackDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onConfirm,
-                    colors = pillButtonColors(),
-                    border = BorderStroke(1.dp, dangerColor),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(
-                        stringResource(R.string.common_delete),
-                        color = dangerColor,
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_delete), onConfirm, accent = dangerColor)
         },
         dismissButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onDismiss,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_cancel), onDismiss)
         },
         title = { Text(stringResource(R.string.delete_track_question)) }
     )
@@ -422,38 +277,15 @@ fun ReportTrackDialog(
             }
         },
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = { selectedReason?.let(onReport) },
-                    enabled = canReport,
-                    colors = pillButtonColors(),
-                    border = BorderStroke(1.dp, dangerColor.copy(alpha = if (canReport) 1f else 0.4f)),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(
-                        stringResource(R.string.report_button),
-                        color = dangerColor.copy(alpha = if (canReport) 1f else 0.4f),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
-            }
+            SmallPillButton(
+                label = stringResource(R.string.report_button),
+                enabled = canReport,
+                accent = dangerColor.copy(alpha = if (canReport) 1f else 0.4f),
+                onClick = { selectedReason?.let(onReport) }
+            )
         },
         dismissButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onDismiss,
-                    enabled = !sending,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_cancel), onDismiss, enabled = !sending)
         },
         title = { Text(stringResource(R.string.report_title)) },
         text = {
@@ -505,19 +337,11 @@ fun AppModeDialog(
     AlertDialog(
         onDismissRequest = {},
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = { onConfirm(selectedMode, trimmedUrl) },
-                    enabled = canConfirm,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_ok), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(
+                label = stringResource(R.string.common_ok),
+                enabled = canConfirm,
+                onClick = { onConfirm(selectedMode, trimmedUrl) }
+            )
         },
         title = { Text(stringResource(R.string.settings_app_mode)) },
         text = {
@@ -575,18 +399,7 @@ fun TrackInfoDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            CompactTouchTarget {
-                Button(
-                    onClick = onClose,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.heightIn(min = SmallButtonHeight)
-                ) {
-                    Text(stringResource(R.string.common_close), style = MaterialTheme.typography.labelSmall)
-                }
-            }
+            SmallPillButton(stringResource(R.string.common_close), onClose)
         },
         title = { Text(stringResource(R.string.info_title)) },
         text = {

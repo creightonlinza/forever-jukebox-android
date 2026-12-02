@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -209,7 +210,7 @@ class PlaybackService : MediaSessionService() {
                 warn = { message -> AppLog.warn(TAG, message) }
             ),
             artworkData = loadArtworkData(),
-            resolveText = { it.resolve(appLocaleContext()) }
+            resolveText = { it.resolve(appLocaleContext().resources) }
         )
         jukeboxPlayer = player
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -260,6 +261,13 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
+    // Media3 rebuilds the notification, and reads its button labels, only on player state events.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        jukeboxPlayer?.refreshText()
+        triggerNotificationUpdate()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val keyCode = intent
             ?.takeIf { it.action == Intent.ACTION_MEDIA_BUTTON }
@@ -298,7 +306,7 @@ class PlaybackService : MediaSessionService() {
         )
         val notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_all_inclusive)
-            .setContentTitle(DEFAULT_NOTIFICATION_TITLE.resolve(appLocaleContext()))
+            .setContentTitle(DEFAULT_NOTIFICATION_TITLE.resolve(appLocaleContext().resources))
             .build()
         ServiceCompat.startForeground(
             this,

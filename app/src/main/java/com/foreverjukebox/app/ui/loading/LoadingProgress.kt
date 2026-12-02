@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.foreverjukebox.app.ui.LocalThemeTokens
+import com.foreverjukebox.app.ui.formatPercent
 import com.foreverjukebox.app.ui.resolve
 import com.foreverjukebox.app.ui.neonFontFamily
 import kotlinx.coroutines.delay
@@ -229,7 +230,7 @@ fun LoadingProgress(
                 meta = when {
                     rowDone -> times.duration(step)
                     sweeping -> elapsed
-                    else -> "${(fill * 100).toInt()}%"
+                    else -> formatPercent((fill * 100).toInt())
                 },
                 message = loading.message?.takeIf { index == realIndex && !rowDone }?.resolve(),
                 fill = if (rowDone) 1f else fill,
@@ -403,7 +404,7 @@ private fun BeatRing(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = count, style = MaterialTheme.typography.labelSmall, color = tokens.accent)
             Text(
-                text = "$percent%",
+                text = formatPercent(percent),
                 style = MaterialTheme.typography.headlineMedium.copy(fontFamily = neonFontFamily),
                 color = tokens.onBackground
             )

@@ -2,12 +2,12 @@
     <string name="cast_file_too_large">Ce morceau est trop volumineux pour être casté (plus de %1$s).</string>
     <string name="cast_relay_unreachable">Impossible de joindre le relais Cast. Vérifie ta connexion et réessaie.</string>
     <string name="cast_relay_full">Le relais Cast est temporairement saturé. Réessaie dans un instant.</string>
-    <string name="cast_source_unavailable">Le fichier source de ce morceau n\'est plus accessible. Utilise « Ajouter de l\'audio » pour sélectionner à nouveau le fichier.</string>
+    <string name="cast_source_unavailable">Le fichier source de ce morceau n\'est plus accessible. Utilise «\u202FAjouter de l\'audio\u202F» pour sélectionner à nouveau le fichier.</string>
     <string name="cast_pull_forbidden">Le relais Cast n\'autorise pas ce serveur Jukebox. Vérifie la configuration de l\'appli.</string>
     <string name="cast_start_failed">Impossible de caster ce morceau. Réessaie.</string>
     <string name="cast_preparing">Préparation de la diffusion…</string>
     <string name="cast_unavailable">Cast indisponible</string>
-    <string name="cast_allow_nearby_devices">Pour caster, autorise « Appareils à proximité » dans les paramètres système de l\'appli.</string>
+    <string name="cast_allow_nearby_devices">Pour caster, autorise «\u202FAppareils à proximité\u202F» dans les paramètres système de l\'appli.</string>
     <string name="cast_button">Caster</string>
     <plurals name="cast_track_too_long_minutes">
         <item quantity="one">Désolé, les morceaux de plus de %1$d minute ne peuvent pas être castés en raison des limites de mémoire du Chromecast.</item>
@@ -22,12 +22,12 @@
     <string name="error_analysis_engine">Le moteur d\'analyse a rencontré un problème.</string>
     <string name="error_youtube_unavailable">Cette vidéo n\'est pas disponible sur YouTube.</string>
     <string name="error_download_unavailable">Impossible de télécharger les données de la vidéo.</string>
-    <string name="error_youtube_age_restricted">Échec de la récupération YouTube : vidéo soumise à une limite d\'âge.</string>
+    <string name="error_youtube_age_restricted">Échec de la récupération YouTube\u202F: vidéo soumise à une limite d\'âge.</string>
     <string name="error_youtube_live">Les vidéos YouTube en direct ne sont pas prises en charge.</string>
     <string name="error_analysis_missing">Analyse manquante</string>
     <string name="export_title">Exporter l\'audio du Jukebox</string>
     <string name="export_title_wub_machine">Exporter le remix Wub Machine</string>
-    <string name="export_progress">Export de l\'audio (%1$d %%)</string>
+    <string name="export_progress">Export de l\'audio (%1$d\u202F%%)</string>
     <string name="export_keeps_running">L\'export continue si tu fermes cette boîte de dialogue.</string>
     <string name="export_whole_remix_note">Exporte tout le remix tel qu\'il est lu.</string>
     <string name="export_saves_m4a">Enregistre un fichier M4A dans ton dossier Music.</string>
@@ -50,11 +50,11 @@
     <string name="favorites_add">Ajouter aux favoris</string>
     <string name="favorites_update_saved_tuning">Mettre à jour les réglages</string>
     <string name="favorites_remove">Retirer des favoris</string>
-    <string name="upload_unsupported_type">Type de fichier non pris en charge. Types autorisés : %1$s.</string>
+    <string name="upload_unsupported_type">Type de fichier non pris en charge. Types autorisés\u202F: %1$s.</string>
     <string name="upload_file_too_large">Ce fichier est trop volumineux pour ce serveur.</string>
     <string name="playback_play">Lecture</string>
     <string name="playback_pause">Pause</string>
     <string name="playback_resume">Reprendre</string>
-    <string name="playback_listen_time_line">Durée d\'écoute : %1$s</string>
-    <string name="playback_listen_time_beats_line">Durée d\'écoute : %1$s – Nombre total de temps : %2$d</string>
+    <string name="playback_listen_time_line">Durée d\'écoute\u202F: %1$s</string>
+    <string name="playback_listen_time_beats_line">Durée d\'écoute\u202F: %1$s – Nombre total de temps\u202F: %2$d</string>
 </resources>

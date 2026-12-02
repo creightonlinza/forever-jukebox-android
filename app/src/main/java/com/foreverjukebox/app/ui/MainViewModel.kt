@@ -62,7 +62,6 @@ import java.io.InputStream
 import java.net.ConnectException
 import java.net.URI
 import java.net.UnknownHostException
-import java.text.NumberFormat
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.asRequestBody
 import kotlin.coroutines.cancellation.CancellationException
@@ -359,7 +358,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         updateState = { updater -> _state.update(updater) },
         onCastUnavailable = ::notifyCastUnavailable,
         onSyncCastNotification = ::syncCastNotification,
-        castTrackLengthLimitErrorMessage = ::castTrackLengthLimitErrorMessage,
         scope = viewModelScope,
         castRelayClient = castRelayClient,
         buildUploadSource = CastLocalUploadSourceFactory(::buildCastLocalUploadSource),
@@ -3848,17 +3846,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         SleepTimer.set(getApplication(), option.durationMs)
     }
 
-    // Locale number format: a decimal comma where the language uses one, at most 2 decimals.
-    private fun formatMinutes(value: Double): String =
-        NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(value)
-
     private fun serverTrackLengthLimitMessage(maxTrackLengthMinutes: Double): UiText =
         UiText.Res(R.string.error_search_max_track_length, formatMinutes(maxTrackLengthMinutes))
-
-    // Fallback for a track-length cast rejection that arrived without a
-    // message. The relay/receiver own the duration cap and normally send the
-    // specific wording; the app deliberately carries no copy of the limit.
-    private fun castTrackLengthLimitErrorMessage(): UiText = UiText.Res(R.string.cast_track_too_long)
 
     private fun showServerTrackLengthLimitError() {
         val maxTrackLengthMinutes = state.value.maxTrackLengthMinutes
@@ -4674,7 +4663,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun showToast(message: UiText) {
         withContext(Dispatchers.Main) {
             val context = getApplication<Application>().appLocaleContext()
-            android.widget.Toast.makeText(context, message.resolve(context), android.widget.Toast.LENGTH_SHORT).show()
+            val text = message.resolve(context.resources)
+            android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

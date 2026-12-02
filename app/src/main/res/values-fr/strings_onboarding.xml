@@ -2,7 +2,7 @@
     <string name="onboarding_entry_tracks_title">Tes morceaux analysés</string>
     <string name="onboarding_entry_tracks_body">Chaque morceau que tu analyses est enregistré ici. Appuie sur un morceau pour le réécouter, ou appuie de manière prolongée pour l\'ajouter à ta playlist.</string>
     <string name="onboarding_entry_add_audio_title">Charger un morceau</string>
-    <string name="onboarding_entry_add_audio_body">Appuie sur « Ajouter de l\'audio » et choisis un morceau sur cet appareil. L\'appli détecte ses temps et en crée une version sans fin, pleine de branches.</string>
+    <string name="onboarding_entry_add_audio_body">Appuie sur «\u202FAjouter de l\'audio\u202F» et choisis un morceau sur cet appareil. L\'appli détecte ses temps et en crée une version sans fin, pleine de branches.</string>
     <string name="onboarding_playback_mode_title">Changer de mode de lecture</string>
     <string name="onboarding_playback_mode_body">Le mode Jukebox saute sans fin entre des temps similaires. Ouvre ce menu pour passer à Autocanonizer ou Wub Machine.</string>
     <string name="onboarding_playback_viz_title">Changer la visualisation</string>
@@ -14,11 +14,11 @@
     <string name="onboarding_tools_export">Exporter</string>
     <string name="onboarding_tools_export_description">enregistrer la version sans fin dans un fichier audio</string>
     <string name="onboarding_tuning_threshold_title">Similarité des branches</string>
-    <string name="onboarding_tuning_threshold_body">Le degré de ressemblance nécessaire entre deux temps pour créer une branche. Plus haut, tu obtiens plus de branches ; plus bas, seules les correspondances les plus proches restent.</string>
+    <string name="onboarding_tuning_threshold_body">Le degré de ressemblance nécessaire entre deux temps pour créer une branche. Plus haut, tu obtiens plus de branches\u202F; plus bas, seules les correspondances les plus proches restent.</string>
     <string name="onboarding_tuning_min_jump_title">Distance de saut minimale</string>
     <string name="onboarding_tuning_min_jump_body">Écarte les branches plus courtes que cette part du morceau, pour que chaque saut aille plus loin.</string>
     <string name="onboarding_tuning_branch_probability_title">Probabilité de branche</string>
-    <string name="onboarding_tuning_branch_probability_body">La probabilité d\'un saut à chaque point de branche. Elle repart du minimum après un saut et monte jusqu\'au maximum selon la « Vitesse de montée des branches ».</string>
+    <string name="onboarding_tuning_branch_probability_body">La probabilité d\'un saut à chaque point de branche. Elle repart du minimum après un saut et monte jusqu\'au maximum selon la «\u202FVitesse de montée des branches\u202F».</string>
     <string name="onboarding_tuning_audio_modes_title">Modes audio</string>
     <string name="onboarding_tuning_audio_modes_body">Des effets comme Nightcore, Vaporwave ou 8D Audio, appliqués pendant la lecture du morceau.</string>
 </resources>

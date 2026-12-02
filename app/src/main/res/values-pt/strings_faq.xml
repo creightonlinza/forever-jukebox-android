@@ -22,4 +22,10 @@
     <string name="faq_license_madmom">madmom-beats-port — detecção de batidas e tempos fortes (código BSD 2-Clause, com partes NumPy BSD 3-Clause e libm MIT; modelos incluídos CC BY-NC-SA 4.0, não comercial — este app não é comercial, sem anúncios nem compras).</string>
     <string name="faq_license_speexdsp">SpeexDSP — reamostragem de áudio (BSD 3-Clause).</string>
     <string name="faq_licenses_notice">As atribuições completas e os textos das licenças estão em &lt;a href=\"%1$s\">THIRD_PARTY_LICENSES.md&lt;/a>.</string>
+    <string name="faq_what_full_build">A versão completa pode funcionar só localmente neste dispositivo ou se conectar a um servidor do Forever Jukebox para pesquisar e carregar faixas pelo servidor.</string>
+    <string name="faq_favorites_title">Como funcionam os Favoritos?</string>
+    <string name="faq_favorites_star">Para salvar ou remover um favorito, toque no ícone de estrela da faixa. Os favoritos ficam armazenados neste dispositivo.</string>
+    <string name="faq_favorites_sync">No modo Servidor, você pode sincronizar os Favoritos entre dispositivos com um código do menu Sincronização de favoritos, se o servidor permitir a sincronização.</string>
+    <string name="faq_favorites_tuning_saved">Quando você favorita uma faixa, os ajustes dela também são salvos, e os próximos carregamentos restauram os parâmetros que você escolheu.</string>
+    <string name="faq_favorites_reset_tuning">Use Redefinir no painel de ajustes para restaurar os ajustes padrão (é preciso favoritar de novo para salvar as alterações).</string>
 </resources>
