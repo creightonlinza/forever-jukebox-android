@@ -380,7 +380,7 @@
    "src": "a=b"
   },
   "main/strings_core.xml#notification_loading_progress": {
-   "t": "Chargement – %1$d %%",
+   "t": "Chargement – %1$d %%",
    "src": "a"
   },
   "main/strings_core.xml#notification_loading_failed": {
@@ -631,7 +631,7 @@
    "src": "a=b"
   },
   "main/strings_dialogs.xml#tuning_percent_of_track": {
-   "t": ">%1$d %% du morceau",
+   "t": ">%1$d %% du morceau",
    "src": "a=b"
   },
   "main/strings_dialogs.xml#tuning_audio_mode_unsupported": {
@@ -1094,7 +1094,7 @@
    "src": "a=b"
   },
   "main/strings_policies.xml#export_progress": {
-   "t": "Export de l'audio (%1$d %%)",
+   "t": "Export de l'audio (%1$d %%)",
    "src": "a=b"
   },
   "main/strings_policies.xml#export_keeps_running": {

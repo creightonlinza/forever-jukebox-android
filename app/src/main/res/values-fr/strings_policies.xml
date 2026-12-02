@@ -27,7 +27,7 @@
     <string name="error_analysis_missing">Analyse manquante</string>
     <string name="export_title">Exporter l\'audio du Jukebox</string>
     <string name="export_title_wub_machine">Exporter le remix Wub Machine</string>
-    <string name="export_progress">Export de l\'audio (%1$d\u202F%%)</string>
+    <string name="export_progress">Export de l\'audio (%1$d\u00A0%%)</string>
     <string name="export_keeps_running">L\'export continue si tu fermes cette boîte de dialogue.</string>
     <string name="export_whole_remix_note">Exporte tout le remix tel qu\'il est lu.</string>
     <string name="export_saves_m4a">Enregistre un fichier M4A dans ton dossier Music.</string>

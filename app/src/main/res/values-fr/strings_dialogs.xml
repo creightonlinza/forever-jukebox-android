@@ -57,7 +57,7 @@
     <string name="tuning_remove_sequential">Supprimer les branches consécutives</string>
     <string name="tuning_highlight_anchor">Mettre en évidence le saut d\'ancrage forcé</string>
     <string name="tuning_any_distance">Toute distance</string>
-    <string name="tuning_percent_of_track">&gt;%1$d\u202F%% du morceau</string>
+    <string name="tuning_percent_of_track">&gt;%1$d\u00A0%% du morceau</string>
     <string name="tuning_audio_mode_unsupported">Non pris en charge par ce récepteur</string>
     <string name="tuning_audio_intensity">Intensité du mode audio</string>
     <string name="settings_language">Langue</string>
