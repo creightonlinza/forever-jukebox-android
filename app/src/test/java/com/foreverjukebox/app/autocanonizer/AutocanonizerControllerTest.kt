@@ -1,6 +1,11 @@
 package com.foreverjukebox.app.autocanonizer
 
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -136,6 +141,48 @@ class AutocanonizerControllerTest {
         assertNotNull(overrides[3])
 
         controller.stop()
+    }
+
+    @Test
+    fun tileColorOverridesAreReadableWhileTheTickLoopWrites() {
+        val beatCount = 1500
+        val beats = List(beatCount) { index ->
+            AutocanonizerBeat(
+                index = index,
+                start = index.toDouble(),
+                duration = 1.0,
+                nextIndex = (index + 1).takeIf { it < beatCount },
+                section = 0,
+                indexInParent = index,
+                overlappingSegments = emptyList(),
+                otherIndex = index
+            )
+        }
+        val scope = CoroutineScope(Dispatchers.Default)
+        val controller = AutocanonizerController(FakeAutocanonizerPlayer(ready = true), scope)
+        controller.setData(
+            AutocanonizerData(
+                beats = beats,
+                trackDuration = beatCount.toDouble(),
+                sections = listOf(AutocanonizerSection(0.0, beatCount.toDouble()))
+            )
+        )
+        controller.setFinishOutSong(true)
+        val ended = CountDownLatch(1)
+        controller.setOnEnded { ended.countDown() }
+
+        try {
+            assertTrue(controller.startAtIndex(0))
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60)
+            while (ended.count > 0 && System.nanoTime() < deadline) {
+                controller.getTileColorOverrides().toMap()
+            }
+            assertEquals(0L, ended.count)
+            assertEquals(beatCount, controller.getTileColorOverrides().size)
+        } finally {
+            controller.stop()
+            scope.cancel()
+        }
     }
 
     @Test

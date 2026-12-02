@@ -93,28 +93,36 @@ internal fun stopAllPlaybackTransports(controller: PlaybackController) {
     stopAllPlaybackTransports(PlaybackControllerStopControls(controller))
 }
 
+internal enum class AutocanonizerStartResult {
+    Started,
+
+    /** Another app holds audio focus; the autocanonizer itself is able to play. */
+    NoAudioFocus,
+    NotReady
+}
+
 internal fun startAutocanonizerTransport(
     controls: AutocanonizerTransportControls,
     index: Int,
     resetTimers: Boolean
-): Boolean {
+): AutocanonizerStartResult {
     if (!controls.requestAudioFocus()) {
-        return false
+        return AutocanonizerStartResult.NoAudioFocus
     }
     controls.resetVisualization()
     val started = controls.startAtIndex(index)
     if (!started) {
-        return false
+        return AutocanonizerStartResult.NotReady
     }
     controls.startExternalPlayback(resetTimers = resetTimers)
-    return true
+    return AutocanonizerStartResult.Started
 }
 
 internal fun startAutocanonizerTransport(
     controller: PlaybackController,
     index: Int,
     resetTimers: Boolean
-): Boolean {
+): AutocanonizerStartResult {
     return startAutocanonizerTransport(
         controls = PlaybackControllerAutocanonizerControls(controller),
         index = index,
