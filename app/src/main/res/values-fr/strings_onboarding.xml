@@ -20,5 +20,5 @@
     <string name="onboarding_tuning_branch_probability_title">Probabilité de branche</string>
     <string name="onboarding_tuning_branch_probability_body">La probabilité d\'un saut à chaque point de branche. Elle repart du minimum après un saut et monte jusqu\'au maximum selon la « Vitesse de montée des branches ».</string>
     <string name="onboarding_tuning_audio_modes_title">Modes audio</string>
-    <string name="onboarding_tuning_audio_modes_body">Des effets comme Nightcore, Vaporwave ou Audio 8D, appliqués pendant la lecture du morceau.</string>
+    <string name="onboarding_tuning_audio_modes_body">Des effets comme Nightcore, Vaporwave ou 8D Audio, appliqués pendant la lecture du morceau.</string>
 </resources>

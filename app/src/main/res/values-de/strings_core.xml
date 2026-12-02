@@ -6,14 +6,6 @@
     <string name="playback_preparing_swing">Swing-Modus wird vorbereitet</string>
     <string name="playback_preparing_wub_machine">Wub-Machine-Remix wird erstellt</string>
     <string name="playback_wub_machine_failed">Wub-Machine-Remix fehlgeschlagen. Starte die Wiedergabe, um es erneut zu versuchen.</string>
-    <string name="audio_modes_daycore">Daycore</string>
-    <string name="audio_modes_vaporwave">Vaporwave</string>
-    <string name="audio_modes_eight_d">8D-Audio</string>
-    <string name="audio_modes_eight_bit">8-Bit</string>
-    <string name="audio_modes_underwater">Unterwasser</string>
-    <string name="audio_modes_cathedral">Kathedrale</string>
-    <string name="audio_modes_cowbell">Mehr Kuhglocken</string>
-    <string name="audio_modes_swing">Swing</string>
     <string name="sleep_timer_off">Aus</string>
     <string name="sleep_timer_minutes">%1$d Minuten</string>
     <string name="sleep_timer_one_hour">1 Stunde</string>

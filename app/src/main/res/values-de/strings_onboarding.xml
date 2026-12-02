@@ -20,5 +20,5 @@
     <string name="onboarding_tuning_branch_probability_title">Sprungpfad-Wahrscheinlichkeit</string>
     <string name="onboarding_tuning_branch_probability_body">Die Wahrscheinlichkeit eines Sprungs an jeder Sprungstelle. Nach einem Sprung beginnt sie am unteren Ende und steigt mit der „Sprungpfad-Rampengeschwindigkeit“ bis zum oberen Ende.</string>
     <string name="onboarding_tuning_audio_modes_title">Audio-Modi</string>
-    <string name="onboarding_tuning_audio_modes_body">Effekte wie Nightcore, Vaporwave und 8D-Audio, die während der Wiedergabe angewendet werden.</string>
+    <string name="onboarding_tuning_audio_modes_body">Effekte wie Nightcore, Vaporwave und 8D Audio, die während der Wiedergabe angewendet werden.</string>
 </resources>

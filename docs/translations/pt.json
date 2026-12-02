@@ -212,40 +212,6 @@
    "src": "merged",
    "why": "Names the Reproduzir (play) control; 'novamente' as in other retry prompts."
   },
-  "main/strings_core.xml#audio_modes_daycore": {
-   "t": "Daycore",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_vaporwave": {
-   "t": "Vaporwave",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_eight_d": {
-   "t": "Áudio 8D",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_eight_bit": {
-   "t": "8-Bit",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_underwater": {
-   "t": "Subaquático",
-   "src": "a",
-   "why": "Shorter than 'Debaixo d'água'; standard name for this effect preset."
-  },
-  "main/strings_core.xml#audio_modes_cathedral": {
-   "t": "Catedral",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_cowbell": {
-   "t": "Mais cowbell",
-   "src": "b",
-   "why": "Sentence case for pt-BR; 'cowbell' is the term Brazilian musicians use."
-  },
-  "main/strings_core.xml#audio_modes_swing": {
-   "t": "Swing",
-   "src": "a=b"
-  },
   "main/strings_core.xml#sleep_timer_off": {
    "t": "Desativado",
    "src": "a=b"
@@ -868,8 +834,9 @@
    "src": "a=b"
   },
   "main/strings_onboarding.xml#onboarding_tuning_audio_modes_body": {
-   "t": "Efeitos como Nightcore, Vaporwave e Áudio 8D, aplicados enquanto a faixa toca.",
-   "src": "a"
+   "t": "Efeitos como Nightcore, Vaporwave e 8D Audio, aplicados enquanto a faixa toca.",
+   "src": "a",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
   },
   "main/strings_playback.xml#playback_title_artist": {
    "t": "%1$s — %2$s",

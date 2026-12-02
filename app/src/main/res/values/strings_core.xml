@@ -23,14 +23,14 @@
     <string name="playback_preparing_wub_machine">Building the Wub Machine remix</string>
     <string name="playback_wub_machine_failed">The Wub Machine remix failed. Press play to try again.</string>
 
-    <string name="audio_modes_daycore">Daycore</string>
-    <string name="audio_modes_vaporwave">Vaporwave</string>
-    <string name="audio_modes_eight_d">8D Audio</string>
-    <string name="audio_modes_eight_bit">8-Bit</string>
-    <string name="audio_modes_underwater">Underwater</string>
-    <string name="audio_modes_cathedral">Cathedral</string>
-    <string name="audio_modes_cowbell">More Cowbell</string>
-    <string name="audio_modes_swing">Swing</string>
+    <string name="audio_modes_daycore" translatable="false">Daycore</string>
+    <string name="audio_modes_vaporwave" translatable="false">Vaporwave</string>
+    <string name="audio_modes_eight_d" translatable="false">8D Audio</string>
+    <string name="audio_modes_eight_bit" translatable="false">8-Bit</string>
+    <string name="audio_modes_underwater" translatable="false">Underwater</string>
+    <string name="audio_modes_cathedral" translatable="false">Cathedral</string>
+    <string name="audio_modes_cowbell" translatable="false">More Cowbell</string>
+    <string name="audio_modes_swing" translatable="false">Swing</string>
 
     <!-- Sleep timer option and countdown value: no timer is set. -->
     <string name="sleep_timer_off">Off</string>

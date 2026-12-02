@@ -20,5 +20,5 @@
     <string name="onboarding_tuning_branch_probability_title">Probabilidade de ramificação</string>
     <string name="onboarding_tuning_branch_probability_body">A chance de um salto em cada ponto de ramificação. Ela começa no valor mínimo depois de um salto e sobe até o máximo conforme a Velocidade da rampa de ramificação.</string>
     <string name="onboarding_tuning_audio_modes_title">Modos de áudio</string>
-    <string name="onboarding_tuning_audio_modes_body">Efeitos como Nightcore, Vaporwave e Áudio 8D, aplicados enquanto a faixa toca.</string>
+    <string name="onboarding_tuning_audio_modes_body">Efeitos como Nightcore, Vaporwave e 8D Audio, aplicados enquanto a faixa toca.</string>
 </resources>

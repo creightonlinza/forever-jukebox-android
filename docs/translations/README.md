@@ -17,7 +17,7 @@ Every string has several independent candidates. A reviewer compares them and pi
 
 - English text goes in `app/src/<source set>/res/values/strings*.xml`. No display text in Kotlin; non-Compose code uses `UiText`.
 - A new or changed string gets the same process: several candidates, a reviewed choice, the glossary terms of `<lang>.json`.
-- Names that stay English carry `translatable="false"`.
+- Names that stay English carry `translatable="false"`. All audio mode names stay English, as the visualization names and the Cast receiver labels do.
 - The "What's New" bullet lists (`WhatsNewContent.kt`) stay hardcoded English. Release notes get no translation run.
 - A link is `&lt;a href=\"%1$s\">text&lt;/a>` with the URL as a format argument.
 - Android Lint fails the build on a missing or extra translation and on a placeholder mismatch.

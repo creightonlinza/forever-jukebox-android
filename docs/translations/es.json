@@ -217,38 +217,6 @@
    "src": "qa-fix",
    "why": "Glossary verb for on-screen actions is \"toca\" (all other units); \"Pulsa\" was the only exception. Button name capitalized as the Play button label \"Reproducir\", like \"Toca Añadir audio\". Web text otherwise kept."
   },
-  "main/strings_core.xml#audio_modes_daycore": {
-   "t": "Daycore",
-   "src": "web"
-  },
-  "main/strings_core.xml#audio_modes_vaporwave": {
-   "t": "Vaporwave",
-   "src": "web"
-  },
-  "main/strings_core.xml#audio_modes_eight_d": {
-   "t": "Audio 8D",
-   "src": "web"
-  },
-  "main/strings_core.xml#audio_modes_eight_bit": {
-   "t": "8 bits",
-   "src": "web"
-  },
-  "main/strings_core.xml#audio_modes_underwater": {
-   "t": "Bajo el agua",
-   "src": "web"
-  },
-  "main/strings_core.xml#audio_modes_cathedral": {
-   "t": "Catedral",
-   "src": "web"
-  },
-  "main/strings_core.xml#audio_modes_cowbell": {
-   "t": "Más cencerros",
-   "src": "web"
-  },
-  "main/strings_core.xml#audio_modes_swing": {
-   "t": "Swing",
-   "src": "web"
-  },
   "main/strings_core.xml#sleep_timer_off": {
    "t": "Desactivado",
    "src": "web"
@@ -870,8 +838,9 @@
    "src": "a=b"
   },
   "main/strings_onboarding.xml#onboarding_tuning_audio_modes_body": {
-   "t": "Efectos como Nightcore, Vaporwave y Audio 8D, que se aplican mientras suena la pista.",
-   "src": "merged"
+   "t": "Efectos como Nightcore, Vaporwave y 8D Audio, que se aplican mientras suena la pista.",
+   "src": "merged",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
   },
   "main/strings_playback.xml#playback_title_artist": {
    "t": "%1$s — %2$s",

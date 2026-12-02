@@ -20,5 +20,5 @@
     <string name="onboarding_tuning_branch_probability_title">Probabilidad de rama</string>
     <string name="onboarding_tuning_branch_probability_body">La probabilidad de saltar en cada beat con ramas. Empieza en el valor mínimo después de un salto y sube hasta el máximo según la Velocidad de transición de ramas.</string>
     <string name="onboarding_tuning_audio_modes_title">Modos de audio</string>
-    <string name="onboarding_tuning_audio_modes_body">Efectos como Nightcore, Vaporwave y Audio 8D, que se aplican mientras suena la pista.</string>
+    <string name="onboarding_tuning_audio_modes_body">Efectos como Nightcore, Vaporwave y 8D Audio, que se aplican mientras suena la pista.</string>
 </resources>

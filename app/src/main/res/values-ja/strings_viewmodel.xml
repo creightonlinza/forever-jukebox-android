@@ -1,8 +1,8 @@
 <resources>
     <string name="toast_tap_back_to_exit">もう一度「戻る」を押すと終了します</string>
     <string name="toast_wait_for_loading">現在の曲の読み込みが終わるまでお待ちください。</string>
-    <string name="toast_playback_preparing_swing">スウィングモードを準備中…</string>
-    <string name="toast_playback_swing_failed">スウィングモードに失敗しました。通常モードで再生します。</string>
+    <string name="toast_playback_preparing_swing">Swingモードを準備中…</string>
+    <string name="toast_playback_swing_failed">Swingモードに失敗しました。通常モードで再生します。</string>
     <string name="toast_playback_preparing_wub_machine">Wub Machineのリミックスを作成中…</string>
     <string name="toast_loading_samples">サンプルを読み込み中…</string>
     <string name="toast_select_track_first">再生する前に曲を選んでください。</string>

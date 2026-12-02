@@ -30,6 +30,6 @@
     <!-- "Branch Ramp Speed" is the label of a tuning slider; use the same text as that slider. -->
     <string name="onboarding_tuning_branch_probability_body">The chance of a jump at each branch point. It starts at the low end after a jump and climbs to the high end at the Branch Ramp Speed.</string>
     <string name="onboarding_tuning_audio_modes_title">Audio modes</string>
-    <!-- Nightcore, Vaporwave and 8D Audio are audio mode names; use the same names as the audio mode list. Keep Nightcore in English. -->
+    <!-- Nightcore, Vaporwave and 8D Audio are audio mode names; they stay in English. -->
     <string name="onboarding_tuning_audio_modes_body">Effects such as Nightcore, Vaporwave and 8D Audio, applied as the track plays.</string>
 </resources>

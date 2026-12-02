@@ -199,8 +199,9 @@
    "src": "a=b"
   },
   "main/strings_core.xml#playback_preparing_swing": {
-   "t": "スウィングモードを準備中",
-   "src": "a=b"
+   "t": "Swingモードを準備中",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
   },
   "main/strings_core.xml#playback_preparing_wub_machine": {
    "t": "Wub Machineのリミックスを作成中",
@@ -210,41 +211,6 @@
    "t": "Wub Machineのリミックスの作成に失敗しました。再生ボタンを押してもう一度お試しください。",
    "src": "merged",
    "why": "Wub Machineのリミックス used in all sentences."
-  },
-  "main/strings_core.xml#audio_modes_daycore": {
-   "t": "Daycore",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_vaporwave": {
-   "t": "Vaporwave",
-   "src": "a=b",
-   "flag": "Latin Vaporwave beside Nightcore/LoFi; is ヴェイパーウェイヴ expected by Japanese users?"
-  },
-  "main/strings_core.xml#audio_modes_eight_d": {
-   "t": "8Dオーディオ",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_eight_bit": {
-   "t": "8ビット",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_underwater": {
-   "t": "水中",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_cathedral": {
-   "t": "大聖堂",
-   "src": "a=b"
-  },
-  "main/strings_core.xml#audio_modes_cowbell": {
-   "t": "カウベル増量",
-   "src": "b",
-   "why": "カウベル増量 keeps the joke and reads as natural Japanese marketing wording; もっとカウベル is a word-for-word copy.",
-   "flag": "Is カウベル増量 the right playful label for More Cowbell, or is モアカウベル preferred?"
-  },
-  "main/strings_core.xml#audio_modes_swing": {
-   "t": "スウィング",
-   "src": "a=b"
   },
   "main/strings_core.xml#sleep_timer_off": {
    "t": "オフ",
@@ -304,8 +270,9 @@
    "src": "a=b"
   },
   "main/strings_core.xml#loading_swing": {
-   "t": "スウィングを追加中",
-   "src": "a=b"
+   "t": "Swingを追加中",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
   },
   "main/strings_core.xml#loading_samples": {
    "t": "サンプルを読み込み中",
@@ -873,8 +840,9 @@
    "src": "a=b"
   },
   "main/strings_onboarding.xml#onboarding_tuning_audio_modes_body": {
-   "t": "Nightcore、Vaporwave、8Dオーディオなど、再生中の曲にかけるエフェクトです。",
-   "src": "merged"
+   "t": "Nightcore、Vaporwave、8D Audioなど、再生中の曲にかけるエフェクトです。",
+   "src": "merged",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
   },
   "main/strings_playback.xml#playback_title_artist": {
    "t": "%1$s — %2$s",
@@ -1266,12 +1234,14 @@
    "src": "a=b"
   },
   "main/strings_viewmodel.xml#toast_playback_preparing_swing": {
-   "t": "スウィングモードを準備中…",
-   "src": "a=b"
+   "t": "Swingモードを準備中…",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
   },
   "main/strings_viewmodel.xml#toast_playback_swing_failed": {
-   "t": "スウィングモードに失敗しました。通常モードで再生します。",
-   "src": "a=b"
+   "t": "Swingモードに失敗しました。通常モードで再生します。",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
   },
   "main/strings_viewmodel.xml#toast_playback_preparing_wub_machine": {
    "t": "Wub Machineのリミックスを作成中…",

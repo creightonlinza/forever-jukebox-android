@@ -20,5 +20,5 @@
     <string name="onboarding_tuning_branch_probability_title">分岐確率</string>
     <string name="onboarding_tuning_branch_probability_body">各分岐ポイントでジャンプする確率です。ジャンプ後は最小値から始まり、「分岐確率の上昇速度」に従って最大値まで上がります。</string>
     <string name="onboarding_tuning_audio_modes_title">オーディオモード</string>
-    <string name="onboarding_tuning_audio_modes_body">Nightcore、Vaporwave、8Dオーディオなど、再生中の曲にかけるエフェクトです。</string>
+    <string name="onboarding_tuning_audio_modes_body">Nightcore、Vaporwave、8D Audioなど、再生中の曲にかけるエフェクトです。</string>
 </resources>
