@@ -211,6 +211,12 @@ class PlaybackCoordinator(
     private var deleteEligibilityJobId: String? = null
     private var pendingTuningParams: String? = null
     private val playbackSessionHost = PlaybackSessionHost(application)
+    private val trackCacheDir = File(application.cacheDir, "jukebox-cache")
+    val serverTrackCacheIndex = ServerTrackCacheIndex(trackCacheDir)
+
+    init {
+        scope.launch { serverTrackCacheIndex.rebuild() }
+    }
 
     fun onCleared() {
         listenTimerJob?.cancel()
@@ -480,11 +486,14 @@ class PlaybackCoordinator(
         val cached = withContext(Dispatchers.IO) {
             val analysisPath = analysisFile(jobId)
             val audioPath = audioFile(jobId)
-            if (!hasCompleteTrackCache(jobId)) {
+            if (!hasCompleteServerTrackCache(cacheDir(), jobId)) {
+                // The OS can evict cache files at any time.
+                serverTrackCacheIndex.onTrackRemoved(jobId)
                 return@withContext null
             }
             val response = readCachedAnalysis(analysisPath, json) { error ->
                 AppLog.warn(TAG, "Discarding unreadable cached analysis for $jobId", error)
+                serverTrackCacheIndex.onTrackRemoved(jobId)
             } ?: return@withContext null
             response to audioPath
         }
@@ -554,6 +563,7 @@ class PlaybackCoordinator(
             ignoreFailures { analysisFile(jobId).delete() }
             ignoreFailures { audioFile(jobId).delete() }
         }
+        serverTrackCacheIndex.onTrackRemoved(jobId)
     }
 
     fun updateDeleteEligibility(response: TrackAnalysisResult) {
@@ -611,6 +621,7 @@ class PlaybackCoordinator(
         if (!target.exists()) {
             try {
                 serverGateway.fetchAudioToFile(baseUrl, jobId, target)
+                serverTrackCacheIndex.refresh(jobId)
             } catch (err: HttpStatusException) {
                 clearFailedAudioLoad()
                 if (err.statusCode == 404) {
@@ -676,6 +687,7 @@ class PlaybackCoordinator(
         clearFailedAudioLoad()
         if (!isTransientDecodeError(err)) {
             ignoreFailures { target.delete() }
+            serverTrackCacheIndex.onTrackRemoved(jobId)
         }
         return IOException(message, err)
     }
@@ -782,6 +794,7 @@ class PlaybackCoordinator(
         withContext(Dispatchers.IO) {
             ignoreFailures { audioFile(jobId).delete() }
         }
+        serverTrackCacheIndex.onTrackRemoved(jobId)
     }
 
     suspend fun applyAnalysisResult(response: TrackAnalysisResult): Boolean {
@@ -934,6 +947,7 @@ class PlaybackCoordinator(
         scope.launch(Dispatchers.IO) {
             val dir = cacheDir()
             dir.listFiles()?.forEach { it.deleteRecursively() }
+            serverTrackCacheIndex.onCleared()
             val sizeBytes = cacheDir().walkTopDown()
                 .filter { it.isFile }
                 .sumOf { it.length() }
@@ -1258,21 +1272,15 @@ class PlaybackCoordinator(
     }
 
     private fun cacheDir(): File {
-        val dir = File(application.cacheDir, "jukebox-cache")
-        if (!dir.exists()) {
-            dir.mkdirs()
+        if (!trackCacheDir.exists()) {
+            trackCacheDir.mkdirs()
         }
-        return dir
+        return trackCacheDir
     }
 
-    private fun analysisFile(jobId: String): File =
-        File(cacheDir(), "$jobId.analysis.json")
+    private fun analysisFile(jobId: String): File = serverTrackAnalysisFile(cacheDir(), jobId)
 
-    private fun audioFile(jobId: String): File = File(cacheDir(), "$jobId.audio")
-
-    private fun hasCompleteTrackCache(jobId: String): Boolean {
-        return analysisFile(jobId).exists() && audioFile(jobId).exists()
-    }
+    private fun audioFile(jobId: String): File = serverTrackAudioFile(cacheDir(), jobId)
 
     private fun cacheAnalysis(
         jobId: String,
@@ -1283,6 +1291,7 @@ class PlaybackCoordinator(
                 val payload = json.encodeToString(response)
                 writeTextAtomically(analysisFile(jobId), payload)
             }
+            serverTrackCacheIndex.refresh(jobId)
         }
     }
 

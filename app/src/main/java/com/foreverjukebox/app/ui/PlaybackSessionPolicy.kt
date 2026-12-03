@@ -14,13 +14,14 @@ import com.foreverjukebox.app.playback.loadingNotificationProgressBucket
 internal fun resolvePlaybackSessionSnapshot(state: UiState): PlaybackSessionSnapshot {
     val showPlaylistControls = !state.playback.isTrackLoading() &&
         shouldShowPlaylistControls(state.playlist)
+    val isAvailable = state::isPlaylistTrackAvailableForSession
     return PlaybackSessionSnapshot(
         surface = resolvePlaybackSessionSurface(
             playback = state.playback,
             keepFailedLoadVisible = shouldRetryFailedLoadFromTransport(state)
         ),
-        canSkipPrevious = showPlaylistControls && state.playlist.canSkipPrevious(),
-        canSkipNext = showPlaylistControls && state.playlist.canSkipNext()
+        canSkipPrevious = showPlaylistControls && state.playlist.canSkipPrevious(isAvailable),
+        canSkipNext = showPlaylistControls && state.playlist.canSkipNext(isAvailable)
     )
 }
 

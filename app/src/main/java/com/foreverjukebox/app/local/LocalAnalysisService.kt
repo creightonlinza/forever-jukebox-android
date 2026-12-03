@@ -10,6 +10,7 @@ import androidx.core.net.toUri
 import com.foreverjukebox.app.AppLog
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.LOCAL_TRACK_ID_PREFIX
+import com.foreverjukebox.app.ui.ANALYSIS_FILE_SUFFIX
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -440,7 +441,6 @@ class LocalAnalysisService(
     companion object {
         private const val TAG = "LocalAnalysisService"
         private const val ANALYSIS_CACHE_KEY_VERSION = "v2"
-        private const val ANALYSIS_FILE_SUFFIX = ".analysis.json"
         private const val METADATA_FILE_SUFFIX = ".meta.json"
         private const val TUNING_FILE_SUFFIX = ".tuning"
 

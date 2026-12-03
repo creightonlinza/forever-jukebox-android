@@ -89,6 +89,10 @@
   "other verbs": {
    "term": "tap = toca; long-press = mantén presionada; add = añadir; remove = quitar; delete = eliminar; enter = introduce; try again = inténtalo de nuevo; report = reportar",
    "evidence": "web_human uses Añadir, Introduce, Inténtalo de nuevo, Reportar; Google Help es uses 'toca'."
+  },
+  "offline": {
+   "term": "sin conexión",
+   "evidence": "web es 'App sin conexión'; both drafts; Android ES. MT 'Desconectado' rejected."
   }
  },
  "units": {
@@ -1623,6 +1627,11 @@
   "full/strings_full.xml#favorites_title": {
    "t": "Favoritos",
    "src": "web"
+  },
+  "full/strings_full.xml#offline_notice": {
+   "t": "Sin conexión. Solo se pueden reproducir las pistas en caché.",
+   "src": "b",
+   "why": "Glossary: track = pista, cached = en caché; draft A used 'canción'. 'Sin conexión' = Android ES and web es 'App sin conexión'. MT 'Desconectado. Sólo … almacenadas en caché' longer, old accent on 'solo'."
   },
   "play/strings_faq_play.xml#faq_what_body": {
    "t": "Forever Jukebox es una modernización de código abierto, basada en <a href=\"%1$s\">Infinite Jukebox</a> y <a href=\"%2$s\">Autocanonizer</a> de Paul Lamere — reconstruida desde cero por <a href=\"%3$s\">Creighton Linza</a>. Esta edición se centra en la reproducción local en el dispositivo y genera, a partir de los archivos de audio compatibles de tu dispositivo, una versión que evoluciona infinitamente.",

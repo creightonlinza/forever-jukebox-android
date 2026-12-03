@@ -155,6 +155,7 @@ internal fun FullscreenVisualizationScreen(
         FullscreenBottomControls(
             playback = playback,
             playlist = state.playlist,
+            isTrackAvailable = state::isPlaylistTrackAvailable,
             onTogglePlayback = onTogglePlayback,
             onSkipPrevious = onSkipPrevious,
             onSkipNext = onSkipNext,
@@ -356,6 +357,7 @@ private fun BoxWithConstraintsScope.FullscreenVisualizationMenu(
 private fun BoxWithConstraintsScope.FullscreenBottomControls(
     playback: PlaybackState,
     playlist: JukeboxPlaylistState,
+    isTrackAvailable: (PlaylistTrack) -> Boolean,
     onTogglePlayback: () -> Unit,
     onSkipPrevious: () -> Unit,
     onSkipNext: () -> Unit,
@@ -379,6 +381,7 @@ private fun BoxWithConstraintsScope.FullscreenBottomControls(
             FullscreenTransportButtons(
                 playback = playback,
                 playlist = playlist,
+                isTrackAvailable = isTrackAvailable,
                 onTogglePlayback = onTogglePlayback,
                 onSkipPrevious = onSkipPrevious,
                 onSkipNext = onSkipNext
@@ -419,13 +422,14 @@ private fun BoxWithConstraintsScope.FullscreenBottomControls(
 private fun FullscreenTransportButtons(
     playback: PlaybackState,
     playlist: JukeboxPlaylistState,
+    isTrackAvailable: (PlaylistTrack) -> Boolean,
     onTogglePlayback: () -> Unit,
     onSkipPrevious: () -> Unit,
     onSkipNext: () -> Unit
 ) {
     val showPlaylistControls = shouldShowPlaylistControls(playlist)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (showPlaylistControls && playlist.canSkipPrevious()) {
+        if (showPlaylistControls && playlist.canSkipPrevious(isTrackAvailable)) {
             SquareIconButton(
                 onClick = onSkipPrevious,
                 modifier = Modifier.size(36.dp)
@@ -452,7 +456,7 @@ private fun FullscreenTransportButtons(
                 modifier = Modifier.size(20.dp)
             )
         }
-        if (showPlaylistControls && playlist.canSkipNext()) {
+        if (showPlaylistControls && playlist.canSkipNext(isTrackAvailable)) {
             SquareIconButton(
                 onClick = onSkipNext,
                 modifier = Modifier.size(36.dp)

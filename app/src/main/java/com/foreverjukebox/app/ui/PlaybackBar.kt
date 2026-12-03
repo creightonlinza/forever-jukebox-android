@@ -78,7 +78,7 @@ fun PlaybackBar(
         }
         if (showTransport) {
             Spacer(modifier = Modifier.width(8.dp))
-            if (showPlaylistControls && playlist.canSkipPrevious()) {
+            if (showPlaylistControls && playlist.canSkipPrevious(state::isPlaylistTrackAvailable)) {
                 SquareIconButton(
                     onClick = onSkipPrevious,
                     modifier = Modifier.size(BarTransportButtonSize)
@@ -100,7 +100,7 @@ fun PlaybackBar(
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
-            if (showPlaylistControls && playlist.canSkipNext()) {
+            if (showPlaylistControls && playlist.canSkipNext(state::isPlaylistTrackAvailable)) {
                 SquareIconButton(
                     onClick = onSkipNext,
                     modifier = Modifier.size(BarTransportButtonSize)

@@ -210,7 +210,10 @@ data class UiState(
     val tuning: TuningState = TuningState(),
     val sleepTimer: SleepTimerUiState = SleepTimerUiState(),
     val export: ExportUiState = ExportUiState(),
-    val fullscreenVisualizationVisible: Boolean = false
+    val fullscreenVisualizationVisible: Boolean = false,
+    val offline: Boolean = false,
+    val hasNetwork: Boolean = true,
+    val serverTrackCache: ServerTrackCacheSnapshot = ServerTrackCacheSnapshot()
 )
 
 data class LocalCachedTrack(

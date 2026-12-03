@@ -47,4 +47,5 @@
     <string name="favorites_custom_tuning">Ajuste personalizado</string>
     <string name="upload_tab">Subir</string>
     <string name="favorites_title">Favoritos</string>
+    <string name="offline_notice">Sin conexión. Solo se pueden reproducir las pistas en caché.</string>
 </resources>

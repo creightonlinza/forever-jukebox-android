@@ -47,4 +47,5 @@
     <string name="favorites_custom_tuning">Ajustes personalizados</string>
     <string name="upload_tab">Enviar</string>
     <string name="favorites_title">Favoritos</string>
+    <string name="offline_notice">Sem conexão. Só é possível reproduzir as faixas em cache.</string>
 </resources>

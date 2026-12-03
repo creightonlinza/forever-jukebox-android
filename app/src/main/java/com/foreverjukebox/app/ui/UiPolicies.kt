@@ -20,6 +20,17 @@ enum class FavoriteToggleResult {
     NoTrack
 }
 
+// Offline, a server track loads only from the track cache; local mode never needs the server.
+internal fun UiState.isServerTrackAvailable(trackId: String, offline: Boolean = this.offline): Boolean =
+    appMode != AppMode.Server || !offline || serverTrackCache.isCached(trackId)
+
+internal fun UiState.isPlaylistTrackAvailable(track: PlaylistTrack, offline: Boolean = this.offline): Boolean =
+    track.type != PlaylistTrackType.Server || isServerTrackAvailable(track.id, offline)
+
+// The media session drops next/previous only without a network; a press in a guessed offline state probes first.
+internal fun UiState.isPlaylistTrackAvailableForSession(track: PlaylistTrack): Boolean =
+    isPlaylistTrackAvailable(track, offline = !hasNetwork)
+
 internal fun hasRealFavoritesSyncPath(state: UiState): Boolean {
     return state.allowFavoritesSync && !state.favoritesSyncCode.isNullOrBlank()
 }

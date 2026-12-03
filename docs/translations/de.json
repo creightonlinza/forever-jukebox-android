@@ -85,6 +85,10 @@
   "settings": {
    "term": "Einstellungen",
    "evidence": "Web exact, Android DE system term; distinct from 'Tuning'."
+  },
+  "offline": {
+   "term": "Offline",
+   "evidence": "All sources; web de 'Offline-App'."
   }
  },
  "units": {
@@ -1655,6 +1659,11 @@
   "full/strings_full.xml#favorites_title": {
    "t": "Favoriten",
    "src": "web"
+  },
+  "full/strings_full.xml#offline_notice": {
+   "t": "Offline. Nur Songs im Cache können abgespielt werden.",
+   "src": "merged",
+   "why": "Draft A structure with glossary track = Song (both drafts used 'Titel', which the glossary reserves for the title field). 'im Cache' as in export_analysis_not_cached; web PWA has 'gecachte Songs'."
   },
   "play/strings_faq_play.xml#faq_what_body": {
    "t": "Die Forever Jukebox ist eine Open-Source-Modernisierung von Paul Lameres <a href=\"%1$s\">Infinite Jukebox</a> und <a href=\"%2$s\">Autocanonizer</a> – komplett neu entwickelt von <a href=\"%3$s\">Creighton Linza</a>. Diese Version konzentriert sich auf die lokale Wiedergabe auf dem Gerät und erzeugt aus kompatiblen Audiodateien auf deinem Gerät eine sich ewig weiterentwickelnde Version.",

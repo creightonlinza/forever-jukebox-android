@@ -47,4 +47,5 @@
     <string name="favorites_custom_tuning">Benutzerdefiniertes Tuning</string>
     <string name="upload_tab">Hochladen</string>
     <string name="favorites_title">Favoriten</string>
+    <string name="offline_notice">Offline. Nur Songs im Cache können abgespielt werden.</string>
 </resources>

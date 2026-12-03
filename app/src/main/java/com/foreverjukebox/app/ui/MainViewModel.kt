@@ -66,11 +66,15 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.asRequestBody
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -307,6 +311,9 @@ private data class CrashContextKeys(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = AppPreferences(application)
     private val serverGateway = createServerGateway()
+    private val networkMonitor = startNetworkMonitor(application, serverGateway.reachability)
+    private var probeInFlight: Pair<String, Deferred<Unit>>? = null
+    private var skipProbe: Job? = null
     private val analytics = createAnalyticsGateway(application)
     private val diagnostics = createDiagnosticsGateway(application)
     // A dedicated token, so the process-lived controller never references this ViewModel.
@@ -602,6 +609,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
+            var wasOffline = false
+            combine(
+                serverGateway.reachability.state.map { it.offline to it.hasNetwork }.distinctUntilChanged(),
+                playbackCoordinator.serverTrackCacheIndex.snapshot
+            ) { network, snapshot -> network to snapshot }.collect { (network, snapshot) ->
+                val (offline, hasNetwork) = network
+                _state.update { it.copy(offline = offline, hasNetwork = hasNetwork, serverTrackCache = snapshot) }
+                // Playlist next/previous in the media session follow track availability.
+                syncPlaybackServiceSession()
+                // Feeds and config that failed while offline load again once the server is back.
+                if (wasOffline && !offline) maybeRefreshServerDataForCurrentState()
+                wasOffline = offline
+            }
+        }
+        viewModelScope.launch {
+            serverGateway.reachability.networkReturned.collectLatest {
+                probeThen {}
+                // A network can arrive before DNS or captive-portal checks let a request through.
+                delay(NETWORK_RETURN_REPROBE_DELAY_MS)
+                if (state.value.offline) probeThen {}
+            }
+        }
+        viewModelScope.launch {
             preferences.appMode.collect { mode ->
                 val effectiveMode = if (BuildConfig.SERVER_MODE_AVAILABLE) {
                     mode
@@ -627,6 +657,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             preferences.baseUrl.collect { url ->
+                serverGateway.reachability.onServerChanged(url.orEmpty())
                 _state.update { current ->
                     val mode = current.appMode
                     current.copy(
@@ -870,15 +901,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     playback = playbackStateAfterAutocanonizerStop(it.playback)
                 )
             }
-            val current = state.value
-            if (shouldAdvancePlaylistOnAutocanonizerEnd(current)) {
-                selectPlaylistTrack(
-                    index = current.playlist.currentIndex + 1,
-                    playAfterLoaded = true
-                )
-                return@setOnEnded
-            }
-            syncPlaybackServiceSession()
+            advancePlaylistAfterTrackEnd(PlaybackMode.Autocanonizer)
         }
         controller.wubMachine.setOnTick { seconds ->
             if (state.value.playback.playMode != PlaybackMode.WubMachine) {
@@ -908,15 +931,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 )
             }
-            val current = state.value
-            if (shouldAdvancePlaylistOnWubMachineEnd(current)) {
-                selectPlaylistTrack(
-                    index = current.playlist.currentIndex + 1,
-                    playAfterLoaded = true
-                )
-                return@setOnEnded
-            }
-            syncPlaybackServiceSession()
+            advancePlaylistAfterTrackEnd(PlaybackMode.WubMachine)
         }
 
         playbackCoordinator.restorePlaybackState()
@@ -925,6 +940,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        networkMonitor.close()
         remoteTrackLoadCoordinator.cancel()
         // The playback controller outlives this view model, so its play block
         // must not be left set by a render that dies with the scope.
@@ -1000,6 +1016,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onHostStarted() {
+        if (state.value.offline) probeThen {}
         if (foregroundRecoveryInFlight) {
             return
         }
@@ -1018,6 +1035,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val current = state.value
         val mode = current.appMode
         val serverChanged = hasBaseUrlServerChanged(current.baseUrl, trimmedUrl)
+        serverGateway.reachability.onServerChanged(trimmedUrl)
         val didServerChange = mode == AppMode.Server && serverChanged
         if (didServerChange) {
             resetRuntimeForServerSwitch(trimmedUrl)
@@ -1202,9 +1220,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun refreshFavoritesFromSync() {
-        favoritesController.refreshFavoritesFromSync()
-    }
+    fun refreshFavoritesFromSync() = whenServerReachable(favoritesController::refreshFavoritesFromSync)
 
     fun createFavoritesSyncCode() {
         favoritesController.createFavoritesSyncCode()
@@ -1309,6 +1325,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             appConfigFetchStarted = true
             viewModelScope.launch {
                 val config = runCatching { serverGateway.getAppConfig(baseUrl) }.getOrNull()
+                if (hasBaseUrlServerChanged(baseUrl, state.value.baseUrl)) return@launch
                 // The config is settled either way: a success is applied here rather than awaited
                 // from the preference flow, so anything released below reads the fetched flags; a
                 // failure leaves whatever was already cached as the answer, which keeps a shared
@@ -1316,8 +1333,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (config != null) {
                     runCatching { preferences.setAppConfig(config) }
                     applyAppConfig(config)
-                } else if (serverConfigState == ServerConfigState.Pending) {
-                    serverConfigState = ServerConfigState.Missing
+                } else {
+                    // A later refresh, such as the one after a successful probe, asks again.
+                    appConfigFetchStarted = false
+                    if (serverConfigState == ServerConfigState.Pending) serverConfigState = ServerConfigState.Missing
                 }
                 consumePendingExternalIntentIfReady()
             }
@@ -1809,16 +1828,63 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showToast(UiText.Res(R.string.common_favorites_removed))
     }
 
-    fun refreshTopSongs() {
-        searchCoordinator.refreshTopSongs()
+    fun refreshTopSongs() = whenServerReachable(searchCoordinator::refreshTopSongs)
+
+    fun refreshRecentSongs() = whenServerReachable(searchCoordinator::refreshRecentSongs)
+
+    fun refreshTrendingSongs() = whenServerReachable(searchCoordinator::refreshTrendingSongs)
+
+    fun retryServerConnection() {
+        probeThen {}
     }
 
-    fun refreshRecentSongs() {
-        searchCoordinator.refreshRecentSongs()
+    // Foreground only: the host collects this while started.
+    suspend fun probeWhileServerDown() =
+        serverGateway.reachability.probeWhileServerDown(SERVER_DOWN_PROBE_INTERVAL_MS) { probeThen {} }
+
+    // Probes the current server, then runs then with the result in state; with no server or no network, at once.
+    private fun probeThen(then: () -> Unit): Job? {
+        val current = state.value
+        val canProbe = current.appMode == AppMode.Server && current.baseUrl.isNotBlank() &&
+            serverGateway.reachability.state.value.hasNetwork
+        if (!canProbe) {
+            then()
+            return null
+        }
+        return viewModelScope.launch {
+            // A probe can gate a track load with the screen off, where the CPU sleeps without a hold.
+            audioLoadWakeLock.hold { sharedProbe(current.baseUrl) }
+            // The offline collector runs later; then reads the probe result from state.
+            _state.update { it.copy(offline = serverGateway.reachability.state.value.offline) }
+            then()
+        }
     }
 
-    fun refreshTrendingSongs() {
-        searchCoordinator.refreshTrendingSongs()
+    // One probe in flight per server; a caller that arrives during it waits for the same result.
+    private suspend fun sharedProbe(baseUrl: String) {
+        val inFlight = probeInFlight?.takeIf { (url, probe) -> url == baseUrl && probe.isActive }?.second
+        val probe = inFlight
+            ?: viewModelScope.async { serverGateway.probe(baseUrl) }.also { probeInFlight = baseUrl to it }
+        probe.await()
+    }
+
+    // Offline with a network is a guess that can be stale, so a skip past an entry asks the server first.
+    private fun afterSkipReachabilityCheck(forward: Boolean, fromTrackEnd: Boolean, decide: () -> Unit) {
+        val current = state.value
+        if (!shouldProbeBeforePlaylistSkip(current, serverGateway.reachability.state.value, forward)) return decide()
+        // One skip waits at a time; a track end replaces a waiting press, which its own check would drop.
+        if (skipProbe?.isActive == true && !fromTrackEnd) return
+        skipProbe?.cancel()
+        // The session shows the ended track while the probe runs.
+        if (fromTrackEnd) syncPlaybackServiceSession()
+        val origin = playlistSkipOrigin(current)
+        skipProbe = probeThen { if (shouldSkipAfterProbe(origin, state.value)) decide() }
+    }
+
+    // Offline, a refresh waits for one probe, so it runs only when the server answers.
+    private fun whenServerReachable(refresh: () -> Unit) {
+        if (!state.value.offline) return refresh()
+        probeThen { if (!state.value.offline) refresh() }
     }
 
     fun runSpotifySearch(query: String) {
@@ -2010,6 +2076,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ?: state.value.search.pendingTrackArtist.takeIfNotBlank()
         val trackId = youtubeId.trim()
         if (trackId.isBlank()) return
+        if (loadCachedSourceByJobId(trackId, resolvedTitle, resolvedArtist, null) != null) {
+            clearSearchSelectionState()
+            return
+        }
         if (state.value.playback.isCasting) {
             clearSearchSelectionState()
             applyActiveTab(TabId.Play, recordHistory = true)
@@ -2160,6 +2230,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         beginOutsideSelection()
         analytics.logUpload("url")
+        normalized.youtubeId?.let { loadCachedSourceByJobId(it, null, null, null) }?.let { jobId ->
+            updateSearchState(::resetSearchStateAfterTrackSelection)
+            pendingAutoFavoriteJobId = jobId
+            return
+        }
         if (state.value.playback.isCasting) {
             updateSearchState(::resetSearchStateAfterTrackSelection)
             applyActiveTab(TabId.Play, recordHistory = true)
@@ -2634,6 +2709,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         val resolvedTitle = metadata.title
         val resolvedArtist = metadata.artist
+        val cachedJobId =
+            loadCachedSourceByJobId(normalizedSourceId, resolvedTitle, resolvedArtist, tuningParams, playAfterLoaded)
+        if (cachedJobId != null) return
         if (state.value.playback.isCasting) {
             applyActiveTab(TabId.Play, recordHistory = true)
             launchCastSelection {
@@ -2823,6 +2901,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             playbackCoordinator.startPoll(responseId)
             true
         }
+    }
+
+    // A source id with a cached job loads by that job id, so a legacy id needs no server lookup.
+    private fun loadCachedSourceByJobId(
+        sourceId: String,
+        title: String?,
+        artist: String?,
+        tuningParams: String?,
+        playAfterLoaded: Boolean = false
+    ): String? {
+        // A cast receiver loads from the server, so the cast paths keep their own lookup.
+        if (state.value.playback.isCasting) return null
+        val jobId = playbackCoordinator.serverTrackCacheIndex.snapshot.value.jobIdFor(sourceId) ?: return null
+        migrateLegacyServerTrackId(sourceId, jobId, title, artist, tuningParams)
+        loadTrackByJobIdInternal(jobId, title, artist, tuningParams, playAfterLoaded, ignoreLoadingLock = true)
+        return jobId
     }
 
     fun loadTrackByJobId(
@@ -3029,7 +3123,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     // that the host is down — the same restriction that transiently blocks
                     // MediaCodec. Both clear on their own, so back off and retry, preferring
                     // the cached copy over re-downloading.
-                    if (isRetryableNetworkError(error) && attempt < SERVER_LOAD_NETWORK_MAX_ATTEMPTS) {
+                    // Without a network the backoff cannot help. Android keeps hasNetwork true in doze.
+                    val maxAttempts =
+                        if (serverGateway.reachability.state.value.hasNetwork) SERVER_LOAD_NETWORK_MAX_ATTEMPTS else 1
+                    if (isRetryableNetworkError(error) && attempt < maxAttempts) {
                         AppLog.warn(TAG, "$failureLogMessage (attempt $attempt); retrying", error)
                         delay(SERVER_LOAD_NETWORK_BASE_RETRY_DELAY_MS shl (attempt - 1))
                         attempt += 1
@@ -3912,7 +4009,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         navigateMethod: String? = null
     ) {
         val playlist = state.value.playlist
-        if (!playlist.canSelectTrackAt(index)) return
+        if (!playlist.canSelectTrackAt(index, state.value::isPlaylistTrackAvailable)) return
         if (blockPlaybackChangeWhileLoading()) return
         navigateMethod?.let(analytics::logPlaylistNavigate)
         val track = playlist.tracks[index]
@@ -3932,28 +4029,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    fun skipToPreviousPlaylistTrack() {
-        val current = state.value
-        if (blockPlaybackChangeWhileLoading(showToast = false)) return
-        val playlist = current.playlist
-        if (!playlist.canSkipPrevious()) return
-        selectPlaylistTrack(
-            index = playlist.currentIndex - 1,
-            playAfterLoaded = shouldEnablePlayAfterLoadedForPlaylistSkip(current),
-            navigateMethod = "prev"
-        )
+    fun skipToPreviousPlaylistTrack() = skipToPlaylistTrack(forward = false, navigateMethod = "prev")
+
+    fun skipToNextPlaylistTrack() = skipToPlaylistTrack(forward = true, navigateMethod = "next")
+
+    private fun skipToPlaylistTrack(forward: Boolean, navigateMethod: String) {
+        afterSkipReachabilityCheck(forward, fromTrackEnd = false) {
+            val current = state.value
+            val isAvailable: (PlaylistTrack) -> Boolean = current::isPlaylistTrackAvailable
+            val index = with(current.playlist) {
+                if (forward) nextAvailableIndex(isAvailable) else previousAvailableIndex(isAvailable)
+            }
+            if (blockPlaybackChangeWhileLoading(showToast = false) || index == null) return@afterSkipReachabilityCheck
+            selectPlaylistTrack(
+                index = index,
+                playAfterLoaded = shouldEnablePlayAfterLoadedForPlaylistSkip(current),
+                navigateMethod = navigateMethod
+            )
+        }
     }
 
-    fun skipToNextPlaylistTrack() {
-        val current = state.value
-        if (blockPlaybackChangeWhileLoading(showToast = false)) return
-        val playlist = current.playlist
-        if (!playlist.canSkipNext()) return
-        selectPlaylistTrack(
-            index = playlist.currentIndex + 1,
-            playAfterLoaded = shouldEnablePlayAfterLoadedForPlaylistSkip(current),
-            navigateMethod = "next"
-        )
+    private fun advancePlaylistAfterTrackEnd(endedMode: PlaybackMode) {
+        afterSkipReachabilityCheck(forward = true, fromTrackEnd = true) {
+            val index = playlistIndexAfterTrackEnd(state.value, endedMode)
+            if (index == null) return@afterSkipReachabilityCheck syncPlaybackServiceSession()
+            selectPlaylistTrack(index = index, playAfterLoaded = true)
+        }
     }
 
     fun removePlaylistTrack(index: Int) {
@@ -4683,6 +4784,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private val OUTPUT_DEVICE_UNAVAILABLE_MESSAGE: UiText = UiText.Res(R.string.error_output_device_unavailable)
         private const val SERVER_LOAD_NETWORK_MAX_ATTEMPTS = 3
         private const val SERVER_LOAD_NETWORK_BASE_RETRY_DELAY_MS = 2000L
+        private const val NETWORK_RETURN_REPROBE_DELAY_MS = 5_000L
+        private const val SERVER_DOWN_PROBE_INTERVAL_MS = 30_000L
         private const val RANDOM_BRANCH_DELTA_PERCENT_SCALE = 500.0
         private val SHARE_NEEDS_SERVER_MODE_MESSAGE: UiText = UiText.Res(R.string.share_needs_server_mode)
         private val SHARE_NO_SERVER_MESSAGE: UiText = UiText.Res(R.string.share_no_server)

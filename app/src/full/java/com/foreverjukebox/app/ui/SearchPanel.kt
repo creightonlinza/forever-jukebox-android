@@ -65,6 +65,7 @@ import com.foreverjukebox.app.R
 @Composable
 fun SearchPanel(
     state: UiState,
+    onRetryConnection: () -> Unit,
     onSearch: (String) -> Unit,
     onSpotifySelect: (RemoteMusicSearchItem) -> Unit,
     onYoutubeSelect: (RemoteVideoSearchItem) -> Unit,
@@ -95,6 +96,9 @@ fun SearchPanel(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (state.offline) {
+                LoadingFailedStatus(message = stringResource(R.string.offline_notice), onRetry = onRetryConnection)
+            }
             if (uploadTabAvailable) {
                 SearchPanelTabs(
                     activeTab = state.searchPanelTab,

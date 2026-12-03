@@ -2,6 +2,7 @@ package com.foreverjukebox.app.ui
 
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import coil3.compose.setSingletonImageLoaderFactory
@@ -24,6 +25,12 @@ fun ServerTabContent(
             trendingItems = state.search.trendingSongs,
             recentItems = state.search.recentSongs,
             favorites = state.favorites,
+            offline = state.offline,
+            // Keyed on the fields it reads, so the rows skip recomposition on playback ticks.
+            isTrackAvailable = remember(state.appMode, state.offline, state.serverTrackCache) {
+                { id: String -> state.isServerTrackAvailable(id) }
+            },
+            onRetryConnection = viewModel::retryServerConnection,
             loading = state.search.topSongsLoading,
             topSongsErrorMessage = state.search.topSongsErrorMessage?.resolve(),
             trendingLoading = state.search.trendingSongsLoading,
@@ -63,6 +70,7 @@ fun ServerTabContent(
         )
         TabId.Search -> SearchPanel(
             state = state,
+            onRetryConnection = viewModel::retryServerConnection,
             onSearch = viewModel::runSpotifySearch,
             onSpotifySelect = viewModel::selectSpotifyTrack,
             onYoutubeSelect = viewModel::selectYoutubeTrack,

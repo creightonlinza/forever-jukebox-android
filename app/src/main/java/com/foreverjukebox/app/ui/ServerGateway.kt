@@ -82,6 +82,11 @@ enum class TrackReportReason(val value: String, @param:StringRes val label: Int)
 interface ServerGateway {
     val isAvailable: Boolean
 
+    val reachability: ServerReachability
+
+    // One request with no retry; the result lands in reachability.
+    suspend fun probe(baseUrl: String)
+
     suspend fun searchMusic(baseUrl: String, query: String): List<RemoteMusicSearchItem>
 
     suspend fun searchVideos(

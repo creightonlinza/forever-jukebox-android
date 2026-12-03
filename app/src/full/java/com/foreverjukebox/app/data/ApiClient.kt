@@ -53,7 +53,7 @@ class ApiClient(
         val url = buildUrl(baseUrl, ApiPaths.ANALYSIS_YOUTUBE)
         val body = AnalysisStartRequest(youtubeId, title, artist)
         val payload = json.encodeToString(body)
-        return postJson(url, payload).let { json.decodeFromString(it) }
+        return postJson(url, payload).let { decodeServerJson(it) }
     }
 
     /**
@@ -70,7 +70,7 @@ class ApiClient(
     ): AnalysisResponse {
         val requestUrl = buildUrl(baseUrl, ApiPaths.ANALYSIS_URL)
         val payload = json.encodeToString(UrlAnalysisRequest(url, title, artist))
-        return postJson(requestUrl, payload, slowCallClient).let { json.decodeFromString(it) }
+        return postJson(requestUrl, payload, slowCallClient).let { decodeServerJson(it) }
     }
 
     /**
@@ -103,7 +103,7 @@ class ApiClient(
             if (!response.isSuccessful) {
                 throwHttpStatus(response)
             }
-            json.decodeFromString(response.body?.string() ?: "")
+            decodeServerJson(response.body?.string() ?: "")
         }
     }
 
@@ -114,7 +114,7 @@ class ApiClient(
 
     suspend fun retryJob(baseUrl: String, jobId: String): AnalysisResponse {
         val url = buildUrl(baseUrl, ApiPaths.retryJob(jobId))
-        return postEmpty(url).let { json.decodeFromString(it) }
+        return postEmpty(url).let { decodeServerJson(it) }
     }
 
     suspend fun getJobBySource(
@@ -128,7 +128,7 @@ class ApiClient(
         require(normalizedSourceId.isNotBlank()) { "sourceId must not be blank" }
         val url = buildUrl(baseUrl, ApiPaths.jobBySource(normalizedProvider, normalizedSourceId))
         val response = getNullableOn404(url) ?: return null
-        return json.decodeFromString(response)
+        return decodeServerJson(response)
     }
 
     suspend fun getJobByYoutube(baseUrl: String, youtubeId: String): AnalysisResponse? {
@@ -145,7 +145,7 @@ class ApiClient(
             addQueryParameter("artist", artist)
         }
         val response = getNullableOn404(url) ?: return null
-        return json.decodeFromString(response)
+        return decodeServerJson(response)
     }
 
     suspend fun fetchTopSongs(baseUrl: String, limit: Int = TOP_SONGS_LIMIT): List<TopSongItem> {
@@ -177,7 +177,7 @@ class ApiClient(
         val url = buildUrl(baseUrl, ApiPaths.FAVORITES_SYNC)
         val trimmed = favorites.take(sanitizeMaxFavorites(maxFavorites))
         val payload = jsonWithDefaults.encodeToString(FavoritesSyncRequest(trimmed))
-        return postJson(url, payload).let { json.decodeFromString(it) }
+        return postJson(url, payload).let { decodeServerJson(it) }
     }
 
     suspend fun updateFavoritesSync(
@@ -189,7 +189,7 @@ class ApiClient(
         val url = buildUrl(baseUrl, ApiPaths.favoritesSync(code))
         val trimmed = favorites.take(sanitizeMaxFavorites(maxFavorites))
         val payload = jsonWithDefaults.encodeToString(FavoritesSyncRequest(trimmed))
-        return putJson(url, payload).let { json.decodeFromString(it) }
+        return putJson(url, payload).let { decodeServerJson(it) }
     }
 
     suspend fun fetchFavoritesSync(baseUrl: String, code: String): List<FavoriteTrack> {
@@ -218,7 +218,7 @@ class ApiClient(
         adminKey: String? = null
     ): DeleteJobResponse {
         val url = buildUrl(baseUrl, ApiPaths.job(jobId))
-        return deleteJson(url, adminKey).let { json.decodeFromString(it) }
+        return deleteJson(url, adminKey).let { decodeServerJson(it) }
     }
 
     suspend fun reportTrack(baseUrl: String, jobId: String, reason: String) {
@@ -367,7 +367,13 @@ class ApiClient(
 
     private suspend inline fun <reified T> getJson(url: String): T {
         val response = get(url)
-        return json.decodeFromString(response)
+        return decodeServerJson(response)
+    }
+
+    private inline fun <reified T> decodeServerJson(body: String): T {
+        val start = body.firstOrNull { !it.isWhitespace() }
+        if (start != '{' && start != '[') throw NonJsonResponseException()
+        return json.decodeFromString(body)
     }
 
     private suspend inline fun <reified T> getGitHubJson(url: String): T = withContext(Dispatchers.IO) {

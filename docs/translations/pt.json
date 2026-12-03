@@ -85,6 +85,10 @@
   "settings": {
    "term": "Configurações",
    "evidence": "Android pt-BR system Settings; all sources agree."
+  },
+  "offline": {
+   "term": "sem conexão",
+   "evidence": "Both drafts; Android pt-BR. MT 'Off-line' is the alternative."
   }
  },
  "units": {
@@ -1619,6 +1623,11 @@
   "full/strings_full.xml#favorites_title": {
    "t": "Favoritos",
    "src": "a=b"
+  },
+  "full/strings_full.xml#offline_notice": {
+   "t": "Sem conexão. Só é possível reproduzir as faixas em cache.",
+   "src": "b",
+   "why": "Glossary: track = faixa, cache = em cache; draft A used 'músicas'. 'Reproduzir' matches playback_play and loading_play_when_ready."
   },
   "play/strings_faq_play.xml#faq_what_body": {
    "t": "O Forever Jukebox é uma modernização de código aberto do <a href=\"%1$s\">Infinite Jukebox</a> e do <a href=\"%2$s\">Autocanonizer</a>, de Paul Lamere — reconstruído do zero por <a href=\"%3$s\">Creighton Linza</a>. Esta versão do app é focada na reprodução local, no próprio dispositivo, e gera uma versão em constante evolução dos arquivos de áudio compatíveis do seu dispositivo.",

@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
         localNetworkAskedFor = savedInstanceState?.getString(STATE_LOCAL_NETWORK_ASKED_FOR)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { viewModel.probeWhileServerDown() }
                 launch {
                     viewModel.state.map { it.appMode to it.baseUrl }.distinctUntilChanged()
                         .collectLatest { (mode, url) -> requestLocalNetworkIfNeeded(mode, url) }

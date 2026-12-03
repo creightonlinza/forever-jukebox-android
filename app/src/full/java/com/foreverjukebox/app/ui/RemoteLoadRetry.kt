@@ -1,6 +1,7 @@
 package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.data.HttpStatusException
+import com.foreverjukebox.app.data.NonJsonResponseException
 import java.io.IOException
 import java.net.UnknownServiceException
 import kotlinx.coroutines.delay
@@ -20,6 +21,8 @@ internal fun shouldRetryRemoteLoadFailure(error: IOException): Boolean {
         // addresses. It is a deterministic policy rejection, not a transient failure, so
         // retrying only wastes backoff time before surfacing the same error.
         is UnknownServiceException -> false
+        // A captive portal page does not turn into the server's answer within the backoff.
+        is NonJsonResponseException -> false
         else -> true
     }
 }

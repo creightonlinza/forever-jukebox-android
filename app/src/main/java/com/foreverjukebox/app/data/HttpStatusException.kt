@@ -14,6 +14,9 @@ class HttpStatusException(
     val responseBody: String? = null
 ) : IOException("HTTP $statusCode")
 
+// A 2xx body that is not JSON at all, such as a captive portal page: the server was not reached.
+class NonJsonResponseException : IOException("Response is not JSON")
+
 /**
  * True when the server answered 404. On a request that names a job, that means the
  * server does not have it (deleted, expired, or a link to a different server) — a
