@@ -28,7 +28,7 @@ class PlaybackTransportTest {
             resetTimers = true
         )
 
-        assertTrue(started)
+        assertEquals(AutocanonizerStartResult.Started, started)
         assertEquals(1, controls.requestFocusCalls)
         assertEquals(1, controls.resetCalls)
         assertEquals(1, controls.startCalls)
@@ -47,7 +47,7 @@ class PlaybackTransportTest {
             resetTimers = false
         )
 
-        assertFalse(started)
+        assertEquals(AutocanonizerStartResult.NotReady, started)
         assertEquals(1, controls.requestFocusCalls)
         assertEquals(1, controls.resetCalls)
         assertEquals(1, controls.startCalls)
@@ -65,7 +65,7 @@ class PlaybackTransportTest {
             resetTimers = false
         )
 
-        assertFalse(started)
+        assertEquals(AutocanonizerStartResult.NoAudioFocus, started)
         assertEquals(1, controls.requestFocusCalls)
         assertEquals(0, controls.resetCalls)
         assertEquals(0, controls.startCalls)

@@ -3483,8 +3483,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     index = fallbackIndex,
                     resetTimers = false
                 )
-                if (!started) {
-                    playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_autocanonizer_not_ready))
+                if (started != AutocanonizerStartResult.Started) {
+                    reportAutocanonizerStartFailure(started)
                     return@launch
                 }
             } else {
@@ -3522,8 +3522,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 index = index,
                 resetTimers = true
             )
-            if (!started) {
-                playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_autocanonizer_not_ready))
+            if (started != AutocanonizerStartResult.Started) {
+                reportAutocanonizerStartFailure(started)
                 return@launch
             }
             playbackCoordinator.updateListenTimeDisplay()
@@ -3539,6 +3539,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             logPlayStarted()
             playbackCoordinator.startListenTimer()
             syncPlaybackServiceSession()
+        }
+    }
+
+    // A press with no audio focus leaves the track as it is, the same as Wub Machine.
+    private fun reportAutocanonizerStartFailure(result: AutocanonizerStartResult) {
+        if (result == AutocanonizerStartResult.NotReady) {
+            playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_autocanonizer_not_ready))
         }
     }
 
