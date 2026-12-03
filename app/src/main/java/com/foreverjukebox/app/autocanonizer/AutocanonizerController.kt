@@ -2,6 +2,7 @@ package com.foreverjukebox.app.autocanonizer
 
 import com.foreverjukebox.app.engine.normalizeAnalysis
 import com.foreverjukebox.app.playback.ExternalTransport
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -27,7 +28,9 @@ class AutocanonizerController(
     private var currentIndex = -1
     private var forcedOtherIndex: Int? = null
     private var beatsPlayed = 0
-    private val tileColorOverrides = linkedMapOf<Int, String>()
+    // The tick loop writes off the main thread while the UI reads and resets, so
+    // each write atomically publishes a new immutable map.
+    private val tileColorOverrides = AtomicReference<Map<Int, String>>(emptyMap())
 
     private var onBeat: ((
         index: Int,
@@ -90,7 +93,7 @@ class AutocanonizerController(
 
     fun getForcedOtherIndex(): Int? = forcedOtherIndex
 
-    fun getTileColorOverrides(): Map<Int, String> = tileColorOverrides.toMap()
+    fun getTileColorOverrides(): Map<Int, String> = tileColorOverrides.get()
 
     override fun isRunning(): Boolean = running
 
@@ -107,7 +110,7 @@ class AutocanonizerController(
         currentIndex = -1
         forcedOtherIndex = null
         beatsPlayed = 0
-        tileColorOverrides.clear()
+        tileColorOverrides.set(emptyMap())
     }
 
     fun start(): Boolean {
@@ -273,10 +276,9 @@ class AutocanonizerController(
         if (index !in beats.indices) {
             return
         }
-        if (tileColorOverrides[index] == colorHex) {
-            return
+        tileColorOverrides.updateAndGet { current ->
+            if (current[index] == colorHex) current else current + (index to colorHex)
         }
-        tileColorOverrides[index] = colorHex
     }
 }
 

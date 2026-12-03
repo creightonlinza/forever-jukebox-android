@@ -51,6 +51,11 @@ class ExportCoordinator(
     // cannot clobber the state of the export that replaced it.
     private val exportGeneration = AtomicInteger(0)
 
+    // A killed process leaves its temp file behind, and nothing else reclaims it.
+    private val staleTempFileSweep = scope.launch(Dispatchers.IO) {
+        tempExportDirectory().listFiles()?.forEach { it.delete() }
+    }
+
     fun isExporting(): Boolean = exportJob?.isActive == true
 
     fun startExport(durationSeconds: Int) {
@@ -162,6 +167,7 @@ class ExportCoordinator(
     private suspend fun runExport(request: ExportRequest, generation: Int) {
         val resolver = application.contentResolver
         var pendingUri: Uri? = null
+        staleTempFileSweep.join()
         val tempFile = createTempExportFile()
         try {
             audioLoadHold.holdExtending { extendTimeout ->
@@ -320,8 +326,12 @@ class ExportCoordinator(
         updateState { it.copy(export = transform(it.export)) }
     }
 
+    // The system may delete cache files during a long render when storage is low,
+    // so the temp file lives outside the cache.
+    private fun tempExportDirectory(): File = File(application.noBackupFilesDir, TEMP_EXPORT_DIR)
+
     private fun createTempExportFile(): File {
-        val directory = File(application.cacheDir, TEMP_EXPORT_DIR)
+        val directory = tempExportDirectory()
         directory.mkdirs()
         return File(directory, "${UUID.randomUUID()}.m4a")
     }
