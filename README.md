@@ -73,6 +73,7 @@ Cast and Play-build feedback are off unless these Gradle properties are set
 - `relayCastBaseUrl`: base URL of your Cast relay.
 - `relayCastAppIdFull`, `relayCastAppIdPlay`: Cast receiver app ID for each flavor.
 - `feedbackForm`: Play flavor only, in the format of the server's `feedback_form` app-config value.
+- `debugFirebaseCollection`: `true` makes a debug build send Crashlytics and Analytics data. Debug builds send none by default.
 
 ## Local Mode Native Dependencies
 

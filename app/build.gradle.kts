@@ -221,6 +221,9 @@ extensions.configure<ApplicationExtension>("android") {
     buildTypes {
         debug {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
+            // -PdebugFirebaseCollection=true sends debug Crashlytics and Analytics data.
+            manifestPlaceholders["firebaseCollectionEnabled"] =
+                providers.gradleProperty("debugFirebaseCollection").getOrElse("false").trim()
         }
         release {
             isMinifyEnabled = true
@@ -230,6 +233,7 @@ extensions.configure<ApplicationExtension>("android") {
             }
             // Full-flavor releases override this to "true" in androidComponents below.
             manifestPlaceholders["usesCleartextTraffic"] = "false"
+            manifestPlaceholders["firebaseCollectionEnabled"] = "true"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
