@@ -8,11 +8,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,7 +26,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
@@ -51,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import coil3.compose.AsyncImage
+import com.foreverjukebox.app.R
 
 @Composable
 fun SearchPanel(
@@ -147,14 +148,14 @@ private fun SearchPanelTabs(
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SubTabCard(
-            label = "Search",
+            label = stringResource(R.string.common_search),
             icon = Icons.Outlined.Search,
             active = activeTab == SearchPanelTab.Search,
             onClick = { onTabSelected(SearchPanelTab.Search) },
             modifier = Modifier.weight(1f)
         )
         SubTabCard(
-            label = "Upload",
+            label = stringResource(R.string.upload_tab),
             icon = Icons.Outlined.Upload,
             active = activeTab == SearchPanelTab.Upload,
             onClick = { onTabSelected(SearchPanelTab.Upload) },
@@ -173,7 +174,7 @@ private fun SearchSection(
     onYoutubeSelect: (RemoteVideoSearchItem) -> Unit,
     onPreview: (RemoteVideoSearchItem) -> Unit
 ) {
-    Text("Search", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.common_search), style = MaterialTheme.typography.labelLarge)
     val trimmedQuery = query.trim()
     val searchInFlight = searchState.spotifyLoading
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -181,7 +182,7 @@ private fun SearchSection(
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        label = { Text("Search by artist or track") },
+        label = { Text(stringResource(R.string.search_placeholder)) },
         textStyle = MaterialTheme.typography.bodySmall,
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -209,7 +210,7 @@ private fun SearchSection(
                 } else {
                     Icon(
                         imageVector = Icons.Outlined.Search,
-                        contentDescription = "Search"
+                        contentDescription = stringResource(R.string.common_search)
                     )
                 }
             }
@@ -219,9 +220,9 @@ private fun SearchSection(
     )
 
     if (searchState.spotifyLoading) {
-        Text("Searching Spotify…", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.search_spotify_searching), style = MaterialTheme.typography.bodySmall)
     } else if (searchState.spotifyResults.isNotEmpty()) {
-        Text("Step 1: Find a Spotify track.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.search_hint_step1), style = MaterialTheme.typography.bodySmall)
         // Rows keep an art slot whenever any result has art, so titles line up.
         val showArt = searchState.spotifyResults.any { !it.image.isNullOrBlank() }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -232,9 +233,9 @@ private fun SearchSection(
     }
 
     if (searchState.youtubeLoading) {
-        Text("Searching YouTube…", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.search_youtube_searching), style = MaterialTheme.typography.bodySmall)
     } else if (searchState.videoMatches.isNotEmpty()) {
-        Text("Step 2: Choose the closest YouTube match.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.search_hint_step2), style = MaterialTheme.typography.bodySmall)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(searchState.videoMatches) { item ->
                 YoutubeRow(
@@ -267,19 +268,19 @@ private fun AddYourOwnSection(
                 focusManager.clearFocus()
             }
         }
-        Text("By URL", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.upload_by_url), style = MaterialTheme.typography.labelLarge)
         OutlinedTextField(
             value = urlInput,
             onValueChange = {
                 urlInput = it
                 if (urlError != null) onClearUrlError()
             },
-            label = { Text("YouTube, SoundCloud, or Bandcamp link") },
+            label = { Text(stringResource(R.string.upload_url_label)) },
             textStyle = MaterialTheme.typography.bodySmall,
             singleLine = true,
             isError = urlError != null,
             supportingText = urlError?.let { message ->
-                { Text(message, style = MaterialTheme.typography.labelSmall) }
+                { Text(message.resolve(), style = MaterialTheme.typography.labelSmall) }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { submitUrl() }),
@@ -290,7 +291,7 @@ private fun AddYourOwnSection(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
-                        contentDescription = "Add by link"
+                        contentDescription = stringResource(R.string.upload_add_by_link)
                     )
                 }
             },
@@ -305,9 +306,9 @@ private fun AddYourOwnSection(
             if (uri == null) return@rememberLauncherForActivityResult
             onUploadFile(uri)
         }
-        Text("By audio file", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.upload_by_file), style = MaterialTheme.typography.labelLarge)
         SubTabCard(
-            label = "Upload Audio",
+            label = stringResource(R.string.upload_audio),
             icon = Icons.Outlined.AudioFile,
             iconTint = LocalThemeTokens.current.titleAccent,
             onClick = { filePicker.launch(uploadMimeTypesForPicker(state.allowedUploadExts)) },
@@ -322,7 +323,7 @@ private fun SpotifyRow(
     showArt: Boolean,
     onSelect: (RemoteMusicSearchItem) -> Unit
 ) {
-    val name = item.name ?: "Untitled"
+    val name = item.name ?: stringResource(R.string.common_untitled)
     val artist = item.artist ?: ""
     val duration = item.duration
     Row(
@@ -336,7 +337,7 @@ private fun SpotifyRow(
             AlbumArt(url = item.image)
         }
         Text(
-            text = if (artist.isNotBlank()) "$name — $artist" else name,
+            text = titleWithArtist(name, artist),
             modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -356,7 +357,7 @@ private fun YoutubeRow(
     onSelect: (RemoteVideoSearchItem) -> Unit,
     onPreview: (RemoteVideoSearchItem) -> Unit
 ) {
-    val title = item.title ?: "Untitled"
+    val title = item.title ?: stringResource(R.string.common_untitled)
     val videoId = item.id?.trim().orEmpty()
     if (videoId.isEmpty()) return
     Row(
@@ -426,15 +427,16 @@ private fun AlbumArt(url: String?) {
 @Composable
 private fun VideoThumbnail(videoId: String, onClick: () -> Unit) {
     var failed by remember(videoId) { mutableStateOf(false) }
+    val thumbnailDescription = stringResource(R.string.search_youtube_thumbnail)
     Box(
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .size(width = RowVideoThumbnailWidth, height = RowThumbnailHeight)
             .clip(SurfaceShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .semantics { contentDescription = "YouTube thumbnail" }
+            .semantics { contentDescription = thumbnailDescription }
             .clickable(
-                onClickLabel = "open YouTube preview",
+                onClickLabel = stringResource(R.string.search_preview_youtube),
                 role = Role.Button,
                 onClick = onClick
             ),
@@ -488,42 +490,18 @@ private fun YoutubePreviewDialog(
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = onUseResult,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.height(SmallButtonHeight)
-                ) {
-                    Text("Use this result", style = MaterialTheme.typography.labelSmall)
-                }
-                Button(
-                    onClick = onOpenYoutube,
-                    colors = pillButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.height(SmallButtonHeight)
-                ) {
-                    Text("Open in YouTube", style = MaterialTheme.typography.labelSmall)
-                }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SmallPillButton(stringResource(R.string.search_use_result), onUseResult)
+                SmallPillButton(stringResource(R.string.search_open_youtube), onOpenYoutube)
             }
         },
         dismissButton = {
-            OutlinedButton(
-                onClick = onClose,
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text("Close", style = MaterialTheme.typography.labelSmall)
-            }
+            SmallPillButton(stringResource(R.string.common_close), onClose, outlined = true)
         },
-        title = { Text("YouTube Preview") },
+        title = { Text(stringResource(R.string.search_youtube_preview)) },
         text = {
             if (!thumbnailFailed) {
                 AsyncImage(

@@ -1,0 +1,24 @@
+<resources>
+    <string name="common_close">Cerrar</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_ok">Aceptar</string>
+    <string name="common_delete">Eliminar</string>
+    <string name="common_reset">Restablecer</string>
+    <string name="common_apply">Aplicar</string>
+    <string name="common_set">Establecer</string>
+    <string name="common_search">Buscar</string>
+    <string name="common_faq">Preguntas frecuentes</string>
+    <string name="common_settings">Configuración</string>
+    <string name="common_info">Info</string>
+    <string name="common_playlist">Playlist</string>
+    <string name="common_title">Título</string>
+    <string name="common_artist">Artista</string>
+    <string name="common_error">Error</string>
+    <string name="common_unknown">Desconocido</string>
+    <string name="common_light">Claro</string>
+    <string name="common_dark">Oscuro</string>
+    <string name="common_casting_unavailable">La transmisión no está disponible en este momento.</string>
+    <string name="common_favorites_removed">Eliminado de Favoritos</string>
+    <string name="common_link_not_allowed">Este servidor no permite añadir pistas mediante enlaces.</string>
+    <string name="common_upload_not_allowed">Este servidor no permite subir archivos.</string>
+</resources>

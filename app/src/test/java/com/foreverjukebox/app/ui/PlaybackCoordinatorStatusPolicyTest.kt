@@ -207,7 +207,7 @@ class PlaybackCoordinatorStatusPolicyTest {
                     playAfterLoaded = true,
                     audioLoaded = true,
                     analysisLoaded = true,
-                    analysisErrorMessage = "boom"
+                    analysisErrorMessage = UiText.Raw("boom")
                 )
             )
         )
@@ -216,7 +216,7 @@ class PlaybackCoordinatorStatusPolicyTest {
     @Test
     fun playbackSessionKeepsRetryableFailedLoadVisibleWhenRequested() {
         val failed = PlaybackState(
-            analysisErrorMessage = "Loading failed.",
+            analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
             lastJobId = "job_123"
         )
 
@@ -268,7 +268,7 @@ class PlaybackCoordinatorStatusPolicyTest {
         assertEquals(
             PlaybackSessionSurface.Cast(
                 isPlaying = false,
-                title = "Cast Track",
+                title = UiText.Raw("Cast Track"),
                 artist = "Cast Artist"
             ),
             resolvePlaybackSessionSurface(

@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.ui.onboarding
 
+import androidx.annotation.StringRes
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.ui.TabId
 
 /** A control the onboarding tour can point at. */
@@ -59,8 +61,8 @@ data class OnboardingRecord(
 /** A control inside a step's target that the step names and explains. */
 data class OnboardingCallout(
     val target: OnboardingTarget,
-    val label: String,
-    val description: String
+    @param:StringRes val label: Int,
+    @param:StringRes val description: Int
 )
 
 /**
@@ -69,8 +71,8 @@ data class OnboardingCallout(
  */
 data class OnboardingStep(
     val target: OnboardingTarget,
-    val title: String,
-    val body: String,
+    @param:StringRes val title: Int,
+    @param:StringRes val body: Int,
     val callouts: List<OnboardingCallout> = emptyList(),
     val touchThrough: Boolean = true
 )
@@ -81,49 +83,46 @@ object OnboardingTours {
     private val entry = listOf(
         OnboardingStep(
             target = OnboardingTarget.CompletedAnalysis,
-            title = "Your analyzed tracks",
-            body = "Every track you analyze is saved here. " +
-                "Tap one to play it again, or long-press it to add it to your playlist."
+            title = R.string.onboarding_entry_tracks_title,
+            body = R.string.onboarding_entry_tracks_body
         ),
         OnboardingStep(
             target = OnboardingTarget.AddAudio,
-            title = "Load a track",
-            body = "Tap Add Audio and pick a song on this device. " +
-                "The app finds its beats and builds an endless, branching version of it."
+            title = R.string.onboarding_entry_add_audio_title,
+            body = R.string.onboarding_entry_add_audio_body
         )
     )
 
     private val playback = listOf(
         OnboardingStep(
             target = OnboardingTarget.PlaybackMode,
-            title = "Switch playback modes",
-            body = "Jukebox jumps between similar beats forever. " +
-                "Open this menu for Autocanonizer or Wub Machine."
+            title = R.string.onboarding_playback_mode_title,
+            body = R.string.onboarding_playback_mode_body
         ),
         OnboardingStep(
             target = OnboardingTarget.VisualizationPicker,
-            title = "Change the visualization",
-            body = "Pick how the beats and branches are drawn. Tap any beat to jump playback to it."
+            title = R.string.onboarding_playback_viz_title,
+            body = R.string.onboarding_playback_viz_body
         ),
         OnboardingStep(
             target = OnboardingTarget.ToolRow,
-            title = "Track tools",
-            body = "These tools work on the track that is loaded.",
+            title = R.string.onboarding_playback_tools_title,
+            body = R.string.onboarding_playback_tools_body,
             callouts = listOf(
                 OnboardingCallout(
                     target = OnboardingTarget.Tuning,
-                    label = "Tune",
-                    description = "how often the track jumps, how far, and which branches it takes"
+                    label = R.string.playback_tune,
+                    description = R.string.onboarding_tools_tune_description
                 ),
                 OnboardingCallout(
                     target = OnboardingTarget.TrackInfo,
-                    label = "Info",
-                    description = "track length, and the beats and branches the analysis found"
+                    label = R.string.common_info,
+                    description = R.string.onboarding_tools_info_description
                 ),
                 OnboardingCallout(
                     target = OnboardingTarget.Export,
-                    label = "Export",
-                    description = "save the endless version as an audio file"
+                    label = R.string.onboarding_tools_export,
+                    description = R.string.onboarding_tools_export_description
                 )
             )
         )
@@ -132,28 +131,26 @@ object OnboardingTours {
     private val tuning = listOf(
         OnboardingStep(
             target = OnboardingTarget.TuningThreshold,
-            title = "Branch similarity",
-            body = "How alike two beats must sound to branch between them. " +
-                "Higher finds more branches; lower keeps only the closest matches.",
+            title = R.string.onboarding_tuning_threshold_title,
+            body = R.string.onboarding_tuning_threshold_body,
             touchThrough = false
         ),
         OnboardingStep(
             target = OnboardingTarget.TuningMinJumpDistance,
-            title = "Minimum jump distance",
-            body = "Leaves out branches shorter than this share of the track, so every jump travels further.",
+            title = R.string.onboarding_tuning_min_jump_title,
+            body = R.string.onboarding_tuning_min_jump_body,
             touchThrough = false
         ),
         OnboardingStep(
             target = OnboardingTarget.TuningBranchProbability,
-            title = "Branch probability",
-            body = "The chance of a jump at each branch point. It starts at the low end after a jump " +
-                "and climbs to the high end at the Branch Ramp Speed.",
+            title = R.string.onboarding_tuning_branch_probability_title,
+            body = R.string.onboarding_tuning_branch_probability_body,
             touchThrough = false
         ),
         OnboardingStep(
             target = OnboardingTarget.TuningAudioModeTab,
-            title = "Audio modes",
-            body = "Effects such as Nightcore, Vaporwave and 8D Audio, applied as the track plays."
+            title = R.string.onboarding_tuning_audio_modes_title,
+            body = R.string.onboarding_tuning_audio_modes_body
         )
     )
 

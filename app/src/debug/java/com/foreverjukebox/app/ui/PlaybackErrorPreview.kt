@@ -12,6 +12,7 @@ import com.foreverjukebox.app.data.ThemeMode
 import com.foreverjukebox.app.engine.Edge
 import com.foreverjukebox.app.engine.QuantumBase
 import com.foreverjukebox.app.engine.VisualizationData
+import androidx.compose.ui.res.stringResource
 import com.foreverjukebox.app.visualization.visualizationLabels
 
 /**
@@ -39,7 +40,7 @@ private fun PlaybackFailedWithLoadedVizPreview() {
                 adminKey = "",
                 allowTrackReports = false,
                 tuning = TuningState(),
-                vizLabels = visualizationLabels,
+                vizLabels = visualizationLabels.map { stringResource(it) },
                 jumpLine = null,
                 isFavorite = false,
                 hasTuningDrift = false,
@@ -76,7 +77,7 @@ private fun previewLoadedPlaybackState(): PlaybackState {
         trackArtist = "Preview Artist",
         trackDurationSeconds = 180.0,
         currentBeatIndex = 12,
-        analysisErrorMessage = "set-but-rendered-by-banner-above",
+        analysisErrorMessage = UiText.Raw("set-but-rendered-by-banner-above"),
         vizData = previewVisualizationData()
     )
 }

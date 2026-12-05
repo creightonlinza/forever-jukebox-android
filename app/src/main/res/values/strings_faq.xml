@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text with a link holds an HTML <a> tag rendered by AnnotatedString.fromHtml; each %n$s is a link URL. -->
+<resources>
+    <string name="faq_link_reddit" translatable="false">Reddit</string>
+    <string name="faq_link_discord" translatable="false">Discord</string>
+    <string name="faq_link_github" translatable="false">GitHub</string>
+    <!-- %1$s: the FAQ section title. Screen reader label for the button that opens the section. -->
+    <string name="faq_expand_section">Expand %1$s</string>
+    <!-- %1$s: the FAQ section title. Screen reader label for the button that closes the section. -->
+    <string name="faq_collapse_section">Collapse %1$s</string>
+
+    <string name="faq_what_title">What the what?</string>
+    <string name="faq_what_full_build">The full build can run local-only on this device or connect to a Forever Jukebox server for search and server-backed track loading.</string>
+
+    <string name="faq_how_title">How does it work?</string>
+    <!-- forever-jukebox-android is the repository name; keep it as written. -->
+    <string name="faq_source_repo_body">The source code is available in the &lt;a href=\"%1$s\">forever-jukebox-android&lt;/a> repository.</string>
+
+    <string name="faq_tune_title">How can I tune the Jukebox?</string>
+    <string name="faq_tune_open">Click the Tune button to open the tuning panel.</string>
+    <string name="faq_tune_lower_threshold">Lower the threshold for higher audio continuity; raise it for more branches.</string>
+    <string name="faq_tune_probability">Adjust branch probability min/max and ramp speed to shape how often jumps happen.</string>
+    <string name="faq_tune_branch_types">Use the checkboxes to allow or restrict certain branch types.</string>
+
+    <string name="faq_loading_title">Why is loading so slow?</string>
+    <string name="faq_loading_decode">The entire track must also be decoded and loaded into memory so the Jukebox can jump instantly. Longer tracks take longer, even when analysis is cached.</string>
+    <string name="faq_loading_screen_on">For best results, keep the screen on and the app open until loading finishes. Loading may slow considerably when the device is locked or the app is in the background.</string>
+
+    <string name="faq_playlists_title">How do Playlists work?</string>
+    <string name="faq_playlists_intro">Playlists let you queue up multiple tracks and move between them from the Listen screen.</string>
+    <string name="faq_playlists_manage">Tap the playlist icon on the Listen screen to pick, remove, or clear tracks. Previous and next controls skip through the playlist, and playlists are automatically saved.</string>
+
+    <string name="faq_favorites_title">How do Favorites work?</string>
+    <string name="faq_favorites_star">Favorites are saved/unsaved by clicking the star icon on a track and stored on this device.</string>
+    <string name="faq_favorites_sync">In server mode, Favorites can optionally sync across devices using a sync code from the Favorites sync menu when the server enables sync.</string>
+    <string name="faq_favorites_tuning_saved">When you favorite a track, its tuning is saved too, so future loads restore your chosen parameters.</string>
+    <string name="faq_favorites_reset_tuning">Use Reset in the Tune panel to restore default tuning (must be re-favorited to save changes).</string>
+
+    <string name="faq_licenses_title">Open source &amp; licenses</string>
+    <string name="faq_licenses_intro">Forever Jukebox is free, open-source software licensed under the &lt;a href=\"%1$s\">GNU AGPL v3.0&lt;/a>. The complete source code is available on &lt;a href=\"%2$s\">GitHub&lt;/a>.</string>
+    <string name="faq_licenses_components">This app uses the following third-party components:</string>
+    <string name="faq_license_essentia">Essentia — on-device audio analysis (AGPLv3).</string>
+    <string name="faq_license_madmom">madmom-beats-port — beat and downbeat detection (code BSD 2-Clause, with NumPy BSD 3-Clause and libm MIT parts; bundled models CC BY-NC-SA 4.0, non-commercial — this app is non-commercial, with no ads or purchases).</string>
+    <string name="faq_license_speexdsp">SpeexDSP — audio resampling (BSD 3-Clause).</string>
+    <!-- THIRD_PARTY_LICENSES.md is a file name; keep it as written. -->
+    <string name="faq_licenses_notice">Full attributions and license texts are in &lt;a href=\"%1$s\">THIRD_PARTY_LICENSES.md&lt;/a>.</string>
+</resources>

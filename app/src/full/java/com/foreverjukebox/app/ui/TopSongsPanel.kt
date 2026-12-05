@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.ui
 
+import androidx.compose.ui.res.stringResource
+import com.foreverjukebox.app.R
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -45,6 +47,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
@@ -127,18 +130,13 @@ fun TopSongsPanel(
     val trendingListState = rememberLazyListState()
     val recentListState = rememberLazyListState()
     val favoritesListState = rememberLazyListState()
-    var createHint by remember {
-        mutableStateOf("Create a sync code to share your favorites between devices.")
-    }
+    var createHint by remember { mutableIntStateOf(R.string.favorites_create_hint) }
+    val untitled = stringResource(R.string.common_untitled)
 
     LaunchedEffect(showCreateDialog) {
         if (showCreateDialog) {
             showCreateButton = true
-            createHint = if (hasSyncCode) {
-                "Enter this code on another device to sync."
-            } else {
-                "Create a sync code to share your favorites between devices."
-            }
+            createHint = if (hasSyncCode) R.string.favorites_share_hint else R.string.favorites_create_hint
         }
     }
     LaunchedEffect(loading) {
@@ -166,7 +164,10 @@ fun TopSongsPanel(
         ) {
             TopSongsTabs(activeTab = activeTab, onTabSelected = onTabSelected)
             if (activeTab == TopSongsTab.TopSongs) {
-                Text("Top $topSongsLimit", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    stringResource(R.string.top_tracks_top, topSongsLimit),
+                    style = MaterialTheme.typography.labelLarge
+                )
                 PullToRefreshBox(
                     isRefreshing = loading,
                     onRefresh = onRefreshTopSongs,
@@ -180,8 +181,7 @@ fun TopSongsPanel(
                             itemsIndexed(items) { index, item ->
                                 val title = item.title
                                 val artist = item.artist
-                                val displayTitle = title ?: "Untitled"
-                                val displayArtist = artist ?: ""
+                                val displayTitle = title ?: untitled
                                 val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
                                 Row(
                                     modifier = Modifier
@@ -214,11 +214,7 @@ fun TopSongsPanel(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (displayArtist.isNotBlank()) {
-                                            "$displayTitle — $displayArtist"
-                                        } else {
-                                            displayTitle
-                                        },
+                                        text = titleWithArtist(displayTitle, artist),
                                         modifier = Modifier
                                             .weight(1f)
                                             .alignByBaseline(),
@@ -236,11 +232,11 @@ fun TopSongsPanel(
                             onRetry = onRefreshTopSongs
                         )
                     } else {
-                        ListStatusMessage(text = "No plays recorded yet.")
+                        ListStatusMessage(text = stringResource(R.string.top_tracks_empty_top))
                     }
                 }
             } else if (activeTab == TopSongsTab.Trending) {
-                Text("Trending", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.top_tracks_trending), style = MaterialTheme.typography.labelLarge)
                 PullToRefreshBox(
                     isRefreshing = trendingLoading,
                     onRefresh = onRefreshTrendingSongs,
@@ -254,8 +250,7 @@ fun TopSongsPanel(
                             itemsIndexed(trendingItems) { index, item ->
                                 val title = item.title
                                 val artist = item.artist
-                                val displayTitle = title ?: "Untitled"
-                                val displayArtist = artist ?: ""
+                                val displayTitle = title ?: untitled
                                 val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
                                 Row(
                                     modifier = Modifier
@@ -288,11 +283,7 @@ fun TopSongsPanel(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (displayArtist.isNotBlank()) {
-                                            "$displayTitle — $displayArtist"
-                                        } else {
-                                            displayTitle
-                                        },
+                                        text = titleWithArtist(displayTitle, artist),
                                         modifier = Modifier
                                             .weight(1f)
                                             .alignByBaseline(),
@@ -310,11 +301,14 @@ fun TopSongsPanel(
                             onRetry = onRefreshTrendingSongs
                         )
                     } else {
-                        ListStatusMessage(text = "No trending tracks yet.")
+                        ListStatusMessage(text = stringResource(R.string.top_tracks_empty_trending))
                     }
                 }
             } else if (activeTab == TopSongsTab.Recent) {
-                Text("Last $topSongsLimit Played", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    stringResource(R.string.top_tracks_recent, topSongsLimit),
+                    style = MaterialTheme.typography.labelLarge
+                )
                 PullToRefreshBox(
                     isRefreshing = recentLoading,
                     onRefresh = onRefreshRecentSongs,
@@ -328,8 +322,7 @@ fun TopSongsPanel(
                             itemsIndexed(recentItems) { index, item ->
                                 val title = item.title
                                 val artist = item.artist
-                                val displayTitle = title ?: "Untitled"
-                                val displayArtist = artist ?: ""
+                                val displayTitle = title ?: untitled
                                 val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
                                 Row(
                                     modifier = Modifier
@@ -362,11 +355,7 @@ fun TopSongsPanel(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (displayArtist.isNotBlank()) {
-                                            "$displayTitle — $displayArtist"
-                                        } else {
-                                            displayTitle
-                                        },
+                                        text = titleWithArtist(displayTitle, artist),
                                         modifier = Modifier
                                             .weight(1f)
                                             .alignByBaseline(),
@@ -384,7 +373,7 @@ fun TopSongsPanel(
                             onRetry = onRefreshRecentSongs
                         )
                     } else {
-                        ListStatusMessage(text = "No recent plays yet.")
+                        ListStatusMessage(text = stringResource(R.string.top_tracks_empty_recent))
                     }
                 }
             } else {
@@ -392,7 +381,7 @@ fun TopSongsPanel(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text("Favorites", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.favorites_title), style = MaterialTheme.typography.labelLarge)
                     Text(
                         text = "${favorites.size} / $maxFavorites",
                         style = MaterialTheme.typography.labelMedium,
@@ -402,7 +391,7 @@ fun TopSongsPanel(
                         SquareIconButton(onClick = { showSyncMenu = true }, modifier = Modifier.size(24.dp)) {
                             Icon(
                                 imageVector = if (hasSyncCode) Icons.Outlined.Cloud else Icons.Outlined.CloudOff,
-                                contentDescription = "Favorites sync",
+                                contentDescription = stringResource(R.string.favorites_sync),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -412,14 +401,21 @@ fun TopSongsPanel(
                             onDismissRequest = { showSyncMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text(if (hasSyncCode) "View sync code" else "Create sync code") },
+                                text = {
+                                    val label = if (hasSyncCode) {
+                                        R.string.favorites_view_code
+                                    } else {
+                                        R.string.favorites_create_code
+                                    }
+                                    Text(stringResource(label))
+                                },
                                 onClick = {
                                     showSyncMenu = false
                                     showCreateDialog = true
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Enter sync code") },
+                                text = { Text(stringResource(R.string.favorites_enter_code)) },
                                 onClick = {
                                     showSyncMenu = false
                                     showEnterDialog = true
@@ -476,10 +472,10 @@ fun TopSongsPanel(
                 showEnterDialog = false
                 syncInput = ""
             },
-            title = { Text("Favorites Sync") },
+            title = { Text(stringResource(R.string.favorites_sync_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Enter the 3-word sync code to pull down your favorites.")
+                    Text(stringResource(R.string.favorites_enter_hint))
                     OutlinedTextField(
                         value = syncInput,
                         onValueChange = { syncInput = it },
@@ -493,17 +489,19 @@ fun TopSongsPanel(
                 }
             },
             confirmButton = {
+                val enterCodeFirst = stringResource(R.string.favorites_enter_code_first)
+                val syncFailed = stringResource(R.string.favorites_sync_failed)
                 Button(
                     onClick = {
                         val code = syncInput.trim()
                         if (code.isBlank()) {
-                            Toast.makeText(appContext, "Enter a sync code first.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(appContext, enterCodeFirst, Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         scope.launch {
                             val result = onFetchSync(code)
                             if (result == null) {
-                                Toast.makeText(appContext, "Favorites sync failed.", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(appContext, syncFailed, Toast.LENGTH_SHORT).show()
                             } else {
                                 pendingFavorites = result
                                 pendingCode = code.lowercase()
@@ -514,7 +512,7 @@ fun TopSongsPanel(
                         }
                     }
                 ) {
-                    Text("Sync favorites")
+                    Text(stringResource(R.string.favorites_sync_action))
                 }
             },
             dismissButton = {
@@ -522,7 +520,7 @@ fun TopSongsPanel(
                     showEnterDialog = false
                     syncInput = ""
                 }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -534,10 +532,10 @@ fun TopSongsPanel(
                 showCreateDialog = false
                 syncInput = ""
             },
-            title = { Text("Favorites Sync") },
+            title = { Text(stringResource(R.string.favorites_sync_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(createHint)
+                    Text(stringResource(createHint))
                     if (hasSyncCode) {
                         OutlinedTextField(
                             value = favoritesSyncCode ?: "",
@@ -557,11 +555,15 @@ fun TopSongsPanel(
                     Button(
                         onClick = {
                             showCreateButton = false
-                            createHint = "Enter this code on another device to sync."
+                            createHint = R.string.favorites_share_hint
                             onCreateSync()
                         }
                     ) {
-                        Text(if (hasSyncCode) "Create new sync code" else "Create sync code")
+                        Text(
+                            stringResource(
+                                if (hasSyncCode) R.string.favorites_create_new_code else R.string.favorites_create_code
+                            )
+                        )
                     }
                 }
             },
@@ -570,7 +572,7 @@ fun TopSongsPanel(
                     showCreateDialog = false
                     syncInput = ""
                 }) {
-                    Text("Close")
+                    Text(stringResource(R.string.common_close))
                 }
             }
         )
@@ -582,17 +584,18 @@ fun TopSongsPanel(
                 showConfirmDialog = false
                 syncInput = ""
             },
-            title = { Text("Replace favorites?") },
-            text = { Text("Replace your local favorites with the synced list?") },
+            title = { Text(stringResource(R.string.favorites_replace_title)) },
+            text = { Text(stringResource(R.string.favorites_replace_confirm)) },
             confirmButton = {
+                val favoritesUpdated = stringResource(R.string.favorites_updated)
                 Button(
                     onClick = {
                         onApplySync(pendingCode, pendingFavorites)
                         showConfirmDialog = false
-                        Toast.makeText(appContext, "Favorites updated.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(appContext, favoritesUpdated, Toast.LENGTH_SHORT).show()
                     }
                 ) {
-                    Text("Confirm")
+                    Text(stringResource(R.string.favorites_replace_action))
                 }
             },
             dismissButton = {
@@ -600,7 +603,7 @@ fun TopSongsPanel(
                     showConfirmDialog = false
                     syncInput = ""
                 }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -639,14 +642,14 @@ private fun FavoritesListContent(
     if (loading) {
         if (showLoadingSpinner) {
             ListStatusMessage(
-                text = "Loading favorites…",
+                text = stringResource(R.string.favorites_loading),
                 loading = true
             )
         } else {
             ListLoadingPlaceholder()
         }
     } else if (favorites.isEmpty()) {
-        ListStatusMessage(text = "No favorites yet.")
+        ListStatusMessage(text = stringResource(R.string.favorites_none))
     } else {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -655,7 +658,7 @@ private fun FavoritesListContent(
             OutlinedTextField(
                 value = rawQuery,
                 onValueChange = onQueryChange,
-                label = { Text("Search favorites") },
+                label = { Text(stringResource(R.string.favorites_search_placeholder)) },
                 textStyle = MaterialTheme.typography.bodySmall,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -670,7 +673,7 @@ private fun FavoritesListContent(
                         ) {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Clear favorites search"
+                                contentDescription = stringResource(R.string.favorites_clear_search)
                             )
                         }
                     }
@@ -681,7 +684,7 @@ private fun FavoritesListContent(
                     .focusRequester(focusRequester)
             )
             if (filteredFavorites.isEmpty()) {
-                ListStatusMessage(text = "No favorites match \"$trimmedQuery\".")
+                ListStatusMessage(text = stringResource(R.string.favorites_none_matching, trimmedQuery))
             } else {
                 LazyColumn(
                     state = listState,
@@ -697,7 +700,7 @@ private fun FavoritesListContent(
                     items(sortedFavorites) { item ->
                         val title = item.title
                         val artist = item.artist
-                        val displayTitle = title.ifBlank { "Untitled" }
+                        val displayTitle = title.ifBlank { stringResource(R.string.common_untitled) }
                         val displayArtist = favoriteDisplayArtist(artist)
                         Row(
                             modifier = Modifier
@@ -740,7 +743,7 @@ private fun FavoritesListContent(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Icon(
                                         Icons.Outlined.Tune,
-                                        contentDescription = "Custom tuning",
+                                        contentDescription = stringResource(R.string.favorites_custom_tuning),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(14.dp)
                                     )
@@ -760,7 +763,7 @@ private fun FavoritesListContent(
                             ) {
                                 Icon(
                                     Icons.Default.Close,
-                                    contentDescription = "Remove favorite",
+                                    contentDescription = stringResource(R.string.favorites_remove),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(12.dp)
                                 )
@@ -784,7 +787,7 @@ private fun FavoritesTableHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         FavoritesSortHeaderCell(
-            text = "Title",
+            text = stringResource(R.string.common_title),
             column = FavoriteSortKey.Title,
             sortKey = sortKey,
             sortDirection = sortDirection,
@@ -792,7 +795,7 @@ private fun FavoritesTableHeader(
             modifier = Modifier.weight(1f, fill = true)
         )
         FavoritesSortHeaderCell(
-            text = "Artist",
+            text = stringResource(R.string.common_artist),
             column = FavoriteSortKey.Artist,
             sortKey = sortKey,
             sortDirection = sortDirection,
@@ -835,9 +838,9 @@ private fun FavoritesSortHeaderCell(
             Icon(
                 Icons.Filled.ArrowDropDown,
                 contentDescription = if (sortDirection == FavoriteSortDirection.Ascending) {
-                    "Sorted ascending"
+                    stringResource(R.string.input_sorted_ascending)
                 } else {
-                    "Sorted descending"
+                    stringResource(R.string.input_sorted_descending)
                 },
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
@@ -907,14 +910,14 @@ private fun TopSongsTabs(activeTab: TopSongsTab, onTabSelected: (TopSongsTab) ->
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SubTabCard(
-                label = "All Time",
+                label = stringResource(R.string.top_tracks_all_time),
                 icon = Icons.Outlined.EmojiEvents,
                 active = activeTab == TopSongsTab.TopSongs,
                 onClick = { onTabSelected(TopSongsTab.TopSongs) },
                 modifier = Modifier.weight(1f)
             )
             SubTabCard(
-                label = "Trending",
+                label = stringResource(R.string.top_tracks_trending),
                 icon = Icons.AutoMirrored.Outlined.TrendingUp,
                 active = activeTab == TopSongsTab.Trending,
                 onClick = { onTabSelected(TopSongsTab.Trending) },
@@ -923,14 +926,14 @@ private fun TopSongsTabs(activeTab: TopSongsTab, onTabSelected: (TopSongsTab) ->
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SubTabCard(
-                label = "Recents",
+                label = stringResource(R.string.top_tracks_recents),
                 icon = Icons.Outlined.History,
                 active = activeTab == TopSongsTab.Recent,
                 onClick = { onTabSelected(TopSongsTab.Recent) },
                 modifier = Modifier.weight(1f)
             )
             SubTabCard(
-                label = "Favorites",
+                label = stringResource(R.string.favorites_title),
                 icon = Icons.Filled.Star,
                 iconTint = tokens.beatFill,
                 active = activeTab == TopSongsTab.Favorites,

@@ -31,7 +31,7 @@ class PlayPanelCastPolicyTest {
         )
         val loading = ready.copy(castPlaybackState = "loading")
         val legacyPending = ready.copy(isCastLoading = true, analysisInFlight = true)
-        val errored = ready.copy(analysisErrorMessage = "load failed")
+        val errored = ready.copy(analysisErrorMessage = UiText.Raw("load failed"))
         val noTrack = ready.copy(lastJobId = null)
         val notCasting = ready.copy(isCasting = false)
         // A replacement track's upload/LOAD hides controls even while the old track reports "playing".
@@ -57,14 +57,14 @@ class PlayPanelCastPolicyTest {
         )
 
         val errored = casting.copy(
-            analysisErrorMessage = "boom",
+            analysisErrorMessage = UiText.Raw("boom"),
             analysisInFlight = true,
             castTransfer = CastTransfer.Uploading("job_2", percent = 5)
         )
         val analyzing = casting.copy(
             analysisInFlight = true,
             analysisProgress = 42,
-            analysisMessage = "Processing beats",
+            analysisMessage = UiText.Raw("Processing beats"),
             castTransfer = CastTransfer.Uploading("job_2", percent = 5)
         )
         val uploading = casting.copy(castTransfer = CastTransfer.Uploading("job_2", percent = 63))
@@ -72,11 +72,11 @@ class PlayPanelCastPolicyTest {
         val idle = casting
 
         assertEquals(
-            CastScreenStatus.Failed("boom", canRetry = false),
+            CastScreenStatus.Failed(UiText.Raw("boom"), canRetry = false),
             resolveCastScreenStatus(AppMode.Local, errored)
         )
         assertEquals(
-            CastScreenStatus.Analyzing(progress = 42, message = "Processing beats", showCancel = true),
+            CastScreenStatus.Analyzing(progress = 42, message = UiText.Raw("Processing beats"), showCancel = true),
             resolveCastScreenStatus(AppMode.Local, analyzing)
         )
         assertEquals(
@@ -96,19 +96,19 @@ class PlayPanelCastPolicyTest {
             isCasting = true,
             lastJobId = "job_1",
             castPlaybackState = "error",
-            analysisErrorMessage = "relay unreachable"
+            analysisErrorMessage = UiText.Raw("relay unreachable")
         )
         val analysisError = castError.copy(
             castPlaybackState = "playing",
-            analysisErrorMessage = "Unsupported audio format"
+            analysisErrorMessage = UiText.Raw("Unsupported audio format")
         )
 
         assertEquals(
-            CastScreenStatus.Failed("relay unreachable", canRetry = true),
+            CastScreenStatus.Failed(UiText.Raw("relay unreachable"), canRetry = true),
             resolveCastScreenStatus(AppMode.Local, castError)
         )
         assertEquals(
-            CastScreenStatus.Failed("Unsupported audio format", canRetry = false),
+            CastScreenStatus.Failed(UiText.Raw("Unsupported audio format"), canRetry = false),
             resolveCastScreenStatus(AppMode.Local, analysisError)
         )
     }
@@ -156,10 +156,10 @@ class PlayPanelCastPolicyTest {
                 lastJobId = "job_1",
                 analysisInFlight = true,
                 analysisProgress = 55,
-                analysisMessage = "Processing beats",
+                analysisMessage = UiText.Raw("Processing beats"),
                 trackTitle = "New Track",
                 trackArtist = "New Artist",
-                playTitle = "New Track — New Artist"
+                hasDisplayTitle = true
             )
         )
 
@@ -172,7 +172,7 @@ class PlayPanelCastPolicyTest {
         assertNull(next.playback.analysisMessage)
         assertNull(next.playback.trackTitle)
         assertNull(next.playback.trackArtist)
-        assertEquals("", next.playback.playTitle)
+        assertFalse(next.playback.hasDisplayTitle)
         // The cast session and its track survive the cancel.
         assertTrue(next.playback.isCasting)
         assertEquals("Living Room TV", next.playback.castDeviceName)
@@ -195,16 +195,16 @@ class PlayPanelCastPolicyTest {
                 castPlaybackState = "error",
                 isCastLoading = true,
                 castTransfer = CastTransfer.WaitingForReceiver("job_1"),
-                analysisErrorMessage = "Sorry, tracks longer than 6 minutes cannot be cast.",
+                analysisErrorMessage = UiText.Raw("Sorry, tracks longer than 6 minutes cannot be cast."),
                 trackTitle = "Long Track",
                 trackArtist = "Artist"
             )
         )
 
-        val next = stateAfterCastTrackRejection(current, "Sorry, too long.")
+        val next = stateAfterCastTrackRejection(current, UiText.Raw("Sorry, too long."))
 
         // The message lives in the dialog alone.
-        assertEquals("Sorry, too long.", next.trackLengthLimitErrorMessage)
+        assertEquals(UiText.Raw("Sorry, too long."), next.trackLengthLimitErrorMessage)
         assertNull(next.playback.analysisErrorMessage)
         // The cast screen renders its idle no-track content, not a Failed status.
         assertNull(resolveCastScreenStatus(AppMode.Server, next.playback))
@@ -287,7 +287,7 @@ class PlayPanelCastPolicyTest {
         )
         val errored = PlaybackState(
             isCasting = false,
-            analysisErrorMessage = "boom"
+            analysisErrorMessage = UiText.Raw("boom")
         )
 
         assertEquals(ListenContentMode.None, resolveListenContentMode(loading))

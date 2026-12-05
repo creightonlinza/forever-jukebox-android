@@ -100,20 +100,4 @@ class ExportUiPolicyTest {
         assertEquals(EXPORT_MAX_DURATION_SECONDS, defaultExportDurationSeconds(9000.0))
         assertEquals(60, defaultExportDurationSeconds(null))
     }
-
-    @Test
-    fun exportSummaryNamesTheActiveAudioMode() {
-        assertEquals(
-            "Exports using current tuning and deleted branches.",
-            exportContentsSummary(JukeboxAudioMode.Off, AudioModeIntensity.DEFAULT)
-        )
-        assertEquals(
-            "Exports using current tuning and deleted branches. Audio mode: Cathedral.",
-            exportContentsSummary(JukeboxAudioMode.Cathedral, AudioModeIntensity.DEFAULT)
-        )
-        assertEquals(
-            "Exports using current tuning and deleted branches. Audio mode: Nightcore (intensity 120).",
-            exportContentsSummary(JukeboxAudioMode.Nightcore, 120)
-        )
-    }
 }

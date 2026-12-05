@@ -5,6 +5,7 @@ import android.media.MediaCodec
 import android.os.PowerManager
 import android.os.SystemClock
 import com.foreverjukebox.app.AppLog
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.audio.LoadingAudioFeedbackController
 import com.foreverjukebox.app.data.HttpStatusException
 import com.foreverjukebox.app.data.SOURCE_PROVIDER_YOUTUBE
@@ -44,14 +45,14 @@ import kotlinx.serialization.json.jsonObject
 // Matches the web app's poll interval.
 private const val ANALYSIS_POLL_INTERVAL_MS = 1000L
 
-internal const val AUDIO_LOADING_MESSAGE = "Loading audio"
+internal val AUDIO_LOADING_MESSAGE: UiText = UiText.Res(R.string.loading_audio)
 
 private fun LoadingStep.toTrackStep(): LoadingStep {
     return if (activeId == LoadingStepId.Track) this else copy(activeId = LoadingStepId.Track, progress = null, message = null)
 }
 
 // Audio decode percent drives the last step, where loading the audio is most of the wait.
-private fun LoadingStep.withAudioLoadProgress(progress: Int?, message: String?): LoadingStep {
+private fun LoadingStep.withAudioLoadProgress(progress: Int?, message: UiText?): LoadingStep {
     if (activeId != LoadingStepId.Track || message != AUDIO_LOADING_MESSAGE || progress == null) {
         return this
     }
@@ -162,7 +163,7 @@ internal fun PlaybackState.resetForNewTrack(keepLoadVisible: Boolean): PlaybackS
         canonizerOtherIndex = null,
         canonizerTileColorOverrides = emptyMap(),
         jumpLine = null,
-        playTitle = "",
+        hasDisplayTitle = false,
         lastYouTubeId = null,
         localSourceUri = null,
         lastTrackCreatedAtEpochMs = null,
@@ -265,12 +266,12 @@ class PlaybackCoordinator(
         )
     }
 
-    fun setAnalysisQueued(progress: Int?, message: String? = null) {
+    fun setAnalysisQueued(progress: Int?, message: UiText? = null) {
         applyLoadingEvent(LoadingEvent.AnalysisQueued(progress, message))
     }
 
-    fun setAnalysisProgress(progress: Int?, message: String? = null) {
-        val normalized = if (progress == 0 && message != "Loading audio") null else progress
+    fun setAnalysisProgress(progress: Int?, message: UiText? = null) {
+        val normalized = if (progress == 0 && message != AUDIO_LOADING_MESSAGE) null else progress
         applyLoadingEvent(LoadingEvent.AnalysisProgress(normalized, message))
     }
 
@@ -278,12 +279,12 @@ class PlaybackCoordinator(
         val current = getState().playback
         if (
             current.analysisInFlight &&
-            !current.analysisMessage.isNullOrBlank() &&
-            current.analysisMessage != "Loading audio"
+            current.analysisMessage != null &&
+            current.analysisMessage != AUDIO_LOADING_MESSAGE
         ) {
             return
         }
-        setAnalysisProgress(percent, "Loading audio")
+        setAnalysisProgress(percent, AUDIO_LOADING_MESSAGE)
     }
 
     fun setLoadingStep(step: LoadingStep?) {
@@ -334,7 +335,7 @@ class PlaybackCoordinator(
     }
 
     fun setAnalysisError(
-        message: String,
+        message: UiText,
         cause: Throwable? = null,
         expected: Boolean = false,
         retryBlocked: Boolean = false
@@ -352,10 +353,11 @@ class PlaybackCoordinator(
         // already surfaced with a clear message and counted in analytics — which
         // leaves only a breadcrumb.
         if (message != LoadingAudioFeedbackController.LOCAL_ANALYSIS_CANCELLED_MESSAGE) {
+            val text = message.logText(application.resources)
             if (expected) {
-                AppLog.warn(TAG, "Load/analysis error surfaced: $message", cause)
+                AppLog.warn(TAG, "Load/analysis error surfaced: $text", cause)
             } else {
-                AppLog.error(TAG, "Load/analysis error surfaced: $message", cause)
+                AppLog.error(TAG, "Load/analysis error surfaced: $text", cause)
             }
         }
         applyLoadingEvent(LoadingEvent.AnalysisError(message, retryBlocked))
@@ -366,7 +368,7 @@ class PlaybackCoordinator(
     }
 
     fun clearAnalysisErrorForPlaybackStart() {
-        if (getState().playback.analysisErrorMessage.isNullOrBlank()) return
+        if (getState().playback.analysisErrorMessage == null) return
         updatePlaybackState { it.copy(analysisErrorMessage = null) }
         syncPlaybackServiceSession()
     }
@@ -407,13 +409,13 @@ class PlaybackCoordinator(
                 throw cancel
             } catch (error: IOException) {
                 AppLog.warn(TAG, "Polling failed for $jobId", error)
-                setAnalysisError("Loading failed.", cause = error, expected = error.isNotFound())
+                setAnalysisError(ErrorDisplay.LOADING_FAILED, cause = error, expected = error.isNotFound())
             } catch (error: IllegalArgumentException) {
                 AppLog.warn(TAG, "Polling failed for $jobId", error)
-                setAnalysisError("Loading failed.", cause = error)
+                setAnalysisError(ErrorDisplay.LOADING_FAILED, cause = error)
             } catch (error: IllegalStateException) {
                 AppLog.warn(TAG, "Polling failed for $jobId", error)
-                setAnalysisError("Loading failed.", cause = error)
+                setAnalysisError(ErrorDisplay.LOADING_FAILED, cause = error)
             }
         }
     }
@@ -496,13 +498,13 @@ class PlaybackCoordinator(
         if (getState().playback.loadingStep == null) {
             setLoadingStep(LoadingStep(LoadingTask.Track, LoadingStepId.Track))
         }
-        setAnalysisProgress(0, "Loading audio")
+        setAnalysisProgress(0, AUDIO_LOADING_MESSAGE)
         val decoded = try {
             // Retry transient codec failures the same way the server load path does, so a
             // momentary MediaCodec hiccup (e.g. backgrounded with the screen off) does not
             // get mistaken for a corrupt cache entry.
             decodeAudioFileWithRetry(jobId, audioPath) { percent ->
-                setAnalysisProgress(percent, "Loading audio")
+                setAnalysisProgress(percent, AUDIO_LOADING_MESSAGE)
             }
         } catch (cancel: CancellationException) {
             throw cancel
@@ -598,7 +600,7 @@ class PlaybackCoordinator(
         }
         val baseUrl = getState().baseUrl
         setAudioLoading(true)
-        setAnalysisProgress(0, "Loading audio")
+        setAnalysisProgress(0, AUDIO_LOADING_MESSAGE)
         val target = audioFile(jobId)
         // A cached copy whose decode failed with a transient/reclaim codec signature
         // is still a good file; re-downloading it cannot fix the codec. Fetch only
@@ -752,7 +754,7 @@ class PlaybackCoordinator(
             clearFailedAudioLoad()
             throw error
         }
-        setAnalysisProgress(0, "Loading audio")
+        setAnalysisProgress(0, AUDIO_LOADING_MESSAGE)
         // Exponential backoff: codec reclaim under memory/background pressure can take
         // several seconds to clear (screen off, app cached), so short fixed delays
         // exhaust retries before the codec is grantable again.
@@ -811,12 +813,6 @@ class PlaybackCoordinator(
         } else {
             currentPlayback.lastYouTubeId
         }
-        val playTitle = buildPlayTitle(
-            loadedTrackMeta.title,
-            loadedTrackMeta.artist,
-            currentPlayback.playMode,
-            currentPlayback.jukeboxAudioMode
-        )
         controller.setTrackMeta(loadedTrackMeta.title, loadedTrackMeta.artist)
         updateState {
             it.copy(
@@ -825,7 +821,7 @@ class PlaybackCoordinator(
                     vizData = vizData,
                     beatVisits = engine.getBeatVisits(),
                     autocanonizerData = autocanonizerData,
-                    playTitle = playTitle,
+                    hasDisplayTitle = !loadedTrackMeta.title.isNullOrBlank(),
                     trackDurationSeconds = loadedTrackMeta.durationSeconds,
                     autocanonizer = autocanonizerUiStateForTrack(
                         resolveAutocanonizerTrackDuration(
@@ -965,13 +961,6 @@ class PlaybackCoordinator(
         if (!hasAnalysis && !hasAudio) return
         val title = controller.getTrackTitle()
         val artist = controller.getTrackArtist()
-        val currentPlayback = getState().playback
-        val playTitle = buildPlayTitle(
-            title,
-            artist,
-            currentPlayback.playMode,
-            currentPlayback.jukeboxAudioMode
-        )
         val currentTime = controller.player.getCurrentTime()
         val beatIndex = if (hasAnalysis) engine.getBeatAtTime(currentTime)?.which ?: -1 else -1
         val restoredRemix = controller.wubMachine.remix()
@@ -992,7 +981,7 @@ class PlaybackCoordinator(
                     } ?: it.playback.wubMachine,
                     vizData = vizData,
                     autocanonizerData = autocanonizerData,
-                    playTitle = playTitle,
+                    hasDisplayTitle = !title.isNullOrBlank(),
                     trackDurationSeconds = audioDuration,
                     autocanonizer = it.playback.autocanonizer.copy(
                         trackDurationSeconds = resolveAutocanonizerTrackDuration(
@@ -1040,7 +1029,7 @@ class PlaybackCoordinator(
         val cachedAudio = audioFile(cachedId)
         if (cachedAudio.exists()) {
             setAudioLoading(true)
-            setAnalysisProgress(0, "Loading audio")
+            setAnalysisProgress(0, AUDIO_LOADING_MESSAGE)
             val decoded = try {
                 // Retry transient codec failures the same way tryLoadCachedTrack does, so a
                 // momentary MediaCodec hiccup (e.g. backgrounded with the screen off) does not
@@ -1117,10 +1106,10 @@ class PlaybackCoordinator(
     }
 
     private sealed class LoadingEvent {
-        data class AnalysisQueued(val progress: Int?, val message: String?) : LoadingEvent()
-        data class AnalysisProgress(val progress: Int?, val message: String?) : LoadingEvent()
+        data class AnalysisQueued(val progress: Int?, val message: UiText?) : LoadingEvent()
+        data class AnalysisProgress(val progress: Int?, val message: UiText?) : LoadingEvent()
         data object AnalysisCalculating : LoadingEvent()
-        data class AnalysisError(val message: String, val retryBlocked: Boolean) : LoadingEvent()
+        data class AnalysisError(val message: UiText, val retryBlocked: Boolean) : LoadingEvent()
         data class AudioLoading(val loading: Boolean) : LoadingEvent()
         object AnalysisIdle : LoadingEvent()
     }
@@ -1206,14 +1195,14 @@ class PlaybackCoordinator(
                             raw = response.error,
                             errorCode = response.errorCode,
                             sourceProvider = response.sourceProvider,
-                            fallback = "Loading failed."
+                            fallback = ErrorDisplay.LOADING_FAILED
                         )
                     )
                     return
                 }
                 isAnalysisInProgressStatus(response.status) -> {
                     val progress = response.progress?.roundToInt()
-                    setAnalysisProgress(progress, response.message)
+                    setAnalysisProgress(progress, response.message?.let(UiText::Raw))
                     setLoadingStep(serverJobLoadingStep(response.status.orEmpty(), response.progress, response.message))
                     if (response.status != "downloading" &&
                         !getState().playback.audioLoaded &&
@@ -1374,12 +1363,7 @@ class PlaybackCoordinator(
                 it.copy(
                     jukeboxAudioMode = parsed.audioMode,
                     jukeboxAudioModeIntensity = parsed.audioModeIntensity,
-                    playTitle = buildPlayTitle(
-                        it.trackTitle,
-                        it.trackArtist,
-                        it.playMode,
-                        parsed.audioMode
-                    )
+                    hasDisplayTitle = !it.trackTitle.isNullOrBlank()
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.engine.AnchorParam
 import com.foreverjukebox.app.engine.CustomAnchor
 import java.time.OffsetDateTime
@@ -98,9 +99,9 @@ class CastStatusReducerTest {
         assertEquals(4, parsed?.activeVizIndex)
         assertEquals(
             listOf(
-                AudioModeOption("off", "Off"),
-                AudioModeOption("daycore", "Daycore"),
-                AudioModeOption("future_mode", "Future Mode")
+                AudioModeOption("off", UiText.Res(R.string.common_off)),
+                AudioModeOption("daycore", UiText.Res(R.string.audio_modes_daycore)),
+                AudioModeOption("future_mode", UiText.Raw("Future Mode"))
             ),
             parsed?.supportedAudioModes
         )
@@ -263,8 +264,8 @@ class CastStatusReducerTest {
         assertNull(parsed?.tuning)
         assertEquals(
             listOf(
-                AudioModeOption("off", "Off"),
-                AudioModeOption("cowbell", "More Cowbell")
+                AudioModeOption("off", UiText.Res(R.string.common_off)),
+                AudioModeOption("cowbell", UiText.Res(R.string.audio_modes_cowbell))
             ),
             parsed?.supportedAudioModes
         )
@@ -339,12 +340,12 @@ class CastStatusReducerTest {
         val current = UiState(
             playback = PlaybackState(
                 isRunning = true,
-                playTitle = "Existing",
+                hasDisplayTitle = true,
                 trackTitle = "Old Track",
                 trackArtist = "Old Artist",
                 lastYouTubeId = "old_song",
                 activeVizIndex = 2,
-                analysisErrorMessage = "Previous error"
+                analysisErrorMessage = UiText.Raw("Previous error")
             ),
             tuning = TuningState(threshold = 22)
         )
@@ -370,10 +371,9 @@ class CastStatusReducerTest {
         assertEquals("old_song", next.playback.lastYouTubeId)
         assertNull(next.playback.lastJobId)
         assertEquals(4, next.playback.activeVizIndex)
-        assertEquals("Existing", next.playback.playTitle)
         assertEquals("Old Track", next.playback.trackTitle)
         assertEquals("Old Artist", next.playback.trackArtist)
-        assertEquals("Previous error", next.playback.analysisErrorMessage)
+        assertEquals(UiText.Raw("Previous error"), next.playback.analysisErrorMessage)
         assertEquals(22, next.tuning.threshold)
     }
 
@@ -382,7 +382,6 @@ class CastStatusReducerTest {
         val current = UiState(
             playback = PlaybackState(
                 isRunning = false,
-                playTitle = "",
                 activeVizIndex = 1
             ),
             tuning = TuningState(threshold = 8)
@@ -406,7 +405,6 @@ class CastStatusReducerTest {
 
         assertTrue(next.playback.isRunning)
         assertFalse(next.playback.analysisInFlight)
-        assertEquals("New Song — New Artist", next.playback.playTitle)
         assertEquals("New Song", next.playback.trackTitle)
         assertEquals("New Artist", next.playback.trackArtist)
         assertFalse(next.playback.isPaused)
@@ -424,7 +422,7 @@ class CastStatusReducerTest {
         val current = UiState(
             playback = PlaybackState(
                 isRunning = true,
-                playTitle = "Old Song",
+                hasDisplayTitle = true,
                 trackTitle = "Old Song",
                 jukeboxAudioMode = JukeboxAudioMode.Off
             ),
@@ -464,7 +462,6 @@ class CastStatusReducerTest {
         assertEquals(JukeboxAudioMode.Daycore, next.playback.jukeboxAudioMode)
         assertEquals("daycore", next.playback.castAudioModeWireValue)
         assertEquals(supportedAudioModes(), next.playback.castSupportedAudioModes)
-        assertEquals("Old Song (Daycore) — New Artist", next.playback.playTitle)
         assertEquals(31, next.tuning.threshold)
         assertEquals(29, next.tuning.computedThreshold)
         assertEquals(12, next.tuning.minProb)
@@ -479,11 +476,10 @@ class CastStatusReducerTest {
     }
 
     @Test
-    fun reduceCastStatusDisplaysReceiverOnlyAudioModeLabel() {
+    fun reduceCastStatusKeepsReceiverOnlyAudioMode() {
         val current = UiState(
             playback = PlaybackState(
                 isRunning = true,
-                playTitle = "",
                 trackTitle = "Old Song",
                 jukeboxAudioMode = JukeboxAudioMode.Off
             )
@@ -501,8 +497,8 @@ class CastStatusReducerTest {
             error = "",
             activeVizIndex = 3,
             supportedAudioModes = listOf(
-                AudioModeOption("off", "Off"),
-                AudioModeOption("future_mode", "Future Mode")
+                AudioModeOption("off", UiText.Raw("Off")),
+                AudioModeOption("future_mode", UiText.Raw("Future Mode"))
             ),
             tuning = castTuning(audioModeWireValue = "future_mode")
         )
@@ -511,7 +507,6 @@ class CastStatusReducerTest {
 
         assertEquals(JukeboxAudioMode.Off, next.playback.jukeboxAudioMode)
         assertEquals("future_mode", next.playback.castAudioModeWireValue)
-        assertEquals("Old Song (Future Mode) — New Artist", next.playback.playTitle)
     }
 
     @Test
@@ -582,7 +577,7 @@ class CastStatusReducerTest {
                 isCasting = true,
                 castSupportedAudioModes = supportedAudioModes(),
                 castAudioModeWireValue = "cowbell",
-                playTitle = "Song (More Cowbell)",
+                hasDisplayTitle = true,
                 trackTitle = "Song"
             )
         )
@@ -604,7 +599,6 @@ class CastStatusReducerTest {
 
         assertEquals(emptyList<AudioModeOption>(), next.playback.castSupportedAudioModes)
         assertEquals("cowbell", next.playback.castAudioModeWireValue)
-        assertEquals("Song", next.playback.playTitle)
     }
 
     @Test
@@ -667,7 +661,7 @@ class CastStatusReducerTest {
         assertFalse(next.playback.isRunning)
         assertFalse(next.playback.isPaused)
         assertFalse(next.playback.analysisInFlight)
-        assertEquals("Receiver error", next.playback.analysisErrorMessage)
+        assertEquals(UiText.Raw("Receiver error"), next.playback.analysisErrorMessage)
         assertEquals(5, next.playback.activeVizIndex)
         assertEquals(19, next.tuning.threshold)
     }
@@ -710,7 +704,7 @@ class CastStatusReducerTest {
                 isCasting = true,
                 analysisInFlight = true,
                 isRunning = true,
-                playTitle = "Loading track on cast device...",
+                hasDisplayTitle = true,
                 lastYouTubeId = "new_song",
                 activeVizIndex = 2
             ),
@@ -745,7 +739,7 @@ class CastStatusReducerTest {
                 isRunning = true,
                 lastYouTubeId = "new_song",
                 isCastLoading = true,
-                playTitle = "Loading track on cast device..."
+                hasDisplayTitle = true
             )
         )
         val ready = CastStatusMessage(
@@ -811,7 +805,7 @@ class CastStatusReducerTest {
                 isCasting = true,
                 trackTitle = "App Track",
                 trackArtist = "App Artist",
-                playTitle = "App Track — App Artist",
+                hasDisplayTitle = true,
                 lastYouTubeId = "abc123def45"
             )
         )
@@ -833,7 +827,6 @@ class CastStatusReducerTest {
 
         assertEquals("App Track", next.playback.trackTitle)
         assertEquals("App Artist", next.playback.trackArtist)
-        assertEquals("App Track — App Artist", next.playback.playTitle)
     }
 
     @Test
@@ -854,7 +847,7 @@ class CastStatusReducerTest {
                 deleteEligible = true,
                 trackTitle = "Stealth",
                 trackArtist = "Bad Religion",
-                playTitle = "Stealth — Bad Religion",
+                hasDisplayTitle = true,
                 trackDurationSeconds = null,
                 castTotalBeats = null,
                 castTotalBranches = null
@@ -879,7 +872,6 @@ class CastStatusReducerTest {
 
         assertEquals("Stealth", next.playback.trackTitle)
         assertEquals("Bad Religion", next.playback.trackArtist)
-        assertEquals("Stealth — Bad Religion", next.playback.playTitle)
         assertEquals(219.50566893424036, next.playback.trackDurationSeconds ?: 0.0, 0.0001)
         assertEquals(475, next.playback.castTotalBeats)
         assertEquals(173, next.playback.castTotalBranches)
@@ -895,7 +887,6 @@ class CastStatusReducerTest {
                 lastJobId = "aaaa111122223333",
                 trackTitle = null,
                 trackArtist = null,
-                playTitle = "",
                 trackDurationSeconds = 180.0,
                 castTotalBeats = 400,
                 castTotalBranches = 40
@@ -939,7 +930,6 @@ class CastStatusReducerTest {
                     .toEpochMilli(),
                 trackTitle = null,
                 trackArtist = null,
-                playTitle = ""
             )
         )
         val status = CastStatusMessage(
@@ -961,7 +951,6 @@ class CastStatusReducerTest {
 
         assertEquals("Receiver Track", next.playback.trackTitle)
         assertEquals("Receiver Artist", next.playback.trackArtist)
-        assertEquals("Receiver Track — Receiver Artist", next.playback.playTitle)
         assertEquals(201.0, next.playback.trackDurationSeconds ?: 0.0, 0.0001)
         assertEquals(480, next.playback.castTotalBeats)
         assertEquals(56, next.playback.castTotalBranches)
@@ -974,7 +963,6 @@ class CastStatusReducerTest {
                 isCasting = true,
                 trackTitle = null,
                 trackArtist = null,
-                playTitle = "",
                 lastYouTubeId = null
             )
         )
@@ -996,7 +984,7 @@ class CastStatusReducerTest {
 
         assertEquals("Receiver Track", next.playback.trackTitle)
         assertEquals("Receiver Artist", next.playback.trackArtist)
-        assertEquals("Receiver Track — Receiver Artist", next.playback.playTitle)
+        assertTrue(next.playback.hasDisplayTitle)
         assertNull(next.playback.lastYouTubeId)
     }
 
@@ -1249,7 +1237,7 @@ class CastStatusReducerTest {
         val next = reduceCastStatus(current, errorStatus)
 
         assertNull(next.playback.castTransfer)
-        assertEquals("Receiver exploded", next.playback.analysisErrorMessage)
+        assertEquals(UiText.Raw("Receiver exploded"), next.playback.analysisErrorMessage)
     }
 
     private fun serverTimestampMinutesAgo(minutesAgo: Long): String {
@@ -1299,9 +1287,9 @@ class CastStatusReducerTest {
 
     private fun supportedAudioModes(): List<AudioModeOption> {
         return listOf(
-            AudioModeOption("off", "Off"),
-            AudioModeOption("daycore", "Daycore"),
-            AudioModeOption("cowbell", "More Cowbell")
+            AudioModeOption("off", UiText.Raw("Off")),
+            AudioModeOption("daycore", UiText.Raw("Daycore")),
+            AudioModeOption("cowbell", UiText.Raw("More Cowbell"))
         )
     }
 }

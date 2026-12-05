@@ -1,11 +1,23 @@
 package com.foreverjukebox.app.ui
 
+import java.util.Locale
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 
 class UserSourcePolicyTest {
+
+    private val savedLocale = Locale.getDefault()
+
+    // The megabyte format follows the JVM default locale; the expected texts are English.
+    @Before
+    fun pinLocale() = Locale.setDefault(Locale.US)
+
+    @After
+    fun restoreLocale() = Locale.setDefault(savedLocale)
 
     @Test
     fun bareYoutubeIdExpandsToWatchUrl() {

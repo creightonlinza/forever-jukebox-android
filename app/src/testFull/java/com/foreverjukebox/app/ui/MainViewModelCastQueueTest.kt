@@ -211,13 +211,13 @@ class MainViewModelCastQueueTest {
         val original = SearchState(
             topSongs = listOf(topSong),
             topSongsLoading = true,
-            topSongsErrorMessage = "Loading failed.",
+            topSongsErrorMessage = ErrorDisplay.LOADING_FAILED,
             trendingSongs = listOf(trendingSong),
             trendingSongsLoading = true,
-            trendingSongsErrorMessage = "Loading failed.",
+            trendingSongsErrorMessage = ErrorDisplay.LOADING_FAILED,
             recentSongs = listOf(recentSong),
             recentSongsLoading = true,
-            recentSongsErrorMessage = "Loading failed.",
+            recentSongsErrorMessage = ErrorDisplay.LOADING_FAILED,
             spotifyLoading = true
         )
 
@@ -225,13 +225,13 @@ class MainViewModelCastQueueTest {
 
         assertEquals(listOf(topSong), reset.topSongs)
         assertTrue(reset.topSongsLoading)
-        assertEquals("Loading failed.", reset.topSongsErrorMessage)
+        assertEquals(ErrorDisplay.LOADING_FAILED, reset.topSongsErrorMessage)
         assertEquals(listOf(trendingSong), reset.trendingSongs)
         assertTrue(reset.trendingSongsLoading)
-        assertEquals("Loading failed.", reset.trendingSongsErrorMessage)
+        assertEquals(ErrorDisplay.LOADING_FAILED, reset.trendingSongsErrorMessage)
         assertEquals(listOf(recentSong), reset.recentSongs)
         assertTrue(reset.recentSongsLoading)
-        assertEquals("Loading failed.", reset.recentSongsErrorMessage)
+        assertEquals(ErrorDisplay.LOADING_FAILED, reset.recentSongsErrorMessage)
         assertTrue(reset.spotifyLoading)
     }
 

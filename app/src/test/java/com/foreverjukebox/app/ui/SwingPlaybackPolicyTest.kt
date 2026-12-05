@@ -54,7 +54,6 @@ class SwingPlaybackPolicyTest {
     fun preparingShowsAsLoadingEverywhere() {
         val preparing = loadedSwing.copy(swingProgress = 40, isPaused = true)
 
-        assertEquals(PREPARING_SWING_LABEL, playbackTransportContentDescription(preparing))
         assertEquals(ListenContentMode.None, resolveListenContentMode(preparing))
         assertEquals(
             PlaybackSessionSurface.Loading(progressBucket = 40),

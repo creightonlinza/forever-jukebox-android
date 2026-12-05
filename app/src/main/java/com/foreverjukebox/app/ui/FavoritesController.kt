@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppPreferences
 import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.canonicalTrackId
@@ -15,7 +16,7 @@ class FavoritesController(
     private val preferences: AppPreferences,
     private val getState: () -> UiState,
     private val updateState: ((UiState) -> UiState) -> Unit,
-    private val showToast: suspend (String) -> Unit
+    private val showToast: suspend (UiText) -> Unit
 ) {
     private var favoritesSyncHydratedFor: String? = null
     private var pendingSyncDelta: FavoritesDelta? = null
@@ -54,11 +55,11 @@ class FavoritesController(
         refreshFavoritesJob = scope.launch {
             val state = getState()
             if (!state.allowFavoritesSync) {
-                showToast("Favorites sync is disabled.")
+                showToast(UiText.Res(R.string.favorites_sync_disabled))
                 return@launch
             }
             if (state.favoritesSyncCode.isNullOrBlank()) {
-                showToast("Create or enter a sync code first.")
+                showToast(UiText.Res(R.string.favorites_create_or_enter_code))
                 return@launch
             }
             val snapshot = currentSyncSnapshot(requireCode = true) ?: return@launch
@@ -69,11 +70,11 @@ class FavoritesController(
                     return@launch
                 }
                 if (result == null) {
-                    showToast("Favorites sync failed.")
+                    showToast(UiText.Res(R.string.favorites_sync_failed))
                 } else {
                     updateFavorites(result, sync = false)
                     favoritesSyncHydratedFor = snapshot.code
-                    showToast("Favorites refreshed.")
+                    showToast(UiText.Res(R.string.favorites_refreshed))
                 }
             } finally {
                 if (isSnapshotCurrent(snapshot, requireCodeMatch = false)) {
@@ -88,12 +89,12 @@ class FavoritesController(
         createSyncCodeJob = scope.launch {
             val state = getState()
             if (!state.allowFavoritesSync) {
-                showToast("Favorites sync is disabled.")
+                showToast(UiText.Res(R.string.favorites_sync_disabled))
                 return@launch
             }
             val baseUrl = state.baseUrl
             if (baseUrl.isBlank()) {
-                showToast("API base URL is required.")
+                showToast(UiText.Res(R.string.favorites_base_url_required))
                 return@launch
             }
             val snapshot = currentSyncSnapshot(requireCode = false) ?: return@launch
@@ -114,11 +115,11 @@ class FavoritesController(
                 if (normalized.isNotEmpty()) {
                     updateFavorites(normalized, sync = false)
                 }
-                showToast("Favorites synced.")
+                showToast(UiText.Res(R.string.favorites_synced))
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) {
-                showToast("Favorites sync failed.")
+                showToast(UiText.Res(R.string.favorites_sync_failed))
             }
         }
     }
@@ -136,7 +137,7 @@ class FavoritesController(
         scope.launch {
             val state = getState()
             if (!state.allowFavoritesSync) {
-                showToast("Favorites sync is disabled.")
+                showToast(UiText.Res(R.string.favorites_sync_disabled))
                 return@launch
             }
             val snapshot = currentSyncSnapshot(requireCode = false) ?: return@launch
@@ -190,7 +191,7 @@ class FavoritesController(
             }
             if (favorites == null) {
                 favoritesSyncHydratedFor = null
-                showToast("Favorites sync failed.")
+                showToast(UiText.Res(R.string.favorites_sync_failed))
                 return@launch
             }
             updateFavorites(favorites, sync = false)
@@ -247,7 +248,7 @@ class FavoritesController(
             throw cancel
         } catch (_: Exception) {
             if (isSnapshotCurrent(snapshot, requireCodeMatch = false)) {
-                showToast("Favorites sync failed.")
+                showToast(UiText.Res(R.string.favorites_sync_failed))
             }
         } finally {
             syncInFlight = false
@@ -279,7 +280,6 @@ class FavoritesController(
             val uniqueSongId = canonicalTrackId(item.uniqueSongId) ?: return@mapNotNull null
             item.copy(
                 uniqueSongId = uniqueSongId,
-                title = item.title.ifBlank { "Untitled" },
                 artist = item.artist,
                 tuningParams = TuningParamsCodec.stripHighlightAnchorParam(item.tuningParams)
             )

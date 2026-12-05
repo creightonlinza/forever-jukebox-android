@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -63,6 +64,7 @@ import com.foreverjukebox.app.visualization.beatTilesForVisualization
 import com.foreverjukebox.app.visualization.edgeRoutingForVisualization
 import com.foreverjukebox.app.visualization.positioners
 import com.foreverjukebox.app.visualization.prefersWideAspectForVisualization
+import androidx.compose.ui.res.stringResource
 import com.foreverjukebox.app.visualization.visualizationLabels
 
 @Composable
@@ -84,7 +86,7 @@ internal fun FullscreenVisualizationScreen(
     val playback = state.playback
     val tuning = state.tuning
     val inJukebox = playback.playMode == PlaybackMode.Jukebox
-    val vizLabels = visualizationLabels
+    val vizLabels = visualizationLabels.map { stringResource(it) }
     var showVizMenu by remember(playback.activeVizIndex) { mutableStateOf(false) }
     var showModeMenu by remember(playback.playMode) { mutableStateOf(false) }
 
@@ -131,7 +133,7 @@ internal fun FullscreenVisualizationScreen(
         if (playback.playMode == PlaybackMode.WubMachine) {
             VisualizationCheckboxControl(
                 checked = playback.wubMachine.loop,
-                label = WUB_MACHINE_LOOP_LABEL,
+                label = stringResource(R.string.playback_loop_track),
                 onToggle = { onSetWubMachineLoop(!playback.wubMachine.loop) },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -280,7 +282,7 @@ private fun BoxWithConstraintsScope.FullscreenModeMenu(
                 shape = PillShape,
                 modifier = Modifier.height(36.dp)
             ) {
-                Text(playMode.label)
+                Text(stringResource(playMode.label))
                 Icon(
                     imageVector = Icons.Filled.ArrowDropDown,
                     contentDescription = null,
@@ -293,7 +295,7 @@ private fun BoxWithConstraintsScope.FullscreenModeMenu(
             ) {
                 playModeMenuOrder.forEach { mode ->
                     DropdownMenuItem(
-                        text = { Text(mode.label) },
+                        text = { Text(stringResource(mode.label)) },
                         onClick = {
                             onSetPlaybackMode(mode)
                             onExpandedChange(false)
@@ -326,7 +328,7 @@ private fun BoxWithConstraintsScope.FullscreenVisualizationMenu(
             shape = PillShape,
             modifier = Modifier.height(36.dp)
         ) {
-            Text(vizLabels.getOrNull(activeVizIndex) ?: "Select")
+            Text(vizLabels.getOrNull(activeVizIndex) ?: stringResource(R.string.playback_select_visualization))
             Icon(
                 imageVector = Icons.Filled.ArrowDropDown,
                 contentDescription = null,
@@ -384,12 +386,12 @@ private fun BoxWithConstraintsScope.FullscreenBottomControls(
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 AutoMarqueeText(
-                    text = nowPlayingLine(playback),
+                    text = nowPlayingLine(playback).resolve(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth()
                 )
-                val summaryLine = playbackSummaryLine(playback)
+                val summaryLine = playbackSummaryLine(playback)?.resolve()
                 if (summaryLine != null) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -405,7 +407,7 @@ private fun BoxWithConstraintsScope.FullscreenBottomControls(
             ) {
                 Icon(
                     Icons.Default.FullscreenExit,
-                    contentDescription = "Exit fullscreen",
+                    contentDescription = stringResource(R.string.playback_exit_fullscreen),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -430,7 +432,7 @@ private fun FullscreenTransportButtons(
             ) {
                 Icon(
                     Icons.Filled.SkipPrevious,
-                    contentDescription = "Previous playlist track",
+                    contentDescription = stringResource(R.string.playlist_previous),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -445,7 +447,7 @@ private fun FullscreenTransportButtons(
         ) {
             Icon(
                 imageVector = if (playback.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                contentDescription = playbackTransportContentDescription(playback),
+                contentDescription = stringResource(playbackTransportContentDescription(playback)),
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(20.dp)
             )
@@ -457,7 +459,7 @@ private fun FullscreenTransportButtons(
             ) {
                 Icon(
                     Icons.Filled.SkipNext,
-                    contentDescription = "Next playlist track",
+                    contentDescription = stringResource(R.string.playlist_next),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }

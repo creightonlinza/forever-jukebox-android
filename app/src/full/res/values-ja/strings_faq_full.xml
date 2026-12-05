@@ -1,0 +1,7 @@
+<resources>
+    <string name="faq_what_body">Forever Jukeboxは、Paul Lamereの&lt;a href=\"%1$s\">Infinite Jukebox&lt;/a>と&lt;a href=\"%2$s\">Autocanonizer&lt;/a>をオープンソースで現代によみがえらせたもので、&lt;a href=\"%3$s\">Creighton Linza&lt;/a>がゼロから作り直しました。どんな曲からでも、永遠に変化し続けるバージョンを生み出します。</string>
+    <string name="faq_how_engine_body">音声はForever Jukebox解析エンジンで処理されます。このエンジンはビート、セグメント、関連する特徴を抽出し、Spotifyの旧Echo Nest解析（現在は廃止）に近い結果を出します。これらの特徴をもとに、フロントエンドでビートに同期した再生を行います。プレイヤーはビートごとに、音色、音量、セグメントの長さ、ビートの位置に基づいて、曲の中で音の似た別の位置へジャンプすることがあります。ビジュアライザーは、各ビートからのジャンプ候補の経路を表示します。</string>
+    <string name="faq_loading_analyze">再生する前に、曲をローカルまたはサーバーで解析する必要があります。</string>
+    <string name="faq_playlists_add">まず曲を読み込み、別の曲を長押しするとプレイリストに追加できます。短くタップした場合は、これまでどおりその曲に切り替えて読み込みを開始します。</string>
+    <string name="faq_license_apache">Oboe、AndroidX/Jetpack Compose、OkHttp、Coil、kotlinx、Google Cast、Firebaseのクラッシュレポートとアナリティクス（Apache-2.0）。</string>
+</resources>

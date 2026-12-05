@@ -150,13 +150,13 @@ private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth
                     }
                     state.trackLengthLimitErrorMessage?.let { message ->
                         ErrorMessageDialog(
-                            message = message,
+                            message = message.resolve(),
                             onClose = viewModel::dismissTrackLengthLimitErrorDialog
                         )
                     }
                     state.localCachedTrackErrorMessage?.let { message ->
                         ErrorMessageDialog(
-                            message = message,
+                            message = message.resolve(),
                             onClose = viewModel::dismissLocalCachedTrackErrorDialog
                         )
                     }

@@ -1,0 +1,24 @@
+<resources>
+    <string name="common_close">Fermer</string>
+    <string name="common_cancel">Annuler</string>
+    <string name="common_ok">OK</string>
+    <string name="common_delete">Supprimer</string>
+    <string name="common_reset">Réinitialiser</string>
+    <string name="common_apply">Appliquer</string>
+    <string name="common_set">Définir</string>
+    <string name="common_search">Rechercher</string>
+    <string name="common_faq">FAQ</string>
+    <string name="common_settings">Paramètres</string>
+    <string name="common_info">Infos</string>
+    <string name="common_playlist">Playlist</string>
+    <string name="common_title">Titre</string>
+    <string name="common_artist">Artiste</string>
+    <string name="common_error">Erreur</string>
+    <string name="common_unknown">Inconnu</string>
+    <string name="common_light">Clair</string>
+    <string name="common_dark">Sombre</string>
+    <string name="common_casting_unavailable">La diffusion Cast n\'est pas disponible pour le moment.</string>
+    <string name="common_favorites_removed">Retiré des favoris</string>
+    <string name="common_link_not_allowed">Ce serveur n\'autorise pas l\'ajout de morceaux par lien.</string>
+    <string name="common_upload_not_allowed">Ce serveur n\'autorise pas les importations.</string>
+</resources>

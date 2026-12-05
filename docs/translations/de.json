@@ -1,0 +1,1723 @@
+{
+ "language": "de",
+ "address": "informal (du): the web app uses du ('versuche es', 'deine Favoriten'), as Spotify and YouTube Music DE do.",
+ "glossary": {
+  "beat": {
+   "term": "Beat",
+   "evidence": "Web, both drafts, platform-neutral loanword (der Beat, die Beats)."
+  },
+  "branch": {
+   "term": "Sprungpfad",
+   "evidence": "Web uses 'Sprungpfad' in every tuning label and FAQ (Sprungpfad-Ähnlichkeitsschwelle, Sequenzielle Sprungpfade entfernen); drafts split between Verzweigung/Abzweigung. Act of jumping: 'Sprung'/'springen'."
+  },
+  "tune/tuning": {
+   "term": "Tuning (noun, tab, button); tunen (verb, FAQ)",
+   "evidence": "Web: 'Tuning', 'Tuning-Button', 'Benutzerdefiniertes Tuning', 'die Jukebox tunen'. No collision with Android 'Einstellungen'."
+  },
+  "track": {
+   "term": "Song",
+   "evidence": "Web uses 'Song' in user text (Song wiederholen, Song löschen, Song-Info, Nächster Song, Songlänge); Spotify DE says 'Songs'. Avoids 'Titel', which is the title field (common_title)."
+  },
+  "favorites": {
+   "term": "Favoriten",
+   "evidence": "Web, both drafts."
+  },
+  "playlist": {
+   "term": "Playlist",
+   "evidence": "Web exact; Spotify DE and YouTube Music DE use 'Playlist'."
+  },
+  "cast": {
+   "term": "Streamen (action/button); Cast-Gerät, Cast-Relay (nouns)",
+   "evidence": "android_platform_term for the Cast button = 'Streamen' (AndroidX MediaRouter DE); Google Cast DE docs say 'Cast-Symbol', 'Cast-Gerät' (developers.google.com/cast, hl=de). Web has no cast strings."
+  },
+  "sleep timer": {
+   "term": "Sleep-Timer",
+   "evidence": "Web exact 'Sleep-Timer'; German tech press (heise, giga) uses 'Sleep-Timer' for YouTube/Spotify."
+  },
+  "sync code": {
+   "term": "Synchronisierungscode",
+   "evidence": "Web exact in 7 units; drafts' 'Sync-Code' is shorter but would split the platforms. Menu: 'Favoriten-Synchronisierung'."
+  },
+  "analysis": {
+   "term": "Analyse",
+   "evidence": "Drafts and MT agree."
+  },
+  "cache": {
+   "term": "Cache",
+   "evidence": "Android DE term ('Cache leeren')."
+  },
+  "export": {
+   "term": "exportieren / Export",
+   "evidence": "Web 'Audio exportieren', 'Audio-Export fehlgeschlagen'."
+  },
+  "audio mode": {
+   "term": "Audio-Modus (pl. Audio-Modi)",
+   "evidence": "Web exact 'Audio-Modus'; hyphen matches App-Modus, Swing-Modus, Server-Modus."
+  },
+  "intensity": {
+   "term": "Intensität",
+   "evidence": "Drafts agree."
+  },
+  "visualization": {
+   "term": "Visualisierung",
+   "evidence": "Web, drafts."
+  },
+  "fullscreen": {
+   "term": "Vollbild",
+   "evidence": "Web exact; YouTube DE."
+  },
+  "upload": {
+   "term": "hochladen / Upload",
+   "evidence": "Web tab 'Hochladen'; noun 'Upload' in 'Upload-Limit'."
+  },
+  "loop": {
+   "term": "wiederholen",
+   "evidence": "Web 'Song wiederholen'."
+  },
+  "remix": {
+   "term": "Remix",
+   "evidence": "Web 'Wub-Machine-Remix', 'Erstelle Remix'."
+  },
+  "server": {
+   "term": "Server",
+   "evidence": "Compounds: Server-Modus, Servereinstellungen, Serveradresse."
+  },
+  "settings": {
+   "term": "Einstellungen",
+   "evidence": "Web exact, Android DE system term; distinct from 'Tuning'."
+  }
+ },
+ "units": {
+  "main/strings.xml#playback_notification_channel_name": {
+   "t": "Wiedergabe",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_close": {
+   "t": "Schließen",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_cancel": {
+   "t": "Abbrechen",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_ok": {
+   "t": "OK",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_delete": {
+   "t": "Löschen",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_reset": {
+   "t": "Zurücksetzen",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_apply": {
+   "t": "Anwenden",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_set": {
+   "t": "Übernehmen",
+   "src": "web",
+   "why": "Web exact match; drafts had 'Festlegen'."
+  },
+  "main/strings_common.xml#common_search": {
+   "t": "Suchen",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_faq": {
+   "t": "FAQ",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_settings": {
+   "t": "Einstellungen",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_info": {
+   "t": "Info",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_playlist": {
+   "t": "Playlist",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_title": {
+   "t": "Titel",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_artist": {
+   "t": "Künstler",
+   "src": "web",
+   "why": "Web exact match; Spotify DE also says 'Künstler'."
+  },
+  "main/strings_common.xml#common_error": {
+   "t": "Fehler",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_unknown": {
+   "t": "Unbekannt",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_light": {
+   "t": "Hell",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_dark": {
+   "t": "Dunkel",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_casting_unavailable": {
+   "t": "Streamen ist gerade nicht verfügbar.",
+   "src": "a",
+   "why": "Google DE names the Cast action 'Streamen'."
+  },
+  "main/strings_common.xml#common_favorites_removed": {
+   "t": "Aus Favoriten entfernt",
+   "src": "web"
+  },
+  "main/strings_common.xml#common_link_not_allowed": {
+   "t": "Dieser Server erlaubt das Hinzufügen von Songs per Link nicht.",
+   "src": "merged",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_common.xml#common_upload_not_allowed": {
+   "t": "Dieser Server erlaubt keine Uploads.",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#common_untitled": {
+   "t": "Ohne Titel",
+   "src": "web"
+  },
+  "main/strings_core.xml#common_off": {
+   "t": "Aus",
+   "src": "web"
+  },
+  "main/strings_core.xml#playback_jukebox": {
+   "t": "Jukebox",
+   "src": "web"
+  },
+  "main/strings_core.xml#playback_loop_track": {
+   "t": "Song wiederholen",
+   "src": "web"
+  },
+  "main/strings_core.xml#playback_preparing_swing": {
+   "t": "Swing-Modus wird vorbereitet",
+   "src": "web"
+  },
+  "main/strings_core.xml#playback_preparing_wub_machine": {
+   "t": "Wub-Machine-Remix wird erstellt",
+   "src": "web"
+  },
+  "main/strings_core.xml#playback_wub_machine_failed": {
+   "t": "Wub-Machine-Remix fehlgeschlagen. Starte die Wiedergabe, um es erneut zu versuchen.",
+   "src": "merged",
+   "why": "Web exact text says 'auf Play drücken' in impersonal style; Android uses du-imperative and 'Wiedergabe starten' covers the button and media keys."
+  },
+  "main/strings_core.xml#sleep_timer_off": {
+   "t": "Aus",
+   "src": "web"
+  },
+  "main/strings_core.xml#sleep_timer_one_hour": {
+   "t": "1 Stunde",
+   "src": "web"
+  },
+  "main/strings_core.xml#sleep_timer_two_hours": {
+   "t": "2 Stunden",
+   "src": "web"
+  },
+  "main/strings_core.xml#report_reasons_wrong_track": {
+   "t": "Falscher Song, falsche Version oder falscher Titel (Live, Remix, Cover, falsch beschriftet usw.)",
+   "src": "web"
+  },
+  "main/strings_core.xml#report_reasons_bad_audio": {
+   "t": "Schlechtes Audio (schlechte Qualität, abgeschnitten oder unvollständig)",
+   "src": "web"
+  },
+  "main/strings_core.xml#report_reasons_other": {
+   "t": "Sonstiges",
+   "src": "web"
+  },
+  "main/strings_core.xml#loading_analyzing": {
+   "t": "Song wird analysiert",
+   "src": "own",
+   "why": "Loading-status sequence uses one style (passive 'wird ...'), like the Android platform term 'Wird geladen'; web uses first-person 'Lade/Erkenne ...' for some steps only. Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_core.xml#loading_loading_track": {
+   "t": "Song wird geladen",
+   "src": "own",
+   "why": "Loading-status sequence uses one style (passive 'wird ...'), like the Android platform term 'Wird geladen'; web uses first-person 'Lade/Erkenne ...' for some steps only. Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_core.xml#loading_pending": {
+   "t": "Wird geladen…",
+   "src": "a=b",
+   "why": "Matches the Android platform term; web 'Lade…' is first-person style."
+  },
+  "main/strings_core.xml#loading_fetch": {
+   "t": "Audio wird abgerufen",
+   "src": "a=b",
+   "why": "Loading-status sequence uses one style (passive 'wird ...'), like the Android platform term 'Wird geladen'; web uses first-person 'Lade/Erkenne ...' for some steps only. 'geladen' is taken by 'Loading audio'."
+  },
+  "main/strings_core.xml#loading_queued": {
+   "t": "In der Warteschlange",
+   "src": "web"
+  },
+  "main/strings_core.xml#loading_beats": {
+   "t": "Beats werden erkannt",
+   "src": "a=b",
+   "why": "Loading-status sequence uses one style (passive 'wird ...'), like the Android platform term 'Wird geladen'; web uses first-person 'Lade/Erkenne ...' for some steps only."
+  },
+  "main/strings_core.xml#loading_features": {
+   "t": "Merkmale werden extrahiert",
+   "src": "a=b",
+   "why": "Loading-status sequence uses one style (passive 'wird ...'), like the Android platform term 'Wird geladen'; web uses first-person 'Lade/Erkenne ...' for some steps only."
+  },
+  "main/strings_core.xml#loading_track": {
+   "t": "Song wird aufgelegt",
+   "src": "own",
+   "why": "Keeps the web's playful DJ image ('Lege den Track auf') in the passive status style. Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_core.xml#loading_swing": {
+   "t": "Swing wird hinzugefügt",
+   "src": "a=b",
+   "why": "Loading-status sequence uses one style (passive 'wird ...'), like the Android platform term 'Wird geladen'; web uses first-person 'Lade/Erkenne ...' for some steps only."
+  },
+  "main/strings_core.xml#loading_samples": {
+   "t": "Samples werden geladen",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_remix": {
+   "t": "Remix wird erstellt",
+   "src": "a=b",
+   "why": "Loading-status sequence uses one style (passive 'wird ...'), like the Android platform term 'Wird geladen'; web uses first-person 'Lade/Erkenne ...' for some steps only."
+  },
+  "main/strings_core.xml#loading_audio": {
+   "t": "Audio wird geladen",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_processing_audio": {
+   "t": "Audio wird verarbeitet",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_processing_beats": {
+   "t": "Beats werden verarbeitet",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_processing_features": {
+   "t": "Merkmale werden verarbeitet",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_wrapping_up": {
+   "t": "Wird abgeschlossen",
+   "src": "a"
+  },
+  "main/strings_core.xml#loading_calculating_pathways": {
+   "t": "Sprungpfade werden berechnet",
+   "src": "own",
+   "why": "Pathways are the jump paths; glossary term 'Sprungpfad'."
+  },
+  "main/strings_core.xml#loading_analysis_cancelled": {
+   "t": "Analyse abgebrochen.",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#status_loading_failed": {
+   "t": "Laden fehlgeschlagen.",
+   "src": "web"
+  },
+  "main/strings_core.xml#status_queued_next": {
+   "t": "In der Warteschlange • Als Nächstes",
+   "src": "web"
+  },
+  "main/strings_core.xml#status_queued_ahead@one": {
+   "t": "In der Warteschlange • %1$d vor dir",
+   "src": "web",
+   "why": "Web text; no noun after the number, so one form fits both quantities."
+  },
+  "main/strings_core.xml#status_queued_ahead@other": {
+   "t": "In der Warteschlange • %1$d vor dir",
+   "src": "web"
+  },
+  "main/strings_core.xml#errors_youtube_blocked": {
+   "t": "YouTube blockiert diesen Server vorübergehend. Bitte versuche es später erneut.",
+   "src": "web"
+  },
+  "main/strings_core.xml#errors_source_fetch_failed": {
+   "t": "Abruf von %1$s fehlgeschlagen.",
+   "src": "web"
+  },
+  "main/strings_core.xml#error_local_analysis_failed": {
+   "t": "Lokale Analyse fehlgeschlagen.",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#error_unsupported_audio_format": {
+   "t": "Nicht unterstütztes Audioformat",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#error_local_track_too_large": {
+   "t": "Dieser Song ist zu groß, um ihn auf diesem Gerät zu analysieren.",
+   "src": "merged",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_core.xml#error_local_track_too_long@one": {
+   "t": "Dieser Song ist zu lang, um ihn auf diesem Gerät zu analysieren (maximal etwa %1$d Minute).",
+   "src": "own",
+   "why": "'maximal etwa' reads more naturally than 'Limit etwa'. Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_core.xml#error_local_track_too_long@other": {
+   "t": "Dieser Song ist zu lang, um ihn auf diesem Gerät zu analysieren (maximal etwa %1$d Minuten).",
+   "src": "own"
+  },
+  "main/strings_core.xml#error_native_analysis_unavailable": {
+   "t": "Die native lokale Analyse ist nicht verfügbar.",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#error_local_source_unlinked": {
+   "t": "Diese Analyse ist mit keiner Quelldatei verknüpft. Verknüpfe sie über „Audio hinzufügen“ neu.",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#error_local_source_missing": {
+   "t": "Die Quell-Audiodatei ist nicht mehr verfügbar. Analysiere sie über „Audio hinzufügen“ erneut.",
+   "src": "b"
+  },
+  "main/strings_core.xml#export_note": {
+   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade.",
+   "src": "web"
+  },
+  "main/strings_core.xml#export_note_mode": {
+   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s.",
+   "src": "merged",
+   "why": "Web sentence plus the mode suffix."
+  },
+  "main/strings_core.xml#export_note_mode_intensity": {
+   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s (Intensität %2$d).",
+   "src": "merged"
+  },
+  "main/strings_core.xml#notification_loading": {
+   "t": "Wird geladen",
+   "src": "platform"
+  },
+  "main/strings_core.xml#notification_loading_progress": {
+   "t": "Wird geladen – %1$d %%",
+   "src": "qa-fix",
+   "why": "QA: no-break space (U+00A0) between number and %, per German typography; a plain space can break the line before %."
+  },
+  "main/strings_core.xml#notification_loading_failed": {
+   "t": "Laden fehlgeschlagen",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#notification_title_audio_mode": {
+   "t": "%1$s (%2$s)",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_save": {
+   "t": "Speichern",
+   "src": "platform"
+  },
+  "main/strings_dialogs.xml#settings_sleep_timer": {
+   "t": "Sleep-Timer",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#settings_theme": {
+   "t": "Darstellung",
+   "src": "web",
+   "why": "Web exact match; Android DE says 'Design', also correct, but web parity wins."
+  },
+  "main/strings_dialogs.xml#settings_theme_system": {
+   "t": "System",
+   "src": "platform"
+  },
+  "main/strings_dialogs.xml#settings_loading_sounds": {
+   "t": "Soundeffekte beim Laden aktivieren",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_cache": {
+   "t": "Cache",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_clear_size": {
+   "t": "%1$s löschen",
+   "src": "a",
+   "why": "'12 MB leeren' does not read well; 'löschen' works with a size."
+  },
+  "main/strings_dialogs.xml#settings_done": {
+   "t": "Fertig",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#settings_server_settings": {
+   "t": "Servereinstellungen",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_api_base_url": {
+   "t": "API-Basis-URL",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_api_base_url_example": {
+   "t": "Beispiel: http://192.168.1.100",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_invalid_url": {
+   "t": "Gib eine gültige http(s)-URL ein.",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_http_private_only": {
+   "t": "HTTP funktioniert nur für private/lokale Adressen. Verwende HTTPS für öffentliche Server.",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_admin_key": {
+   "t": "Admin-Schlüssel (optional)",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_app_mode": {
+   "t": "App-Modus",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_app_mode_prompt": {
+   "t": "Wähle aus, wie sich die App verbindet.",
+   "src": "merged"
+  },
+  "main/strings_dialogs.xml#feedback_open": {
+   "t": "Feedback senden oder Fehler melden",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#feedback_title": {
+   "t": "Feedback & Fehlerberichte",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#feedback_description": {
+   "t": "Sag uns, was nicht funktioniert, was unklar ist oder was du dir wünschst. Deine App-Version und dein Gerätemodell werden automatisch mitgesendet.",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#feedback_description_server": {
+   "t": "Sag uns, was nicht funktioniert, was unklar ist oder was du dir wünschst. Deine App-Version, dein Gerätemodell, die Serveradresse und ein Link zum aktuellen Song werden automatisch mitgesendet.",
+   "src": "merged",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_dialogs.xml#feedback_placeholder": {
+   "t": "Was beschäftigt dich?",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#feedback_send": {
+   "t": "Senden",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#sleep_timer_current_countdown": {
+   "t": "Aktueller Countdown: %1$s",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#sleep_timer_select_length": {
+   "t": "Timerdauer auswählen",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#update_available": {
+   "t": "Update verfügbar",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#update_new_version": {
+   "t": "Neue Version gefunden: %1$s",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#update_download_github": {
+   "t": "Von GitHub herunterladen",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#whats_new_label": {
+   "t": "Was ist neu",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#whats_new_title": {
+   "t": "Neu in v%1$s",
+   "src": "b",
+   "why": "Short dialog title; 'Was ist neu in v…' is awkward German."
+  },
+  "main/strings_dialogs.xml#whats_new_title_current": {
+   "t": "Neu in der aktuellen Version",
+   "src": "own",
+   "why": "Source changed after drafts; matches the 'Neu in v%1$s' title."
+  },
+  "main/strings_dialogs.xml#delete_track_question": {
+   "t": "Song löschen?",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#report_title": {
+   "t": "Song melden",
+   "src": "own",
+   "why": "Web exact text is 'Titel melden'; changed to the glossary term 'Song' because 'Titel' is the title field here."
+  },
+  "main/strings_dialogs.xml#report_button": {
+   "t": "Melden",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#info_title": {
+   "t": "Song-Info",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#info_track_length": {
+   "t": "Songlänge: %1$s",
+   "src": "own",
+   "why": "Web uses 'Songlänge' for track length."
+  },
+  "main/strings_dialogs.xml#info_total_beats": {
+   "t": "Beats gesamt: %1$d",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#info_total_branches": {
+   "t": "Sprungpfade gesamt: %1$d",
+   "src": "own",
+   "why": "Glossary: branch = 'Sprungpfad' (web term)."
+  },
+  "main/strings_dialogs.xml#navigation_home": {
+   "t": "Start",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#input_add_audio": {
+   "t": "Audio hinzufügen",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_completed_analysis": {
+   "t": "Abgeschlossene Analysen",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_no_completed": {
+   "t": "Noch keine abgeschlossenen Analysen.",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_search_completed": {
+   "t": "Abgeschlossene Analysen durchsuchen",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_clear_search": {
+   "t": "Suche in abgeschlossenen Analysen löschen",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_no_completed_match": {
+   "t": "Keine abgeschlossenen Analysen für „%1$s“.",
+   "src": "b"
+  },
+  "main/strings_dialogs.xml#input_not_linked": {
+   "t": "Nicht mit einer Quelldatei verknüpft. Über „Audio hinzufügen“ neu verknüpfen.",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#input_delete_completed": {
+   "t": "Abgeschlossene Analyse löschen",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_sorted_ascending": {
+   "t": "Aufsteigend sortiert",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_sorted_descending": {
+   "t": "Absteigend sortiert",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#tuning_title": {
+   "t": "Tuning",
+   "src": "web",
+   "why": "Web term; does not collide with 'Einstellungen' (Settings)."
+  },
+  "main/strings_dialogs.xml#tuning_audio_mode": {
+   "t": "Audio-Modus",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#tuning_similarity_threshold": {
+   "t": "Sprungpfad-​Ähnlichkeitsschwelle",
+   "src": "web",
+   "why": "Web label without the trailing colon. Device check: the label broke inside a word; a zero-width space after the hyphen lets the line break there."
+  },
+  "main/strings_dialogs.xml#tuning_min_jump_distance": {
+   "t": "Min. Sprungdistanz",
+   "src": "own",
+   "why": "Short form of web 'Mindest-Sprungdistanz'."
+  },
+  "main/strings_dialogs.xml#tuning_probability": {
+   "t": "Sprungpfad-​Wahrscheinlichkeit",
+   "src": "own",
+   "why": "Web FAQ term. Device check: the label broke inside a word; a zero-width space after the hyphen lets the line break there."
+  },
+  "main/strings_dialogs.xml#tuning_ramp_speed": {
+   "t": "Sprungpfad-​Rampengeschwindigkeit",
+   "src": "web",
+   "why": "Web label without the colon. Device check: the label broke inside a word; a zero-width space after the hyphen lets the line break there.",
+   "flag": "32 characters as a slider label; check that it wraps cleanly on a narrow phone."
+  },
+  "main/strings_dialogs.xml#tuning_only_reverse": {
+   "t": "Nur rückwärtsgerichtete Sprungpfade erlauben",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#tuning_remove_sequential": {
+   "t": "Sequenzielle Sprungpfade entfernen",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#tuning_highlight_anchor": {
+   "t": "Erzwungenen Anker-Sprungpfad hervorheben",
+   "src": "web"
+  },
+  "main/strings_dialogs.xml#tuning_any_distance": {
+   "t": "Keine",
+   "src": "web",
+   "why": "Web exact match: option of the minimum jump distance picker, meaning no minimum."
+  },
+  "main/strings_dialogs.xml#tuning_percent_of_track": {
+   "t": ">%1$d %% des Songs",
+   "src": "qa-fix",
+   "why": "QA: no-break space (U+00A0) between number and %, per German typography; a plain space can break the line before %."
+  },
+  "main/strings_dialogs.xml#tuning_audio_mode_unsupported": {
+   "t": "Von diesem Cast-Gerät nicht unterstützt",
+   "src": "own",
+   "why": "The receiver is the Cast device; 'Cast-Gerät' is the term users see elsewhere."
+  },
+  "main/strings_dialogs.xml#tuning_audio_intensity": {
+   "t": "Intensität des Audio-Modus",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_expand_section": {
+   "t": "%1$s ausklappen",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_collapse_section": {
+   "t": "%1$s einklappen",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_what_title": {
+   "t": "Was ist das?",
+   "src": "web"
+  },
+  "main/strings_faq.xml#faq_how_title": {
+   "t": "Wie funktioniert das?",
+   "src": "web"
+  },
+  "main/strings_faq.xml#faq_source_repo_body": {
+   "t": "Den Quellcode findest du im Repository <a href=\"%1$s\">forever-jukebox-android</a>.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_title": {
+   "t": "Wie kann ich die Jukebox tunen?",
+   "src": "web"
+  },
+  "main/strings_faq.xml#faq_tune_open": {
+   "t": "Tippe auf „Tuning“, um das Tuning-Panel zu öffnen.",
+   "src": "merged",
+   "why": "Web says 'Klicke auf den Tuning-Button'; a phone user taps."
+  },
+  "main/strings_faq.xml#faq_tune_lower_threshold": {
+   "t": "Senke die Schwelle für einen flüssigeren Klang; erhöhe sie für mehr Sprungpfade.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_tune_probability": {
+   "t": "Passe die minimale/maximale Sprungpfad-Wahrscheinlichkeit und die Rampengeschwindigkeit an, um zu steuern, wie oft Sprünge auftreten.",
+   "src": "web"
+  },
+  "main/strings_faq.xml#faq_tune_branch_types": {
+   "t": "Mit den Kontrollkästchen kannst du bestimmte Arten von Sprungpfaden erlauben oder einschränken.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_loading_title": {
+   "t": "Warum dauert das Laden so lange?",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_loading_decode": {
+   "t": "Außerdem muss der ganze Song dekodiert und in den Speicher geladen werden, damit die Jukebox sofort springen kann. Längere Songs brauchen länger, auch wenn die Analyse schon im Cache liegt.",
+   "src": "merged",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_faq.xml#faq_loading_screen_on": {
+   "t": "Am besten lässt du den Bildschirm an und die App geöffnet, bis das Laden abgeschlossen ist. Das Laden kann sich deutlich verlangsamen, wenn das Gerät gesperrt ist oder die App im Hintergrund läuft.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_title": {
+   "t": "Wie funktionieren Playlists?",
+   "src": "web"
+  },
+  "main/strings_faq.xml#faq_playlists_intro": {
+   "t": "Mit Playlists kannst du mehrere Songs einreihen und auf dem Wiedergabebildschirm zwischen ihnen wechseln.",
+   "src": "merged",
+   "why": "'Listen screen' has no translated label in the packet.",
+   "flag": "'Wiedergabebildschirm' stands for the 'Listen' screen; if the app shows a tab name for it, use that name."
+  },
+  "main/strings_faq.xml#faq_playlists_manage": {
+   "t": "Tippe auf dem Wiedergabebildschirm auf das Playlist-Symbol, um Songs auszuwählen, zu entfernen oder die Liste zu leeren. Mit den Zurück- und Vor-Tasten springst du durch die Playlist. Playlists werden automatisch gespeichert.",
+   "src": "qa-fix",
+   "flag": "Same 'Listen screen' question as faq_playlists_intro.",
+   "why": "QA: the text quoted button names „Zurück“ and „Weiter“ that the app does not show; the controls are icons labeled 'Vorheriger Song' / 'Nächster Song'. Source says 'Previous and next controls', unquoted."
+  },
+  "main/strings_faq.xml#faq_licenses_title": {
+   "t": "Open Source & Lizenzen",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_licenses_intro": {
+   "t": "Forever Jukebox ist freie Open-Source-Software unter der Lizenz <a href=\"%1$s\">GNU AGPL v3.0</a>. Den vollständigen Quellcode findest du auf <a href=\"%2$s\">GitHub</a>.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_licenses_components": {
+   "t": "Diese App verwendet folgende Komponenten von Drittanbietern:",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_license_essentia": {
+   "t": "Essentia – Audioanalyse auf dem Gerät (AGPLv3).",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_license_madmom": {
+   "t": "madmom-beats-port – Beat- und Downbeat-Erkennung (Code BSD 2-Clause, mit NumPy-Teilen unter BSD 3-Clause und libm-Teilen unter MIT; mitgelieferte Modelle CC BY-NC-SA 4.0, nicht kommerziell – diese App ist nicht kommerziell, ohne Werbung und ohne Käufe).",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_license_speexdsp": {
+   "t": "SpeexDSP – Audio-Resampling (BSD 3-Clause).",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_licenses_notice": {
+   "t": "Vollständige Quellenangaben und Lizenztexte findest du in <a href=\"%1$s\">THIRD_PARTY_LICENSES.md</a>.",
+   "src": "a"
+  },
+  "main/strings_onboarding.xml#onboarding_entry_tracks_title": {
+   "t": "Deine analysierten Songs",
+   "src": "own",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_onboarding.xml#onboarding_entry_tracks_body": {
+   "t": "Jeder Song, den du analysierst, wird hier gespeichert. Tippe auf einen, um ihn noch einmal abzuspielen, oder halte ihn gedrückt, um ihn zu deiner Playlist hinzuzufügen.",
+   "src": "merged",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_onboarding.xml#onboarding_entry_add_audio_title": {
+   "t": "Song laden",
+   "src": "own",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_onboarding.xml#onboarding_entry_add_audio_body": {
+   "t": "Tippe auf „Audio hinzufügen“ und wähle einen Song auf diesem Gerät aus. Die App erkennt seine Beats und erstellt daraus eine endlose Version mit Sprungpfaden.",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_mode_title": {
+   "t": "Wiedergabemodus wechseln",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_mode_body": {
+   "t": "Im Jukebox-Modus springt der Song endlos zwischen ähnlichen Beats hin und her. Öffne dieses Menü für Autocanonizer oder Wub Machine.",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_viz_title": {
+   "t": "Visualisierung ändern",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_viz_body": {
+   "t": "Wähle aus, wie Beats und Sprungpfade dargestellt werden. Tippe auf einen Beat, um die Wiedergabe dorthin springen zu lassen.",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_tools_title": {
+   "t": "Song-Tools",
+   "src": "own",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_onboarding.xml#onboarding_playback_tools_body": {
+   "t": "Diese Tools wirken auf den geladenen Song.",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_tools_tune_description": {
+   "t": "wie oft und wie weit der Song springt und welche Sprungpfade er nimmt",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_tools_info_description": {
+   "t": "die Songlänge sowie die Beats und Sprungpfade, die die Analyse gefunden hat",
+   "src": "own",
+   "why": "Starts with the article so the line can start in lower case as the comment asks."
+  },
+  "main/strings_onboarding.xml#onboarding_tools_export": {
+   "t": "Export",
+   "src": "a",
+   "why": "Device check: the tour tag row did not fit with \"Exportieren\"; the shorter noun keeps the tags near their icons."
+  },
+  "main/strings_onboarding.xml#onboarding_tools_export_description": {
+   "t": "die endlose Version als Audiodatei speichern",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_threshold_title": {
+   "t": "Sprungpfad-Ähnlichkeit",
+   "src": "own"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_threshold_body": {
+   "t": "Wie ähnlich zwei Beats klingen müssen, damit zwischen ihnen gesprungen werden kann. Ein höherer Wert findet mehr Sprungpfade, ein niedrigerer lässt nur die ähnlichsten Beats zu.",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_min_jump_title": {
+   "t": "Mindest-Sprungdistanz",
+   "src": "web",
+   "why": "Web label without the colon."
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_min_jump_body": {
+   "t": "Lässt Sprungpfade weg, die kürzer als dieser Anteil des Songs sind, damit jeder Sprung weiter reicht.",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_branch_probability_title": {
+   "t": "Sprungpfad-Wahrscheinlichkeit",
+   "src": "own"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_branch_probability_body": {
+   "t": "Die Wahrscheinlichkeit eines Sprungs an jeder Sprungstelle. Nach einem Sprung beginnt sie am unteren Ende und steigt mit der „Sprungpfad-Rampengeschwindigkeit“ bis zum oberen Ende.",
+   "src": "own",
+   "why": "Quotes the slider label tuning_ramp_speed exactly."
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_audio_modes_title": {
+   "t": "Audio-Modi",
+   "src": "own",
+   "why": "Plural of the web term 'Audio-Modus'."
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_audio_modes_body": {
+   "t": "Effekte wie Nightcore, Vaporwave und 8D Audio, die während der Wiedergabe angewendet werden.",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
+  },
+  "main/strings_playback.xml#playback_title_artist": {
+   "t": "%1$s – %2$s",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_tune": {
+   "t": "Tuning",
+   "src": "web"
+  },
+  "main/strings_playback.xml#playback_export_audio": {
+   "t": "Audio exportieren",
+   "src": "web"
+  },
+  "main/strings_playback.xml#playback_share": {
+   "t": "Teilen",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_visualization_label": {
+   "t": "Visualisierung:",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_select_visualization": {
+   "t": "Auswählen",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_finish_track": {
+   "t": "Song zu Ende spielen",
+   "src": "web"
+  },
+  "main/strings_playback.xml#playback_fullscreen": {
+   "t": "Vollbild",
+   "src": "web"
+  },
+  "main/strings_playback.xml#playback_exit_fullscreen": {
+   "t": "Vollbild beenden",
+   "src": "web"
+  },
+  "main/strings_playback.xml#play_delete_within_window": {
+   "t": "Innerhalb von 30 Minuten nach Erstellung löschen",
+   "src": "web"
+  },
+  "main/strings_playback.xml#play_delete_expired": {
+   "t": "Song kann nicht mehr gelöscht werden",
+   "src": "web"
+  },
+  "main/strings_playback.xml#play_track_deleted": {
+   "t": "Song gelöscht",
+   "src": "own",
+   "why": "Glossary: track = 'Song' (web term)."
+  },
+  "main/strings_playback.xml#play_report_title": {
+   "t": "Song melden",
+   "src": "own",
+   "why": "Same as report_title: web 'Titel melden' changed to glossary 'Song'."
+  },
+  "main/strings_playback.xml#play_share_link": {
+   "t": "Forever-Jukebox-Link teilen",
+   "src": "b"
+  },
+  "main/strings_playback.xml#play_favorites_maximum": {
+   "t": "Maximale Anzahl an Favoriten erreicht (%1$d).",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#play_favorite_tuning_updated": {
+   "t": "Tuning des Favoriten aktualisiert",
+   "src": "own",
+   "why": "The tuning saved in the favorite was updated."
+  },
+  "main/strings_playback.xml#play_favorites_added": {
+   "t": "Zu Favoriten hinzugefügt",
+   "src": "web"
+  },
+  "main/strings_playback.xml#play_export_saved": {
+   "t": "Als %1$s im Musikordner gespeichert",
+   "src": "a",
+   "why": "Matches export_saves_m4a 'Musikordner'."
+  },
+  "main/strings_playback.xml#play_status_no_track": {
+   "t": "Kein Song ausgewählt.",
+   "src": "web"
+  },
+  "main/strings_playback.xml#playlist_saved": {
+   "t": "Gespeicherte Playlist",
+   "src": "web"
+  },
+  "main/strings_playback.xml#playlist_continue_listening": {
+   "t": "Weiterhören: %1$s",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_previous": {
+   "t": "Vorheriger Song",
+   "src": "web"
+  },
+  "main/strings_playback.xml#playlist_next": {
+   "t": "Nächster Song",
+   "src": "web"
+  },
+  "main/strings_playback.xml#playlist_reorder": {
+   "t": "Neu anordnen",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_move_up": {
+   "t": "Nach oben",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_move_down": {
+   "t": "Nach unten",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_remove": {
+   "t": "Aus Playlist entfernen",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_clear_button": {
+   "t": "Leeren",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#cast_connected_to": {
+   "t": "Verbunden mit %1$s",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#cast_sending_to": {
+   "t": "Wird an %1$s gesendet…",
+   "src": "a"
+  },
+  "main/strings_playback.xml#cast_loading_on": {
+   "t": "Wird auf %1$s geladen…",
+   "src": "a"
+  },
+  "main/strings_playback.xml#cast_device_fallback": {
+   "t": "Cast-Gerät",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#cast_choose_track": {
+   "t": "Wähle einen Song aus, um mit dem Streamen zu beginnen.",
+   "src": "merged"
+  },
+  "main/strings_playback.xml#loading_cancel_analysis": {
+   "t": "Analyse abbrechen",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#loading_play_when_ready": {
+   "t": "Abspielen, sobald bereit",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#loading_retry": {
+   "t": "Erneut versuchen",
+   "src": "qa-fix",
+   "why": "QA: 'Wiederholen' is the glossary verb for loop ('Song wiederholen'); TalkBack reads this retry icon after a failed load, where 'Wiederholen' reads as 'repeat the song'. 'Erneut versuchen' matches 'versuche es erneut' in the error toasts."
+  },
+  "main/strings_playback.xml#a11y_remix_position": {
+   "t": "Remix-Position %1$s, Gesamtlänge %2$s",
+   "src": "a"
+  },
+  "main/strings_playback.xml#a11y_enable_option": {
+   "t": "%1$s aktivieren",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_disable_option": {
+   "t": "%1$s deaktivieren",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_canon_positions": {
+   "t": "Blaue Position %1$s, grüne Position %2$s, Gesamtlänge %3$s",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_file_too_large": {
+   "t": "Dieser Song ist zu groß zum Streamen (über %1$s).",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#cast_relay_unreachable": {
+   "t": "Das Cast-Relay ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+   "src": "b"
+  },
+  "main/strings_policies.xml#cast_relay_full": {
+   "t": "Das Cast-Relay ist vorübergehend ausgelastet. Versuche es gleich noch einmal.",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_source_unavailable": {
+   "t": "Die Quelldatei dieses Songs ist nicht mehr zugänglich. Wähle die Datei über „Audio hinzufügen“ erneut aus.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#cast_pull_forbidden": {
+   "t": "Das Cast-Relay lässt diesen Jukebox-Server nicht zu. Prüfe die App-Konfiguration.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_start_failed": {
+   "t": "Das Streamen dieses Songs konnte nicht gestartet werden. Versuche es erneut.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#cast_preparing": {
+   "t": "Streamen wird vorbereitet…",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_unavailable": {
+   "t": "Streamen nicht verfügbar",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_allow_nearby_devices": {
+   "t": "Erlaube zum Streamen „Geräte in der Nähe“ in den Systemeinstellungen der App.",
+   "src": "a",
+   "why": "'Geräte in der Nähe' is the German Android permission name."
+  },
+  "main/strings_policies.xml#cast_button": {
+   "t": "Streamen",
+   "src": "platform",
+   "why": "AndroidX MediaRouter DE label for the Cast button."
+  },
+  "main/strings_policies.xml#cast_track_too_long_minutes@one": {
+   "t": "Songs, die länger als %1$d Minute sind, können wegen der Speicherbeschränkungen von Chromecast leider nicht gestreamt werden.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#cast_track_too_long_minutes@other": {
+   "t": "Songs, die länger als %1$d Minuten sind, können wegen der Speicherbeschränkungen von Chromecast leider nicht gestreamt werden.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#cast_track_duration_unknown": {
+   "t": "Dieser Song kann leider nicht gestreamt werden, da seine Dauer vor dem Laden nicht geprüft werden konnte.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#cast_analysis_invalid": {
+   "t": "Die Analysedaten dieses Songs sind leider ungültig, daher kann er nicht gestreamt werden.",
+   "src": "merged",
+   "why": "The song cannot be cast, not the data (draft A had the data as subject)."
+  },
+  "main/strings_policies.xml#cast_device_unsupported": {
+   "t": "Dieses Chromecast-Gerät erfüllt leider nicht die Mindestanforderungen an den Speicher.",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_content_not_found": {
+   "t": "Der gestreamte Inhalt ist nicht mehr verfügbar.",
+   "src": "a"
+  },
+  "main/strings_policies.xml#error_no_beats_detected": {
+   "t": "In diesem Audio wurden keine Beats oder Downbeats erkannt. Der Song ist möglicherweise stumm oder hat keinen klaren Rhythmus.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#error_analysis_engine": {
+   "t": "Bei der Analyse-Engine ist ein Problem aufgetreten.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_youtube_unavailable": {
+   "t": "Dieses Video ist auf YouTube nicht verfügbar.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_download_unavailable": {
+   "t": "Videodaten konnten nicht heruntergeladen werden.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_youtube_age_restricted": {
+   "t": "YouTube-Abruf wegen Altersbeschränkung fehlgeschlagen.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_youtube_live": {
+   "t": "YouTube-Livevideos werden nicht unterstützt.",
+   "src": "b"
+  },
+  "main/strings_policies.xml#error_analysis_missing": {
+   "t": "Analyse fehlt",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_title": {
+   "t": "Jukebox-Audio exportieren",
+   "src": "web"
+  },
+  "main/strings_policies.xml#export_title_wub_machine": {
+   "t": "Wub-Machine-Remix exportieren",
+   "src": "b"
+  },
+  "main/strings_policies.xml#export_progress": {
+   "t": "Audio wird exportiert (%1$d %%)",
+   "src": "qa-fix",
+   "why": "QA: no-break space (U+00A0) between number and %, per German typography; a plain space can break the line before %."
+  },
+  "main/strings_policies.xml#export_keeps_running": {
+   "t": "Der Export läuft weiter, auch wenn du dieses Fenster schließt.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#export_whole_remix_note": {
+   "t": "Exportiert den gesamten Remix, so wie er abgespielt wird.",
+   "src": "b"
+  },
+  "main/strings_policies.xml#export_saves_m4a": {
+   "t": "Speichert eine M4A-Datei in deinem Musikordner.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_duration_seconds": {
+   "t": "Exportdauer (Sekunden)",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_cancel": {
+   "t": "Export abbrechen",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_action": {
+   "t": "Audio exportieren",
+   "src": "web"
+  },
+  "main/strings_policies.xml#export_analysis_unavailable": {
+   "t": "Die Songanalyse ist für den Export nicht verfügbar.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#export_analysis_not_cached": {
+   "t": "Die Songanalyse ist nicht mehr im Cache. Lade den Song neu, um ihn zu exportieren.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#export_audio_not_ready": {
+   "t": "Das Wiedergabe-Audio ist noch nicht bereit.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_format_unsupported": {
+   "t": "Das Audioformat dieses Songs kann nicht exportiert werden.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#export_wub_machine_not_ready": {
+   "t": "Der Wub-Machine-Remix ist noch nicht fertig.",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#export_failed": {
+   "t": "Audio-Export fehlgeschlagen.",
+   "src": "web"
+  },
+  "main/strings_policies.xml#favorites_sync_disabled": {
+   "t": "Die Favoriten-Synchronisierung ist deaktiviert.",
+   "src": "own",
+   "why": "Web term 'Favoriten-Synchronisierung'."
+  },
+  "main/strings_policies.xml#favorites_create_or_enter_code": {
+   "t": "Erstelle zuerst einen Synchronisierungscode oder gib einen ein.",
+   "src": "mt",
+   "why": "Web term 'Synchronisierungscode' instead of the drafts' 'Sync-Code'."
+  },
+  "main/strings_policies.xml#favorites_sync_failed": {
+   "t": "Favoriten-Synchronisierung fehlgeschlagen.",
+   "src": "web"
+  },
+  "main/strings_policies.xml#favorites_refreshed": {
+   "t": "Favoriten aktualisiert.",
+   "src": "web"
+  },
+  "main/strings_policies.xml#favorites_base_url_required": {
+   "t": "Die API-Basis-URL ist erforderlich.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#favorites_synced": {
+   "t": "Favoriten synchronisiert.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#favorites_add": {
+   "t": "Favorit hinzufügen",
+   "src": "b",
+   "why": "Pairs with web 'Favorit entfernen'."
+  },
+  "main/strings_policies.xml#favorites_update_saved_tuning": {
+   "t": "Gespeichertes Tuning aktualisieren",
+   "src": "b"
+  },
+  "main/strings_policies.xml#favorites_remove": {
+   "t": "Favorit entfernen",
+   "src": "web"
+  },
+  "main/strings_policies.xml#upload_unsupported_type": {
+   "t": "Nicht unterstützter Dateityp. Erlaubt: %1$s.",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#upload_file_too_large": {
+   "t": "Diese Datei ist für diesen Server zu groß.",
+   "src": "b"
+  },
+  "main/strings_policies.xml#playback_play": {
+   "t": "Abspielen",
+   "src": "web",
+   "why": "Web exact match; verb pairs with 'Pausieren'. Platform term is 'Wiedergabe'."
+  },
+  "main/strings_policies.xml#playback_pause": {
+   "t": "Pausieren",
+   "src": "web"
+  },
+  "main/strings_policies.xml#playback_resume": {
+   "t": "Fortsetzen",
+   "src": "web"
+  },
+  "main/strings_policies.xml#playback_listen_time_line": {
+   "t": "Hörzeit: %1$s",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#playback_listen_time_beats_line": {
+   "t": "Hörzeit: %1$s – Beats gesamt: %2$d",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_tap_back_to_exit": {
+   "t": "Zum Beenden noch einmal auf „Zurück“ tippen",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#toast_wait_for_loading": {
+   "t": "Bitte warte, bis der aktuelle Song fertig geladen ist.",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#toast_playback_preparing_swing": {
+   "t": "Swing-Modus wird vorbereitet…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_playback_swing_failed": {
+   "t": "Swing-Modus fehlgeschlagen. Normaler Modus wird verwendet.",
+   "src": "web"
+  },
+  "main/strings_viewmodel.xml#toast_playback_preparing_wub_machine": {
+   "t": "Wub-Machine-Remix wird erstellt…",
+   "src": "web"
+  },
+  "main/strings_viewmodel.xml#toast_loading_samples": {
+   "t": "Samples werden geladen…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_select_track_first": {
+   "t": "Wähle vor dem Abspielen einen Song aus.",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#toast_set_base_url_first": {
+   "t": "Lege zuerst eine Basis-URL fest.",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_nothing_to_retry": {
+   "t": "Nichts zu wiederholen.",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_report_reported": {
+   "t": "Song gemeldet",
+   "src": "own",
+   "why": "Web 'Titel gemeldet' changed to glossary 'Song'."
+  },
+  "main/strings_viewmodel.xml#toast_report_failed": {
+   "t": "Song konnte nicht gemeldet werden",
+   "src": "own",
+   "why": "Web 'Titel konnte nicht gemeldet werden' changed to glossary 'Song'."
+  },
+  "main/strings_viewmodel.xml#toast_feedback_sent": {
+   "t": "Feedback gesendet. Danke!",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_feedback_failed": {
+   "t": "Feedback konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
+   "src": "b"
+  },
+  "main/strings_viewmodel.xml#playlist_load_track_first": {
+   "t": "Lade einen Song, bevor du eine Playlist startest.",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#playlist_already_added": {
+   "t": "Bereits in der Playlist.",
+   "src": "b"
+  },
+  "main/strings_viewmodel.xml#playlist_added": {
+   "t": "Zur Playlist hinzugefügt.",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#playlist_full": {
+   "t": "Playlist ist voll.",
+   "src": "web"
+  },
+  "main/strings_viewmodel.xml#upload_uploading": {
+   "t": "Wird hochgeladen…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#upload_too_large": {
+   "t": "Diese Datei überschreitet das Upload-Limit des Servers von %1$s.",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#status_fetching_audio": {
+   "t": "Audio wird abgerufen…",
+   "src": "a=b",
+   "why": "Same wording as loading_fetch."
+  },
+  "main/strings_viewmodel.xml#status_restoring_track": {
+   "t": "Song wird wiederhergestellt…",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#status_resuming_load": {
+   "t": "Laden wird fortgesetzt…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_enter_supported_link": {
+   "t": "Gib einen YouTube-, SoundCloud- oder Bandcamp-Link ein.",
+   "src": "b"
+  },
+  "main/strings_viewmodel.xml#error_audio_unavailable": {
+   "t": "Audio nicht verfügbar. Lade den Song neu.",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#error_analysis_unavailable": {
+   "t": "Analyse nicht verfügbar. Lade den Song neu.",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#error_analysis_interrupted": {
+   "t": "Analyse unterbrochen. Bitte versuche es erneut.",
+   "src": "b"
+  },
+  "main/strings_viewmodel.xml#error_playback_failed": {
+   "t": "Wiedergabe fehlgeschlagen.",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_autocanonizer_not_ready": {
+   "t": "Autocanonizer nicht bereit.",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_output_device_unavailable": {
+   "t": "Wiedergabe fehlgeschlagen: Die Audioausgabe reagiert nicht. Wenn du ein Bluetooth-Gerät verwendest, verbinde es neu oder wechsle zu einer anderen Ausgabe.",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#error_network": {
+   "t": "Netzwerkfehler.",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_search_max_track_length": {
+   "t": "Die maximale Songlänge für diesen Server beträgt %1$s Minuten.",
+   "src": "web",
+   "flag": "Developer: %1$s can be '7.5'; German readers expect '7,5'. Format the number per locale in code."
+  },
+  "main/strings_viewmodel.xml#error_track_too_long": {
+   "t": "Dieser Song ist länger, als der Server erlaubt.",
+   "src": "own",
+   "why": "Shorter and natural; drafts were literal ('überschreitet die maximal erlaubte Länge des Servers')."
+  },
+  "main/strings_viewmodel.xml#cast_track_too_long": {
+   "t": "Dieser Song kann wegen der Speicherbeschränkungen von Chromecast nicht gestreamt werden.",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#cast_connect_first": {
+   "t": "Verbinde dich zuerst mit einem Cast-Gerät.",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#cast_queue_failed": {
+   "t": "Dieser Song konnte nicht zum Streamen eingereiht werden.",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#share_needs_server_mode": {
+   "t": "Wechsle in den Server-Modus, um Songs hinzuzufügen.",
+   "src": "merged",
+   "why": "Hyphenated like 'App-Modus' and 'Audio-Modus'."
+  },
+  "main/strings_viewmodel.xml#share_no_server": {
+   "t": "Richte zuerst einen Forever-Jukebox-Server ein.",
+   "src": "b"
+  },
+  "main/strings_viewmodel.xml#share_unsupported": {
+   "t": "Teile einen YouTube-, SoundCloud- oder Bandcamp-Link.",
+   "src": "b"
+  },
+  "full/strings_faq_full.xml#faq_what_body": {
+   "t": "Die Forever Jukebox ist eine Open-Source-Modernisierung von Paul Lameres <a href=\"%1$s\">Infinite Jukebox</a> und <a href=\"%2$s\">Autocanonizer</a> – komplett neu entwickelt von <a href=\"%3$s\">Creighton Linza</a>. Sie generiert eine sich ewig weiterentwickelnde Version jedes Songs.",
+   "src": "web",
+   "why": "Web text with Android link tags; 'Autocanonizer' kept in English per the brief (web says 'Autokanonisierer')."
+  },
+  "main/strings_faq.xml#faq_what_full_build": {
+   "t": "Die Vollversion kann rein lokal auf diesem Gerät laufen oder sich mit einem Forever-Jukebox-Server verbinden, um Songs zu suchen und über den Server zu laden.",
+   "src": "merged"
+  },
+  "full/strings_faq_full.xml#faq_how_engine_body": {
+   "t": "Audio wird von der Forever Jukebox Analysis Engine verarbeitet. Sie bildet die alte (inzwischen eingestellte) Echo-Nest-Analyse von Spotify nach, indem sie Beats, Segmente und verwandte Merkmale extrahiert. Diese Merkmale steuern im Frontend die beatsynchrone Wiedergabe. Bei jedem Beat kann der Player an eine andere, klanglich ähnliche Stelle im Song springen – basierend auf Klangfarbe, Lautstärke, Segmentdauer und Beat-Position. Die Visualisierungen zeigen diese möglichen Sprungpfade für jeden Beat.",
+   "src": "merged"
+  },
+  "full/strings_faq_full.xml#faq_loading_analyze": {
+   "t": "Der Song muss lokal oder vom Server analysiert werden, bevor er abgespielt werden kann.",
+   "src": "merged"
+  },
+  "full/strings_faq_full.xml#faq_playlists_add": {
+   "t": "Lade zuerst einen Song und halte dann einen anderen Song gedrückt, um ihn zur Playlist hinzuzufügen. Kurzes Tippen wechselt weiterhin zu diesem Song und startet das Laden.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_favorites_title": {
+   "t": "Wie funktionieren Favoriten?",
+   "src": "web"
+  },
+  "main/strings_faq.xml#faq_favorites_star": {
+   "t": "Tippe auf das Sternsymbol eines Songs, um ihn als Favorit zu speichern oder zu entfernen. Favoriten werden auf diesem Gerät gespeichert.",
+   "src": "merged",
+   "why": "'clicking' rendered as tapping."
+  },
+  "main/strings_faq.xml#faq_favorites_sync": {
+   "t": "Im Server-Modus lassen sich Favoriten optional mit einem Synchronisierungscode aus dem Menü „Favoriten-Synchronisierung“ geräteübergreifend synchronisieren, wenn der Server die Synchronisierung aktiviert hat.",
+   "src": "merged",
+   "why": "Menu name matches favorites_sync."
+  },
+  "main/strings_faq.xml#faq_favorites_tuning_saved": {
+   "t": "Wenn du einen Song als Favorit speicherst, wird auch sein Tuning gespeichert, sodass beim nächsten Laden deine gewählten Parameter wiederhergestellt werden.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_favorites_reset_tuning": {
+   "t": "Mit „Zurücksetzen“ im Tuning-Panel stellst du das Standard-Tuning wieder her (um die Änderung zu speichern, musst du den Song erneut als Favorit speichern).",
+   "src": "merged"
+  },
+  "full/strings_faq_full.xml#faq_license_apache": {
+   "t": "Oboe, AndroidX/Jetpack Compose, OkHttp, Coil, kotlinx, Google Cast sowie Firebase-Absturzberichte und -Analysen (Apache-2.0).",
+   "src": "b"
+  },
+  "full/strings_full.xml#app_mode_local": {
+   "t": "Lokal",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#app_mode_server": {
+   "t": "Server",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_placeholder": {
+   "t": "Nach Künstler oder Song suchen",
+   "src": "merged",
+   "why": "'Künstler' as in common_artist (web)."
+  },
+  "full/strings_full.xml#search_spotify_searching": {
+   "t": "Spotify wird durchsucht…",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_hint_step1": {
+   "t": "Schritt 1: Einen Spotify-Song finden.",
+   "src": "web"
+  },
+  "full/strings_full.xml#search_youtube_searching": {
+   "t": "YouTube wird durchsucht…",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_hint_step2": {
+   "t": "Schritt 2: Den besten YouTube-Treffer auswählen.",
+   "src": "web"
+  },
+  "full/strings_full.xml#search_youtube_thumbnail": {
+   "t": "YouTube-Vorschaubild",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_preview_youtube": {
+   "t": "YouTube-Vorschau öffnen",
+   "src": "a=b",
+   "why": "German nouns are capitalized; TalkBack DE reads custom actions in a different order."
+  },
+  "full/strings_full.xml#search_use_result": {
+   "t": "Diesen Treffer verwenden",
+   "src": "web"
+  },
+  "full/strings_full.xml#search_open_youtube": {
+   "t": "In YouTube öffnen",
+   "src": "web"
+  },
+  "full/strings_full.xml#search_youtube_preview": {
+   "t": "YouTube-Vorschau",
+   "src": "web"
+  },
+  "full/strings_full.xml#upload_by_url": {
+   "t": "Per URL",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#upload_url_label": {
+   "t": "YouTube-, SoundCloud- oder Bandcamp-Link",
+   "src": "b"
+  },
+  "full/strings_full.xml#upload_add_by_link": {
+   "t": "Per Link hinzufügen",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#upload_by_file": {
+   "t": "Per Audiodatei",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#upload_audio": {
+   "t": "Audio hochladen",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_all_time": {
+   "t": "Aller Zeiten",
+   "src": "web",
+   "flag": "QA: 'Aller Zeiten' (web exact) is a genitive fragment as a standalone sub-tab label next to 'Trending' and 'Zuletzt gespielt'. Suggest 'Gesamt' on both platforms? ('Allzeit' from the drafts means 'always' in standard German.)"
+  },
+  "full/strings_full.xml#top_tracks_trending": {
+   "t": "Trending",
+   "src": "web"
+  },
+  "full/strings_full.xml#top_tracks_recents": {
+   "t": "Zuletzt gespielt",
+   "src": "web"
+  },
+  "full/strings_full.xml#top_tracks_top": {
+   "t": "Top %1$d",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_empty_top": {
+   "t": "Noch keine Wiedergaben aufgezeichnet.",
+   "src": "web"
+  },
+  "full/strings_full.xml#top_tracks_empty_trending": {
+   "t": "Noch keine Trending-Songs.",
+   "src": "web"
+  },
+  "full/strings_full.xml#top_tracks_empty_recent": {
+   "t": "Noch keine zuletzt gespielten Songs.",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_sync": {
+   "t": "Favoriten-Synchronisierung",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_sync_title": {
+   "t": "Favoriten-Synchronisierung",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_view_code": {
+   "t": "Synchronisierungscode anzeigen",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_create_code": {
+   "t": "Synchronisierungscode erstellen",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_create_new_code": {
+   "t": "Neuen Synchronisierungscode erstellen",
+   "src": "web",
+   "flag": "37 characters as a button label; check it fits or wraps on a narrow phone."
+  },
+  "full/strings_full.xml#favorites_enter_code": {
+   "t": "Synchronisierungscode eingeben",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_create_hint": {
+   "t": "Mit einem Synchronisierungscode lassen sich die Favoriten zwischen Geräten teilen.",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_share_hint": {
+   "t": "Diesen Code auf einem anderen Gerät eingeben, um zu synchronisieren.",
+   "src": "web",
+   "flag": "QA: web uses infinitive hints in the Favorites Sync dialog ('... eingeben'); the rest of the Android text uses the du-imperative ('Gib diesen Code auf einem anderen Gerät ein, um zu synchronisieren.'). Align both platforms to du-imperative?"
+  },
+  "full/strings_full.xml#favorites_enter_hint": {
+   "t": "Den 3-Wort-Synchronisierungscode eingeben, um deine Favoriten abzurufen.",
+   "src": "web",
+   "flag": "QA: same as favorites_share_hint; infinitive plus 'deine' mixes styles. Du-imperative: 'Gib den 3-Wort-Synchronisierungscode ein, um deine Favoriten abzurufen.' Change both platforms?"
+  },
+  "full/strings_full.xml#favorites_enter_code_first": {
+   "t": "Gib zuerst einen Synchronisierungscode ein.",
+   "src": "qa-fix",
+   "why": "QA: toast style. All other toasts use the du-imperative, including favorites_create_or_enter_code ('Erstelle zuerst ... oder gib einen ein.'); the web infinitive breaks that within the same flow."
+  },
+  "full/strings_full.xml#favorites_sync_action": {
+   "t": "Favoriten synchronisieren",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_replace_title": {
+   "t": "Favoriten ersetzen?",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_replace_confirm": {
+   "t": "Deine lokalen Favoriten durch die synchronisierte Liste ersetzen?",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_replace_action": {
+   "t": "Ersetzen",
+   "src": "a",
+   "why": "German dialogs name the action; it answers 'Favoriten ersetzen?'."
+  },
+  "full/strings_full.xml#favorites_updated": {
+   "t": "Favoriten aktualisiert.",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_loading": {
+   "t": "Favoriten werden geladen…",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_none": {
+   "t": "Noch keine Favoriten.",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_search_placeholder": {
+   "t": "Favoriten durchsuchen",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_clear_search": {
+   "t": "Favoritensuche löschen",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_none_matching": {
+   "t": "Keine Favoriten für „%1$s“.",
+   "src": "b",
+   "why": "Web wording differs in English; matches input_no_completed_match."
+  },
+  "full/strings_full.xml#favorites_custom_tuning": {
+   "t": "Benutzerdefiniertes Tuning",
+   "src": "web"
+  },
+  "full/strings_full.xml#upload_tab": {
+   "t": "Hochladen",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_title": {
+   "t": "Favoriten",
+   "src": "web"
+  },
+  "play/strings_faq_play.xml#faq_what_body": {
+   "t": "Die Forever Jukebox ist eine Open-Source-Modernisierung von Paul Lameres <a href=\"%1$s\">Infinite Jukebox</a> und <a href=\"%2$s\">Autocanonizer</a> – komplett neu entwickelt von <a href=\"%3$s\">Creighton Linza</a>. Diese Version konzentriert sich auf die lokale Wiedergabe auf dem Gerät und erzeugt aus kompatiblen Audiodateien auf deinem Gerät eine sich ewig weiterentwickelnde Version.",
+   "src": "merged",
+   "why": "First sentence as the full-build FAQ (web text)."
+  },
+  "play/strings_faq_play.xml#faq_how_engine_body": {
+   "t": "Audio wird auf diesem Gerät von der Forever Jukebox Analysis Engine verarbeitet. Sie bildet die alte (inzwischen eingestellte) Echo-Nest-Analyse von Spotify nach, indem sie Beats, Segmente und verwandte Merkmale extrahiert. Diese Merkmale steuern die beatgenaue Wiedergabe. Bei jedem Beat kann der Player an eine andere, klanglich ähnliche Stelle im Song springen – basierend auf Klangfarbe, Lautstärke, Segmentdauer und Beat-Position. Die Visualisierungen zeigen diese möglichen Sprungpfade für jeden Beat.",
+   "src": "merged"
+  },
+  "play/strings_faq_play.xml#faq_loading_analyze": {
+   "t": "Der Song muss lokal auf diesem Gerät analysiert werden, bevor er abgespielt werden kann.",
+   "src": "merged"
+  },
+  "play/strings_faq_play.xml#faq_playlists_add": {
+   "t": "Lade zuerst einen Song und halte dann einen anderen Song aus dem Cache gedrückt, um ihn zur Playlist hinzuzufügen. Kurzes Tippen wechselt weiterhin zu diesem Song und startet das Laden.",
+   "src": "merged"
+  },
+  "play/strings_faq_play.xml#faq_license_apache": {
+   "t": "Oboe, AndroidX/Jetpack Compose, OkHttp, kotlinx, Google Cast sowie Firebase-Absturzberichte und -Analysen (Apache-2.0).",
+   "src": "b"
+  },
+  "play/strings_play.xml#play_onboarding_step_counter": {
+   "t": "SCHRITT %1$d VON %2$d",
+   "src": "a=b"
+  },
+  "play/strings_play.xml#play_onboarding_skip_tour": {
+   "t": "Tour überspringen",
+   "src": "a=b"
+  },
+  "play/strings_play.xml#play_onboarding_got_it": {
+   "t": "Verstanden",
+   "src": "a=b"
+  },
+  "play/strings_play.xml#play_onboarding_next": {
+   "t": "Weiter",
+   "src": "a=b"
+  },
+  "play/strings_play.xml#play_onboarding_callout_line": {
+   "t": "%1$s: %2$s",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_language": {
+   "t": "Sprache",
+   "src": "own",
+   "why": "No drafts; standard Android DE term."
+  },
+  "main/strings_dialogs.xml#settings_language_system": {
+   "t": "Systemstandard",
+   "src": "own",
+   "why": "No drafts; Android 13+ DE app-language picker says 'Systemstandard'."
+  },
+  "main/strings_core.xml#sleep_timer_minutes": {
+   "t": "%1$d Minuten",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_duration_range": {
+   "t": "Gib %1$d bis %2$d Sekunden ein",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_recent": {
+   "t": "Zuletzt gespielt (%1$d)",
+   "src": "a=b"
+  }
+ }
+}

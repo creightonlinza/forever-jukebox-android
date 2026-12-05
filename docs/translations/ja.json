@@ -1,0 +1,1686 @@
+{
+ "language": "ja",
+ "address": "formal (です・ます polite form): Spotify and YouTube Music JP write UI sentences in polite form; Japanese has no informal-you choice in UI text.",
+ "glossary": {
+  "beat": {
+   "term": "ビート",
+   "evidence": "Both drafts and MT agree; standard music term."
+  },
+  "branch": {
+   "term": "分岐",
+   "evidence": "Both drafts; ブランチ reads as git jargon. ジャンプ kept for the act of jumping."
+  },
+  "tune/tuning": {
+   "term": "調整",
+   "evidence": "Draft a everywhere, draft b for the button. チューニング reads as instrument tuning in a music app (brief excludes that meaning); 調整 does not collide with Android 設定 (Settings)."
+  },
+  "track": {
+   "term": "曲",
+   "evidence": "Both drafts; Spotify and YouTube Music JP use 曲. MT トラック/楽曲 rejected."
+  },
+  "favorites": {
+   "term": "お気に入り",
+   "evidence": "All sources; YouTube/Google JP term."
+  },
+  "playlist": {
+   "term": "プレイリスト",
+   "evidence": "All sources; Spotify/YouTube Music JP."
+  },
+  "cast": {
+   "term": "キャスト",
+   "evidence": "Platform term (androidx: キャスト); Google Cast JP help (support.google.com/chromecast/answer/6153454?hl=ja) uses キャスト."
+  },
+  "sleep timer": {
+   "term": "スリープタイマー",
+   "evidence": "Spotify JP app menu item スリープタイマー (app-liv.jp, minto.tech guides)."
+  },
+  "sync code": {
+   "term": "同期コード",
+   "evidence": "Both drafts and MT."
+  },
+  "analysis": {
+   "term": "解析",
+   "evidence": "Both drafts; 解析 is the usual word for signal analysis. MT 分析 rejected."
+  },
+  "cache": {
+   "term": "キャッシュ",
+   "evidence": "All sources; Android app-info uses キャッシュ."
+  },
+  "export": {
+   "term": "エクスポート",
+   "evidence": "Draft a and MT; Android Contacts uses ファイルへエクスポート. Draft b 書き出し is DAW/Apple wording."
+  },
+  "audio mode": {
+   "term": "オーディオモード",
+   "evidence": "Both drafts and MT."
+  },
+  "intensity": {
+   "term": "強さ",
+   "evidence": "Both drafts; plainer and shorter than MT 強度."
+  },
+  "visualization": {
+   "term": "ビジュアライザー",
+   "evidence": "Both drafts; the term music fans know. MT ビジュアライゼーション/可視化 rejected."
+  },
+  "fullscreen": {
+   "term": "全画面表示",
+   "evidence": "Draft a and MT; YouTube/Android JP use 全画面表示."
+  },
+  "upload": {
+   "term": "アップロード",
+   "evidence": "All sources."
+  },
+  "loop": {
+   "term": "ループ",
+   "evidence": "All sources."
+  },
+  "remix": {
+   "term": "リミックス",
+   "evidence": "All sources."
+  },
+  "server": {
+   "term": "サーバー",
+   "evidence": "All sources; current Google/Microsoft JP spelling with the long-vowel mark."
+  },
+  "settings": {
+   "term": "設定",
+   "evidence": "Android JP system term; reserved for Settings, never used for Tune."
+  }
+ },
+ "units": {
+  "main/strings.xml#playback_notification_channel_name": {
+   "t": "再生",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_close": {
+   "t": "閉じる",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_cancel": {
+   "t": "キャンセル",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_ok": {
+   "t": "OK",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_delete": {
+   "t": "削除",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_reset": {
+   "t": "リセット",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_apply": {
+   "t": "適用",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_set": {
+   "t": "設定",
+   "src": "a=b",
+   "why": "Android JP pickers label Set as 設定; the dialog context separates it from the Settings screen."
+  },
+  "main/strings_common.xml#common_search": {
+   "t": "検索",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_faq": {
+   "t": "よくある質問",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_settings": {
+   "t": "設定",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_info": {
+   "t": "情報",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_playlist": {
+   "t": "プレイリスト",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_title": {
+   "t": "タイトル",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_artist": {
+   "t": "アーティスト",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_error": {
+   "t": "エラー",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_unknown": {
+   "t": "不明",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_light": {
+   "t": "ライト",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_dark": {
+   "t": "ダーク",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_casting_unavailable": {
+   "t": "現在キャストは利用できません。",
+   "src": "b"
+  },
+  "main/strings_common.xml#common_favorites_removed": {
+   "t": "お気に入りから削除しました",
+   "src": "a=b"
+  },
+  "main/strings_common.xml#common_link_not_allowed": {
+   "t": "このサーバーではリンクから曲を追加できません。",
+   "src": "a"
+  },
+  "main/strings_common.xml#common_upload_not_allowed": {
+   "t": "このサーバーではアップロードできません。",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#common_untitled": {
+   "t": "無題",
+   "src": "a",
+   "why": "無題 is the Google JP placeholder for an item without a title (無題のドキュメント)."
+  },
+  "main/strings_core.xml#common_off": {
+   "t": "オフ",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#playback_jukebox": {
+   "t": "Jukebox",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#playback_loop_track": {
+   "t": "曲をループ",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#playback_preparing_swing": {
+   "t": "Swingモードを準備中",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
+  },
+  "main/strings_core.xml#playback_preparing_wub_machine": {
+   "t": "Wub Machineのリミックスを作成中",
+   "src": "b"
+  },
+  "main/strings_core.xml#playback_wub_machine_failed": {
+   "t": "Wub Machineのリミックスの作成に失敗しました。再生ボタンを押してもう一度お試しください。",
+   "src": "merged",
+   "why": "Wub Machineのリミックス used in all sentences."
+  },
+  "main/strings_core.xml#sleep_timer_off": {
+   "t": "オフ",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#sleep_timer_one_hour": {
+   "t": "1時間",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#sleep_timer_two_hours": {
+   "t": "2時間",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#report_reasons_wrong_track": {
+   "t": "曲、バージョン、タイトルが違う（ライブ、リミックス、カバー、誤表記など）",
+   "src": "a"
+  },
+  "main/strings_core.xml#report_reasons_bad_audio": {
+   "t": "音声の問題（音質が悪い、途切れている、不完全など）",
+   "src": "a"
+  },
+  "main/strings_core.xml#report_reasons_other": {
+   "t": "その他",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_analyzing": {
+   "t": "曲を解析中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_loading_track": {
+   "t": "曲を読み込み中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_pending": {
+   "t": "読み込み中…",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_fetch": {
+   "t": "音声を取得中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_queued": {
+   "t": "待機中",
+   "src": "a",
+   "why": "待機中 is the usual queue status word; 順番待ち is longer."
+  },
+  "main/strings_core.xml#loading_beats": {
+   "t": "ビートを検出中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_features": {
+   "t": "特徴を抽出中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_track": {
+   "t": "曲を準備中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_swing": {
+   "t": "Swingを追加中",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
+  },
+  "main/strings_core.xml#loading_samples": {
+   "t": "サンプルを読み込み中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_remix": {
+   "t": "リミックスを作成中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_audio": {
+   "t": "音声を読み込み中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_processing_audio": {
+   "t": "音声を処理中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_processing_beats": {
+   "t": "ビートを処理中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_processing_features": {
+   "t": "特徴を処理中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_wrapping_up": {
+   "t": "仕上げ中",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#loading_calculating_pathways": {
+   "t": "分岐経路を計算中",
+   "src": "b",
+   "why": "Uses the glossary term 分岐."
+  },
+  "main/strings_core.xml#loading_analysis_cancelled": {
+   "t": "解析をキャンセルしました。",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#status_loading_failed": {
+   "t": "読み込みに失敗しました。",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#status_queued_next": {
+   "t": "待機中 • 次の順番です",
+   "src": "a"
+  },
+  "main/strings_core.xml#status_queued_ahead@one": {
+   "t": "待機中 • 前に%1$d曲",
+   "src": "a",
+   "why": "前に%1$d曲 states the tracks ahead; あと%1$d件 is ambiguous."
+  },
+  "main/strings_core.xml#status_queued_ahead@other": {
+   "t": "待機中 • 前に%1$d曲",
+   "src": "a",
+   "why": "Same text as the one form."
+  },
+  "main/strings_core.xml#errors_youtube_blocked": {
+   "t": "YouTubeがこのサーバーを一時的にブロックしています。しばらくしてからもう一度お試しください。",
+   "src": "a"
+  },
+  "main/strings_core.xml#errors_source_fetch_failed": {
+   "t": "%1$sからの取得に失敗しました。",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#error_local_analysis_failed": {
+   "t": "ローカル解析に失敗しました。",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#error_unsupported_audio_format": {
+   "t": "非対応の音声形式",
+   "src": "a",
+   "why": "Label without period, so a noun phrase."
+  },
+  "main/strings_core.xml#error_local_track_too_large": {
+   "t": "この曲はサイズが大きすぎるため、このデバイスでは解析できません。",
+   "src": "a"
+  },
+  "main/strings_core.xml#error_local_track_too_long@one": {
+   "t": "この曲は長すぎるため、このデバイスでは解析できません（上限は約%1$d分）。",
+   "src": "a"
+  },
+  "main/strings_core.xml#error_local_track_too_long@other": {
+   "t": "この曲は長すぎるため、このデバイスでは解析できません（上限は約%1$d分）。",
+   "src": "a"
+  },
+  "main/strings_core.xml#error_native_analysis_unavailable": {
+   "t": "ネイティブのローカル解析は利用できません。",
+   "src": "b"
+  },
+  "main/strings_core.xml#error_local_source_unlinked": {
+   "t": "この解析は元のファイルにリンクされていません。「音声を追加」で再リンクしてください。",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#error_local_source_missing": {
+   "t": "元の音声ファイルが見つかりません。「音声を追加」でもう一度解析してください。",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#export_note": {
+   "t": "現在の調整と削除した分岐を反映してエクスポートします。",
+   "src": "a",
+   "why": "Glossary: tuning = 調整 (チューニング reads as instrument tuning in a music app). Glossary: export = エクスポート (Android Contacts uses エクスポート)."
+  },
+  "main/strings_core.xml#export_note_mode": {
+   "t": "現在の調整と削除した分岐を反映してエクスポートします。オーディオモード：%1$s。",
+   "src": "a"
+  },
+  "main/strings_core.xml#export_note_mode_intensity": {
+   "t": "現在の調整と削除した分岐を反映してエクスポートします。オーディオモード：%1$s（強さ %2$d）。",
+   "src": "a"
+  },
+  "main/strings_core.xml#notification_loading": {
+   "t": "読み込み中",
+   "src": "a=b",
+   "why": "Short title in a notification; 読み込み中 matches the other loading lines."
+  },
+  "main/strings_core.xml#notification_loading_progress": {
+   "t": "読み込み中 - %1$d%%",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#notification_loading_failed": {
+   "t": "読み込み失敗",
+   "src": "a=b"
+  },
+  "main/strings_core.xml#notification_title_audio_mode": {
+   "t": "%1$s（%2$s）",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_save": {
+   "t": "保存",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_sleep_timer": {
+   "t": "スリープタイマー",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_theme": {
+   "t": "テーマ",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_theme_system": {
+   "t": "システム",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_loading_sounds": {
+   "t": "読み込み中の効果音を有効にする",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_cache": {
+   "t": "キャッシュ",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_clear_size": {
+   "t": "%1$sを削除",
+   "src": "a",
+   "why": "削除 matches the Android app-info wording キャッシュを削除."
+  },
+  "main/strings_dialogs.xml#settings_done": {
+   "t": "完了",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_server_settings": {
+   "t": "サーバー設定",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_api_base_url": {
+   "t": "APIベースURL",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#settings_api_base_url_example": {
+   "t": "例：http://192.168.1.100",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_invalid_url": {
+   "t": "有効なhttp(s) URLを入力してください。",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_http_private_only": {
+   "t": "HTTPはプライベート/ローカルアドレスでのみ使えます。公開サーバーにはHTTPSを使ってください。",
+   "src": "b"
+  },
+  "main/strings_dialogs.xml#settings_admin_key": {
+   "t": "管理者キー（任意）",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#settings_app_mode": {
+   "t": "アプリモード",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_app_mode_prompt": {
+   "t": "このアプリの接続方法を選択してください。",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#feedback_open": {
+   "t": "フィードバックを送信・バグを報告",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#feedback_title": {
+   "t": "フィードバックとバグ報告",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#feedback_description": {
+   "t": "不具合、わかりにくい点、追加してほしい機能などをお知らせください。アプリのバージョンとデバイスのモデルは自動的に送信されます。",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#feedback_description_server": {
+   "t": "不具合、わかりにくい点、追加してほしい機能などをお知らせください。アプリのバージョン、デバイスのモデル、サーバーのアドレス、再生中の曲へのリンクは自動的に送信されます。",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#feedback_placeholder": {
+   "t": "ご意見をお聞かせください",
+   "src": "b",
+   "why": "Placeholder in the text field; a request reads more naturally than a question here."
+  },
+  "main/strings_dialogs.xml#feedback_send": {
+   "t": "送信",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#sleep_timer_current_countdown": {
+   "t": "タイマー：%1$s",
+   "src": "own",
+   "why": "The value can be Off; 残り時間：オフ reads oddly, タイマー：オフ works for every value."
+  },
+  "main/strings_dialogs.xml#sleep_timer_select_length": {
+   "t": "タイマーの長さを選択",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#update_available": {
+   "t": "アップデートがあります",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#update_new_version": {
+   "t": "新しいバージョンが見つかりました：%1$s",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#update_download_github": {
+   "t": "GitHubからダウンロード",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#whats_new_label": {
+   "t": "新機能",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#whats_new_title": {
+   "t": "v%1$sの新機能",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#whats_new_title_current": {
+   "t": "現在のバージョンの新機能",
+   "src": "own",
+   "why": "No drafts for the changed source; written to match whats_new_title."
+  },
+  "main/strings_dialogs.xml#delete_track_question": {
+   "t": "曲を削除しますか？",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#report_title": {
+   "t": "曲を報告",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#report_button": {
+   "t": "報告",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#info_title": {
+   "t": "曲の情報",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#info_track_length": {
+   "t": "曲の長さ：%1$s",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#info_total_beats": {
+   "t": "ビート総数：%1$d",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#info_total_branches": {
+   "t": "分岐総数：%1$d",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#navigation_home": {
+   "t": "ホーム",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_add_audio": {
+   "t": "音声を追加",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_completed_analysis": {
+   "t": "解析済みの曲",
+   "src": "a",
+   "why": "Matches 解析済みの曲 in the related list strings."
+  },
+  "main/strings_dialogs.xml#input_no_completed": {
+   "t": "解析済みの曲はまだありません。",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_search_completed": {
+   "t": "解析済みの曲を検索",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_clear_search": {
+   "t": "解析済みの曲の検索をクリア",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#input_no_completed_match": {
+   "t": "「%1$s」に一致する解析済みの曲はありません。",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_not_linked": {
+   "t": "元のファイルにリンクされていません。「音声を追加」で再リンクしてください。",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_delete_completed": {
+   "t": "解析済みの曲を削除",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#input_sorted_ascending": {
+   "t": "並べ替え：昇順",
+   "src": "qa-fix",
+   "why": "Content description of the arrow icon on the active sort column; it states the current order (InputPanel.kt:323, TopSongsPanel.kt:857). 昇順で並べ替え reads as the action \"sort ascending\" (back-translation reads it the same way), which TalkBack announces on a clickable column header. 並べ替え：昇順 states the order."
+  },
+  "main/strings_dialogs.xml#input_sorted_descending": {
+   "t": "並べ替え：降順",
+   "src": "qa-fix",
+   "why": "Same as input_sorted_ascending: the label states the current order, 降順で並べ替え reads as the action \"sort descending\"."
+  },
+  "main/strings_dialogs.xml#tuning_title": {
+   "t": "調整",
+   "src": "a",
+   "why": "Glossary: tuning = 調整 (チューニング reads as instrument tuning in a music app).",
+   "flag": "Tab title 調整: is it clear enough alone for the branch settings tab, or is チューニング preferred by users?"
+  },
+  "main/strings_dialogs.xml#tuning_audio_mode": {
+   "t": "オーディオモード",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#tuning_similarity_threshold": {
+   "t": "分岐の類似度しきい値",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#tuning_min_jump_distance": {
+   "t": "最小ジャンプ距離",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#tuning_probability": {
+   "t": "分岐確率",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#tuning_ramp_speed": {
+   "t": "分岐確率の上昇速度",
+   "src": "a",
+   "why": "Names what ramps (the probability); onboarding body quotes this label."
+  },
+  "main/strings_dialogs.xml#tuning_only_reverse": {
+   "t": "逆方向の分岐のみ許可",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#tuning_remove_sequential": {
+   "t": "連続する分岐を除外",
+   "src": "b",
+   "why": "除外 for a filter option; 削除 is kept for branches the user deletes."
+  },
+  "main/strings_dialogs.xml#tuning_highlight_anchor": {
+   "t": "強制アンカージャンプを強調表示",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#tuning_any_distance": {
+   "t": "制限なし",
+   "src": "a",
+   "why": "Option in the minimum jump distance picker."
+  },
+  "main/strings_dialogs.xml#tuning_percent_of_track": {
+   "t": "曲の%1$d%%超",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#tuning_audio_mode_unsupported": {
+   "t": "このレシーバーでは非対応",
+   "src": "a"
+  },
+  "main/strings_dialogs.xml#tuning_audio_intensity": {
+   "t": "オーディオモードの強さ",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_expand_section": {
+   "t": "%1$sを展開",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_collapse_section": {
+   "t": "%1$sを折りたたむ",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_what_title": {
+   "t": "これって何？",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_how_title": {
+   "t": "どんな仕組み？",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_source_repo_body": {
+   "t": "ソースコードは<a href=\"%1$s\">forever-jukebox-android</a>リポジトリで公開されています。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_title": {
+   "t": "Jukeboxを調整するには？",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_open": {
+   "t": "「調整」ボタンをタップすると調整パネルが開きます。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tune_lower_threshold": {
+   "t": "しきい値を下げると音のつながりが自然になり、上げると分岐が増えます。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tune_probability": {
+   "t": "分岐確率の最小値/最大値と上昇速度を調整して、ジャンプの頻度を変えられます。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tune_branch_types": {
+   "t": "チェックボックスで特定の種類の分岐を許可または制限できます。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_loading_title": {
+   "t": "読み込みが遅いのはなぜ？",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_loading_decode": {
+   "t": "Jukeboxがすぐにジャンプできるよう、曲全体をデコードしてメモリに読み込む必要もあります。解析がキャッシュされていても、長い曲ほど時間がかかります。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_loading_screen_on": {
+   "t": "読み込みが終わるまで、画面をオンにしてアプリを開いたままにしておくのがおすすめです。デバイスがロックされているときやアプリがバックグラウンドにあるときは、読み込みが大幅に遅くなることがあります。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_playlists_title": {
+   "t": "プレイリストの使い方は？",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_intro": {
+   "t": "プレイリストを使うと、複数の曲をキューに追加して、再生画面から曲を切り替えられます。",
+   "src": "a",
+   "why": "Listen screen rendered as 再生画面; no screen label Listen exists in the Japanese UI strings."
+  },
+  "main/strings_faq.xml#faq_playlists_manage": {
+   "t": "再生画面のプレイリストアイコンをタップすると、曲の選択、削除、クリアができます。前へ/次へボタンでプレイリスト内を移動でき、プレイリストは自動的に保存されます。",
+   "src": "merged",
+   "why": "Uses クリア, the label of the playlist Clear button."
+  },
+  "main/strings_faq.xml#faq_licenses_title": {
+   "t": "オープンソースとライセンス",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_licenses_intro": {
+   "t": "Forever Jukeboxは、<a href=\"%1$s\">GNU AGPL v3.0</a>で提供される無料のオープンソースソフトウェアです。ソースコードの全体は<a href=\"%2$s\">GitHub</a>で公開されています。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_licenses_components": {
+   "t": "このアプリでは次のサードパーティ製コンポーネントを使用しています：",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_license_essentia": {
+   "t": "Essentia — デバイス上での音声解析（AGPLv3）。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_license_madmom": {
+   "t": "madmom-beats-port — ビートとダウンビートの検出（コードはBSD 2-Clause、一部にNumPy BSD 3-ClauseとlibmのMITを含む。同梱モデルはCC BY-NC-SA 4.0で非商用。このアプリは非商用で、広告や課金はありません）。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_license_speexdsp": {
+   "t": "SpeexDSP — 音声のリサンプリング（BSD 3-Clause）。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_licenses_notice": {
+   "t": "帰属表示とライセンスの全文は<a href=\"%1$s\">THIRD_PARTY_LICENSES.md</a>に記載されています。",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_entry_tracks_title": {
+   "t": "解析した曲",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_entry_tracks_body": {
+   "t": "解析した曲はすべてここに保存されます。タップするともう一度再生でき、長押しするとプレイリストに追加できます。",
+   "src": "a"
+  },
+  "main/strings_onboarding.xml#onboarding_entry_add_audio_title": {
+   "t": "曲を読み込む",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_entry_add_audio_body": {
+   "t": "「音声を追加」をタップして、このデバイスにある曲を選びます。アプリがビートを検出し、分岐しながら終わりなく続くバージョンを作ります。",
+   "src": "a"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_mode_title": {
+   "t": "再生モードを切り替える",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_mode_body": {
+   "t": "Jukeboxは似たビートの間をずっとジャンプし続けます。AutocanonizerやWub Machineはこのメニューから選べます。",
+   "src": "a"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_viz_title": {
+   "t": "ビジュアライザーを変更",
+   "src": "a"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_viz_body": {
+   "t": "ビートと分岐の表示方法を選べます。ビートをタップすると、その位置にジャンプして再生します。",
+   "src": "b"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_tools_title": {
+   "t": "曲のツール",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_playback_tools_body": {
+   "t": "読み込んだ曲に使えるツールです。",
+   "src": "qa-fix",
+   "why": "読み込んでいる曲 reads as \"the song that is loading now\" (back-translation: \"the song being loaded\"); the source means the song that is loaded. 読み込んだ曲 has only that sense."
+  },
+  "main/strings_onboarding.xml#onboarding_tools_tune_description": {
+   "t": "ジャンプの頻度や距離、どの分岐を使うか",
+   "src": "a",
+   "why": "Fragment after \"調整：\", like the English."
+  },
+  "main/strings_onboarding.xml#onboarding_tools_info_description": {
+   "t": "曲の長さと、解析で見つかったビートと分岐",
+   "src": "a",
+   "why": "Fragment after \"情報：\"."
+  },
+  "main/strings_onboarding.xml#onboarding_tools_export": {
+   "t": "エクスポート",
+   "src": "a",
+   "why": "Glossary: export = エクスポート (Android Contacts uses エクスポート)."
+  },
+  "main/strings_onboarding.xml#onboarding_tools_export_description": {
+   "t": "終わりなく続くバージョンを音声ファイルとして保存",
+   "src": "a"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_threshold_title": {
+   "t": "分岐の類似度",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_threshold_body": {
+   "t": "2つのビートがどれだけ似ていれば分岐するかを決めます。高くすると分岐が増え、低くすると特によく似たものだけが残ります。",
+   "src": "merged"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_min_jump_title": {
+   "t": "最小ジャンプ距離",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_min_jump_body": {
+   "t": "曲全体に対してこの割合より短い分岐を除外し、ジャンプがより遠くへ飛ぶようにします。",
+   "src": "b"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_branch_probability_title": {
+   "t": "分岐確率",
+   "src": "a"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_branch_probability_body": {
+   "t": "各分岐ポイントでジャンプする確率です。ジャンプ後は最小値から始まり、「分岐確率の上昇速度」に従って最大値まで上がります。",
+   "src": "a",
+   "why": "Quotes the slider label 分岐確率の上昇速度 exactly."
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_audio_modes_title": {
+   "t": "オーディオモード",
+   "src": "a=b"
+  },
+  "main/strings_onboarding.xml#onboarding_tuning_audio_modes_body": {
+   "t": "Nightcore、Vaporwave、8D Audioなど、再生中の曲にかけるエフェクトです。",
+   "src": "merged",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
+  },
+  "main/strings_playback.xml#playback_title_artist": {
+   "t": "%1$s — %2$s",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_tune": {
+   "t": "調整",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_export_audio": {
+   "t": "音声をエクスポート",
+   "src": "a"
+  },
+  "main/strings_playback.xml#playback_share": {
+   "t": "共有",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_visualization_label": {
+   "t": "ビジュアライザー：",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_select_visualization": {
+   "t": "選択",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_finish_track": {
+   "t": "曲を最後まで再生",
+   "src": "b"
+  },
+  "main/strings_playback.xml#playback_fullscreen": {
+   "t": "全画面表示",
+   "src": "a",
+   "why": "YouTube JP and Android use 全画面表示."
+  },
+  "main/strings_playback.xml#playback_exit_fullscreen": {
+   "t": "全画面表示を終了",
+   "src": "a"
+  },
+  "main/strings_playback.xml#play_delete_within_window": {
+   "t": "作成から30分以内なら削除できます",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#play_delete_expired": {
+   "t": "この曲はもう削除できません",
+   "src": "b"
+  },
+  "main/strings_playback.xml#play_track_deleted": {
+   "t": "曲を削除しました",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#play_report_title": {
+   "t": "曲を報告",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#play_share_link": {
+   "t": "Forever Jukeboxのリンクを共有",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#play_favorites_maximum": {
+   "t": "お気に入りの上限（%1$d件）に達しました。",
+   "src": "a"
+  },
+  "main/strings_playback.xml#play_favorite_tuning_updated": {
+   "t": "お気に入りの調整を更新しました",
+   "src": "a"
+  },
+  "main/strings_playback.xml#play_favorites_added": {
+   "t": "お気に入りに追加しました",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#play_export_saved": {
+   "t": "Musicフォルダに%1$sとして保存しました",
+   "src": "a",
+   "why": "Android shows the shared folder as Music on Japanese devices too."
+  },
+  "main/strings_playback.xml#play_status_no_track": {
+   "t": "曲が選択されていません。",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_saved": {
+   "t": "保存したプレイリスト",
+   "src": "a"
+  },
+  "main/strings_playback.xml#playlist_continue_listening": {
+   "t": "続きを再生：%1$s",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_previous": {
+   "t": "プレイリストの前の曲",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_next": {
+   "t": "プレイリストの次の曲",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_reorder": {
+   "t": "並べ替え",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_move_up": {
+   "t": "上へ移動",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_move_down": {
+   "t": "下へ移動",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_remove": {
+   "t": "プレイリストから削除",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playlist_clear_button": {
+   "t": "クリア",
+   "src": "a",
+   "why": "クリア is the usual clear-list button label."
+  },
+  "main/strings_playback.xml#cast_connected_to": {
+   "t": "%1$sに接続済み",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#cast_sending_to": {
+   "t": "%1$sに送信中…",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#cast_loading_on": {
+   "t": "%1$sで読み込み中…",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#cast_device_fallback": {
+   "t": "キャストデバイス",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#cast_choose_track": {
+   "t": "キャストを始める曲を選んでください。",
+   "src": "b"
+  },
+  "main/strings_playback.xml#loading_cancel_analysis": {
+   "t": "解析をキャンセル",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#loading_play_when_ready": {
+   "t": "準備ができたら再生",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#loading_retry": {
+   "t": "再試行",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_remix_position": {
+   "t": "リミックスの再生位置 %1$s、全体 %2$s",
+   "src": "a"
+  },
+  "main/strings_playback.xml#a11y_enable_option": {
+   "t": "%1$sを有効にする",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_disable_option": {
+   "t": "%1$sを無効にする",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_canon_positions": {
+   "t": "青の位置 %1$s、緑の位置 %2$s、全体 %3$s",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_file_too_large": {
+   "t": "この曲はサイズが大きすぎるため、キャストできません（%1$s超）。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_relay_unreachable": {
+   "t": "キャストリレーに接続できませんでした。接続を確認して、もう一度お試しください。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_relay_full": {
+   "t": "キャストリレーが一時的に混雑しています。しばらくしてからもう一度お試しください。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_source_unavailable": {
+   "t": "この曲の元ファイルにアクセスできなくなりました。「音声を追加」でファイルを選び直してください。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_pull_forbidden": {
+   "t": "キャストリレーがこのJukeboxサーバーを許可していません。アプリの設定を確認してください。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_start_failed": {
+   "t": "この曲のキャストを開始できませんでした。もう一度お試しください。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_preparing": {
+   "t": "キャストを準備中…",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_unavailable": {
+   "t": "キャストを利用できません",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_allow_nearby_devices": {
+   "t": "キャストするには、アプリのシステム設定で「付近のデバイス」を許可してください。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_button": {
+   "t": "キャスト",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_track_too_long_minutes@one": {
+   "t": "申し訳ありません。Chromecastのメモリ制限により、%1$d分を超える曲はキャストできません。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_track_too_long_minutes@other": {
+   "t": "申し訳ありません。Chromecastのメモリ制限により、%1$d分を超える曲はキャストできません。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_track_duration_unknown": {
+   "t": "申し訳ありません。読み込み前に曲の長さを確認できなかったため、この曲はキャストできません。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_analysis_invalid": {
+   "t": "申し訳ありません。この曲の解析データが無効なため、キャストできません。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#cast_device_unsupported": {
+   "t": "申し訳ありません。このChromecastデバイスはメモリの最小要件を満たしていません。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#cast_content_not_found": {
+   "t": "キャストするコンテンツを利用できなくなりました。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#error_no_beats_detected": {
+   "t": "この音声からビートやダウンビートを検出できませんでした。曲が無音か、はっきりしたリズムがない可能性があります。",
+   "src": "b"
+  },
+  "main/strings_policies.xml#error_analysis_engine": {
+   "t": "解析エンジンで問題が発生しました。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_youtube_unavailable": {
+   "t": "この動画はYouTubeで利用できません。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_download_unavailable": {
+   "t": "動画データをダウンロードできません。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_youtube_age_restricted": {
+   "t": "年齢制限のため、YouTubeからの取得に失敗しました。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_youtube_live": {
+   "t": "YouTubeのライブ動画には対応していません。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#error_analysis_missing": {
+   "t": "解析データがありません",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_title": {
+   "t": "Jukeboxの音声をエクスポート",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_title_wub_machine": {
+   "t": "Wub Machineのリミックスをエクスポート",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#export_progress": {
+   "t": "音声をエクスポート中（%1$d%%）",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_keeps_running": {
+   "t": "このダイアログを閉じても、エクスポートは続行されます。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_whole_remix_note": {
+   "t": "リミックス全体を再生されるとおりにエクスポートします。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_saves_m4a": {
+   "t": "M4AファイルをMusicフォルダに保存します。",
+   "src": "a",
+   "why": "Same folder name as play_export_saved."
+  },
+  "main/strings_policies.xml#export_duration_seconds": {
+   "t": "エクスポートの長さ（秒）",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_cancel": {
+   "t": "エクスポートをキャンセル",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_action": {
+   "t": "音声をエクスポート",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_analysis_unavailable": {
+   "t": "曲の解析データがないため、エクスポートできません。",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#export_analysis_not_cached": {
+   "t": "曲の解析データがキャッシュに残っていません。エクスポートするには曲を再読み込みしてください。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_audio_not_ready": {
+   "t": "再生用の音声がまだ準備できていません。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_format_unsupported": {
+   "t": "この曲の音声形式はエクスポートできません。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#export_wub_machine_not_ready": {
+   "t": "Wub Machineのリミックスはまだ準備できていません。",
+   "src": "merged"
+  },
+  "main/strings_policies.xml#export_failed": {
+   "t": "音声のエクスポートに失敗しました。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#favorites_sync_disabled": {
+   "t": "お気に入りの同期は無効になっています。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#favorites_create_or_enter_code": {
+   "t": "先に同期コードを作成または入力してください。",
+   "src": "b"
+  },
+  "main/strings_policies.xml#favorites_sync_failed": {
+   "t": "お気に入りの同期に失敗しました。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#favorites_refreshed": {
+   "t": "お気に入りを更新しました。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#favorites_base_url_required": {
+   "t": "APIベースURLは必須です。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#favorites_synced": {
+   "t": "お気に入りを同期しました。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#favorites_add": {
+   "t": "お気に入りに追加",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#favorites_update_saved_tuning": {
+   "t": "保存した調整を更新",
+   "src": "a"
+  },
+  "main/strings_policies.xml#favorites_remove": {
+   "t": "お気に入りから削除",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#upload_unsupported_type": {
+   "t": "非対応のファイル形式です。対応形式：%1$s。",
+   "src": "a"
+  },
+  "main/strings_policies.xml#upload_file_too_large": {
+   "t": "このファイルはこのサーバーには大きすぎます。",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#playback_play": {
+   "t": "再生",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#playback_pause": {
+   "t": "一時停止",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#playback_resume": {
+   "t": "再開",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#playback_listen_time_line": {
+   "t": "再生時間：%1$s",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#playback_listen_time_beats_line": {
+   "t": "再生時間：%1$s - 再生ビート数：%2$d",
+   "src": "merged",
+   "why": "The count is beats played (comment), so 再生ビート数, unlike ビート総数 in the info dialog."
+  },
+  "main/strings_viewmodel.xml#toast_tap_back_to_exit": {
+   "t": "もう一度「戻る」を押すと終了します",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#toast_wait_for_loading": {
+   "t": "現在の曲の読み込みが終わるまでお待ちください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_playback_preparing_swing": {
+   "t": "Swingモードを準備中…",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
+  },
+  "main/strings_viewmodel.xml#toast_playback_swing_failed": {
+   "t": "Swingモードに失敗しました。通常モードで再生します。",
+   "src": "a=b",
+   "why": "Developer decision 2026-12-02: audio mode names stay English in every language."
+  },
+  "main/strings_viewmodel.xml#toast_playback_preparing_wub_machine": {
+   "t": "Wub Machineのリミックスを作成中…",
+   "src": "b"
+  },
+  "main/strings_viewmodel.xml#toast_loading_samples": {
+   "t": "サンプルを読み込み中…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_select_track_first": {
+   "t": "再生する前に曲を選んでください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_set_base_url_first": {
+   "t": "先にベースURLを設定してください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_nothing_to_retry": {
+   "t": "再試行するものはありません。",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#toast_report_reported": {
+   "t": "曲を報告しました",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_report_failed": {
+   "t": "曲を報告できませんでした",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_feedback_sent": {
+   "t": "フィードバックを送信しました。ありがとうございます！",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_feedback_failed": {
+   "t": "フィードバックを送信できませんでした。接続を確認して、もう一度お試しください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#playlist_load_track_first": {
+   "t": "プレイリストを始める前に曲を読み込んでください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#playlist_already_added": {
+   "t": "すでにプレイリストに入っています。",
+   "src": "b"
+  },
+  "main/strings_viewmodel.xml#playlist_added": {
+   "t": "プレイリストに追加しました。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#playlist_full": {
+   "t": "プレイリストがいっぱいです。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#upload_uploading": {
+   "t": "アップロード中…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#upload_too_large": {
+   "t": "このファイルはサーバーのアップロード上限（%1$s）を超えています。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#status_fetching_audio": {
+   "t": "音声を取得中…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#status_restoring_track": {
+   "t": "曲を復元中…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#status_resuming_load": {
+   "t": "読み込みを再開中…",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_enter_supported_link": {
+   "t": "YouTube、SoundCloud、Bandcampのリンクを入力してください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_audio_unavailable": {
+   "t": "音声を利用できません。曲を再読み込みしてください。",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#error_analysis_unavailable": {
+   "t": "解析データを利用できません。曲を再読み込みしてください。",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#error_analysis_interrupted": {
+   "t": "解析が中断されました。もう一度お試しください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_playback_failed": {
+   "t": "再生に失敗しました。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_autocanonizer_not_ready": {
+   "t": "Autocanonizerの準備ができていません。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#error_output_device_unavailable": {
+   "t": "再生に失敗しました：オーディオ出力が応答していません。Bluetoothデバイスをお使いの場合は、再接続するか、別の出力に切り替えてみてください。",
+   "src": "merged"
+  },
+  "main/strings_viewmodel.xml#error_network": {
+   "t": "ネットワークエラーが発生しました。",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#error_search_max_track_length": {
+   "t": "このサーバーで扱える曲の長さは最大%1$s分です。",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#error_track_too_long": {
+   "t": "この曲はサーバーで許可されている最大の長さを超えています。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#cast_track_too_long": {
+   "t": "Chromecastのメモリ制限により、この曲はキャストできません。",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#cast_connect_first": {
+   "t": "先にキャストデバイスに接続してください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#cast_queue_failed": {
+   "t": "この曲をキャストのキューに追加できませんでした。",
+   "src": "b"
+  },
+  "main/strings_viewmodel.xml#share_needs_server_mode": {
+   "t": "曲を追加するには、サーバーモードに切り替えてください。",
+   "src": "a"
+  },
+  "main/strings_viewmodel.xml#share_no_server": {
+   "t": "先にForever Jukeboxサーバーを設定してください。",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#share_unsupported": {
+   "t": "YouTube、SoundCloud、Bandcampのリンクを共有してください。",
+   "src": "a=b"
+  },
+  "full/strings_faq_full.xml#faq_what_body": {
+   "t": "Forever Jukeboxは、Paul Lamereの<a href=\"%1$s\">Infinite Jukebox</a>と<a href=\"%2$s\">Autocanonizer</a>をオープンソースで現代によみがえらせたもので、<a href=\"%3$s\">Creighton Linza</a>がゼロから作り直しました。どんな曲からでも、永遠に変化し続けるバージョンを生み出します。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_what_full_build": {
+   "t": "フル版では、このデバイスだけでローカルに動作させることも、Forever Jukeboxサーバーに接続して検索やサーバー経由の曲の読み込みを使うこともできます。",
+   "src": "a",
+   "why": "フル版 is the plain word for the full build."
+  },
+  "full/strings_faq_full.xml#faq_how_engine_body": {
+   "t": "音声はForever Jukebox解析エンジンで処理されます。このエンジンはビート、セグメント、関連する特徴を抽出し、Spotifyの旧Echo Nest解析（現在は廃止）に近い結果を出します。これらの特徴をもとに、フロントエンドでビートに同期した再生を行います。プレイヤーはビートごとに、音色、音量、セグメントの長さ、ビートの位置に基づいて、曲の中で音の似た別の位置へジャンプすることがあります。ビジュアライザーは、各ビートからのジャンプ候補の経路を表示します。",
+   "src": "merged",
+   "why": "Approximates rendered as 近い結果を出す; 再現 overclaims and 近似 is technical."
+  },
+  "full/strings_faq_full.xml#faq_loading_analyze": {
+   "t": "再生する前に、曲をローカルまたはサーバーで解析する必要があります。",
+   "src": "a=b"
+  },
+  "full/strings_faq_full.xml#faq_playlists_add": {
+   "t": "まず曲を読み込み、別の曲を長押しするとプレイリストに追加できます。短くタップした場合は、これまでどおりその曲に切り替えて読み込みを開始します。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_favorites_title": {
+   "t": "お気に入りの使い方は？",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_star": {
+   "t": "曲の星アイコンをタップすると、お気に入りに追加または削除でき、このデバイスに保存されます。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_favorites_sync": {
+   "t": "サーバーモードでは、サーバーで同期が有効になっていれば、お気に入りの同期メニューの同期コードを使って、デバイス間でお気に入りを同期することもできます。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_favorites_tuning_saved": {
+   "t": "曲をお気に入りに追加すると調整も保存されるので、次に読み込んだときに選んだ値が復元されます。",
+   "src": "merged",
+   "why": "設定 is kept for Settings, so parameters = 値."
+  },
+  "main/strings_faq.xml#faq_favorites_reset_tuning": {
+   "t": "調整パネルの「リセット」で、デフォルトの調整に戻せます（変更を保存するには、もう一度お気に入りに追加する必要があります）。",
+   "src": "a"
+  },
+  "full/strings_faq_full.xml#faq_license_apache": {
+   "t": "Oboe、AndroidX/Jetpack Compose、OkHttp、Coil、kotlinx、Google Cast、Firebaseのクラッシュレポートとアナリティクス（Apache-2.0）。",
+   "src": "a",
+   "why": "Google JP product wording is アナリティクス."
+  },
+  "full/strings_full.xml#app_mode_local": {
+   "t": "ローカル",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#app_mode_server": {
+   "t": "サーバー",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_placeholder": {
+   "t": "アーティスト名または曲名で検索",
+   "src": "a"
+  },
+  "full/strings_full.xml#search_spotify_searching": {
+   "t": "Spotifyを検索中…",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_hint_step1": {
+   "t": "ステップ1：Spotifyで曲を探します。",
+   "src": "a"
+  },
+  "full/strings_full.xml#search_youtube_searching": {
+   "t": "YouTubeを検索中…",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_hint_step2": {
+   "t": "ステップ2：YouTubeで最も近い結果を選びます。",
+   "src": "a"
+  },
+  "full/strings_full.xml#search_youtube_thumbnail": {
+   "t": "YouTubeのサムネイル",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_preview_youtube": {
+   "t": "YouTubeのプレビューを開く",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_use_result": {
+   "t": "この結果を使用",
+   "src": "a"
+  },
+  "full/strings_full.xml#search_open_youtube": {
+   "t": "YouTubeで開く",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#search_youtube_preview": {
+   "t": "YouTubeプレビュー",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#upload_by_url": {
+   "t": "URLから",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#upload_url_label": {
+   "t": "YouTube、SoundCloud、Bandcampのリンク",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#upload_add_by_link": {
+   "t": "リンクで追加",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#upload_by_file": {
+   "t": "音声ファイルから",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#upload_audio": {
+   "t": "音声をアップロード",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_all_time": {
+   "t": "全期間",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_trending": {
+   "t": "急上昇",
+   "src": "a=b",
+   "why": "YouTube JP uses 急上昇."
+  },
+  "full/strings_full.xml#top_tracks_recents": {
+   "t": "最近",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_top": {
+   "t": "トップ%1$d",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_empty_top": {
+   "t": "再生履歴はまだありません。",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_empty_trending": {
+   "t": "急上昇中の曲はまだありません。",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#top_tracks_empty_recent": {
+   "t": "最近再生した曲はまだありません。",
+   "src": "a"
+  },
+  "full/strings_full.xml#favorites_sync": {
+   "t": "お気に入りの同期",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_sync_title": {
+   "t": "お気に入りの同期",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_view_code": {
+   "t": "同期コードを表示",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_create_code": {
+   "t": "同期コードを作成",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_create_new_code": {
+   "t": "新しい同期コードを作成",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_enter_code": {
+   "t": "同期コードを入力",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_create_hint": {
+   "t": "同期コードを作成すると、デバイス間でお気に入りを共有できます。",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_share_hint": {
+   "t": "別のデバイスでこのコードを入力すると同期できます。",
+   "src": "a"
+  },
+  "full/strings_full.xml#favorites_enter_hint": {
+   "t": "3つの単語からなる同期コードを入力して、お気に入りを取得します。",
+   "src": "a"
+  },
+  "full/strings_full.xml#favorites_enter_code_first": {
+   "t": "先に同期コードを入力してください。",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_sync_action": {
+   "t": "お気に入りを同期",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_replace_title": {
+   "t": "お気に入りを置き換えますか？",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_replace_confirm": {
+   "t": "このデバイスのお気に入りを、同期したリストで置き換えますか？",
+   "src": "a"
+  },
+  "full/strings_full.xml#favorites_replace_action": {
+   "t": "置き換える",
+   "src": "a",
+   "why": "JP dialogs name the action on the confirm button; 確認 reads as \"check\"."
+  },
+  "full/strings_full.xml#favorites_updated": {
+   "t": "お気に入りを更新しました。",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_loading": {
+   "t": "お気に入りを読み込み中…",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_none": {
+   "t": "お気に入りはまだありません。",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_search_placeholder": {
+   "t": "お気に入りを検索",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_clear_search": {
+   "t": "お気に入りの検索をクリア",
+   "src": "a"
+  },
+  "full/strings_full.xml#favorites_none_matching": {
+   "t": "「%1$s」に一致するお気に入りはありません。",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_custom_tuning": {
+   "t": "カスタム調整",
+   "src": "a"
+  },
+  "full/strings_full.xml#upload_tab": {
+   "t": "アップロード",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_title": {
+   "t": "お気に入り",
+   "src": "a=b"
+  },
+  "play/strings_faq_play.xml#faq_what_body": {
+   "t": "Forever Jukeboxは、Paul Lamereの<a href=\"%1$s\">Infinite Jukebox</a>と<a href=\"%2$s\">Autocanonizer</a>をオープンソースで現代によみがえらせたもので、<a href=\"%3$s\">Creighton Linza</a>がゼロから作り直しました。このビルドはデバイス上でのローカル再生に特化しており、デバイス内の対応する音声ファイルから、永遠に変化し続けるバージョンを生み出します。",
+   "src": "a"
+  },
+  "play/strings_faq_play.xml#faq_how_engine_body": {
+   "t": "音声はこのデバイス上で、Forever Jukebox解析エンジンによって処理されます。このエンジンはビート、セグメント、関連する特徴を抽出し、Spotifyの旧Echo Nest解析（現在は廃止）に近い結果を出します。これらの特徴をもとに、ビートに合わせた再生を行います。プレイヤーはビートごとに、音色、音量、セグメントの長さ、ビートの位置に基づいて、曲の中で音の似た別の位置へジャンプすることがあります。ビジュアライザーは、各ビートからのジャンプ候補の経路を表示します。",
+   "src": "merged",
+   "why": "Same wording as the full-build engine text."
+  },
+  "play/strings_faq_play.xml#faq_loading_analyze": {
+   "t": "再生する前に、このデバイスで曲をローカルに解析する必要があります。",
+   "src": "a"
+  },
+  "play/strings_faq_play.xml#faq_playlists_add": {
+   "t": "まず曲を読み込み、キャッシュ済みの別の曲を長押しするとプレイリストに追加できます。短くタップした場合は、これまでどおりその曲に切り替えて読み込みを開始します。",
+   "src": "a"
+  },
+  "play/strings_faq_play.xml#faq_license_apache": {
+   "t": "Oboe、AndroidX/Jetpack Compose、OkHttp、kotlinx、Google Cast、Firebaseのクラッシュレポートとアナリティクス（Apache-2.0）。",
+   "src": "a"
+  },
+  "play/strings_play.xml#play_onboarding_step_counter": {
+   "t": "ステップ %1$d/%2$d",
+   "src": "a=b",
+   "why": "Japanese has no letter case."
+  },
+  "play/strings_play.xml#play_onboarding_skip_tour": {
+   "t": "ツアーをスキップ",
+   "src": "a=b"
+  },
+  "play/strings_play.xml#play_onboarding_got_it": {
+   "t": "OK",
+   "src": "a",
+   "why": "Google JP apps use OK for Got it."
+  },
+  "play/strings_play.xml#play_onboarding_next": {
+   "t": "次へ",
+   "src": "a=b"
+  },
+  "play/strings_play.xml#play_onboarding_callout_line": {
+   "t": "%1$s：%2$s",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#settings_language": {
+   "t": "言語",
+   "src": "own",
+   "why": "Android JP Settings label."
+  },
+  "main/strings_dialogs.xml#settings_language_system": {
+   "t": "システムのデフォルト",
+   "src": "own",
+   "why": "Android JP per-app language picker wording."
+  },
+  "main/strings_core.xml#sleep_timer_minutes": {
+   "t": "%1$d分",
+   "src": "a=b"
+  },
+  "main/strings_policies.xml#export_duration_range": {
+   "t": "%1$d～%2$d秒の範囲で入力してください",
+   "src": "merged"
+  },
+  "full/strings_full.xml#top_tracks_recent": {
+   "t": "最近再生した%1$d曲",
+   "src": "a=b"
+  }
+ }
+}

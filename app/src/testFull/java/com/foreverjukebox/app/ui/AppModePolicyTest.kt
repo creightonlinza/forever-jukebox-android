@@ -293,11 +293,11 @@ class AppModePolicyTest {
             playback = PlaybackState(
                 jukeboxAudioMode = JukeboxAudioMode.Nightcore,
                 analysisInFlight = true,
-                analysisMessage = "Processing audio",
+                analysisMessage = UiText.Raw("Processing audio"),
                 audioLoading = true,
                 audioLoaded = true,
                 analysisLoaded = true,
-                playTitle = "Song"
+                hasDisplayTitle = true
             ),
             tuning = TuningState(threshold = 80, justBackwards = true)
         )

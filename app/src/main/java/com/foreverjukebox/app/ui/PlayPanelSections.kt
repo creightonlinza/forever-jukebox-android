@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.ui
 
+import androidx.compose.ui.res.stringResource
+import com.foreverjukebox.app.R
 import androidx.compose.runtime.key
 import com.foreverjukebox.app.ui.loading.LiveLoading
 import com.foreverjukebox.app.ui.loading.LoadingProgress
@@ -135,7 +137,7 @@ private fun PlaybackHeaderRow(
                         } else {
                             Icon(
                                 Icons.Outlined.Delete,
-                                contentDescription = "Delete within 30 minutes of creation",
+                                contentDescription = stringResource(R.string.play_delete_within_window),
                                 tint = themeTokens.danger,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -148,7 +150,7 @@ private fun PlaybackHeaderRow(
                     ) {
                         Icon(
                             Icons.Outlined.Flag,
-                            contentDescription = "Report track",
+                            contentDescription = stringResource(R.string.play_report_title),
                             tint = themeTokens.danger,
                             modifier = Modifier.size(20.dp)
                         )
@@ -163,7 +165,7 @@ private fun PlaybackHeaderRow(
                     ) {
                         Icon(
                             Icons.Outlined.Tune,
-                            contentDescription = "Tune",
+                            contentDescription = stringResource(R.string.playback_tune),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(20.dp)
                         )
@@ -176,7 +178,7 @@ private fun PlaybackHeaderRow(
                     ) {
                         Icon(
                             Icons.Outlined.Info,
-                            contentDescription = "Info",
+                            contentDescription = stringResource(R.string.common_info),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(20.dp)
                         )
@@ -191,7 +193,7 @@ private fun PlaybackHeaderRow(
                     ) {
                         Icon(
                             Icons.Outlined.FileDownload,
-                            contentDescription = "Export audio",
+                            contentDescription = stringResource(R.string.playback_export_audio),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(20.dp)
                         )
@@ -204,7 +206,7 @@ private fun PlaybackHeaderRow(
                     ) {
                         Icon(
                             Icons.Outlined.Share,
-                            contentDescription = "Share",
+                            contentDescription = stringResource(R.string.playback_share),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(20.dp)
                         )
@@ -228,9 +230,11 @@ private fun PlaybackHeaderRow(
                                     } else {
                                         Icons.Outlined.StarBorder
                                     },
-                                    contentDescription = favoriteActionContentDescription(
-                                        isFavorite = isFavorite,
-                                        hasTuningDrift = hasTuningDrift
+                                    contentDescription = stringResource(
+                                        favoriteActionContentDescription(
+                                            isFavorite = isFavorite,
+                                            hasTuningDrift = hasTuningDrift
+                                        )
                                     ),
                                     tint = themeTokens.beatFill,
                                     modifier = Modifier.size(20.dp)
@@ -294,7 +298,8 @@ internal fun ColumnScope.CastListenScreen(
         shouldShowReportTrackAction(appMode, playback, adminKey, allowTrackReports)
     val themeTokens = LocalThemeTokens.current
     var showVizMenu by remember(playback.activeVizIndex) { mutableStateOf(false) }
-    val castLabel = playback.castDeviceName?.let { "Connected to $it" } ?: "Connected to cast device"
+    val castDeviceName = playback.castDeviceName ?: stringResource(R.string.cast_device_fallback)
+    val castLabel = stringResource(R.string.cast_connected_to, castDeviceName)
 
     Column(
         modifier = Modifier
@@ -354,13 +359,13 @@ internal fun ColumnScope.CastListenScreen(
                 )
                 when (castStatus) {
                     is CastScreenStatus.Failed -> LoadingFailedStatus(
-                        message = castStatus.message,
+                        message = castStatus.message.resolve(),
                         onRetry = if (castStatus.canRetry) onRetryCastLoad else null
                     )
                     is CastScreenStatus.Analyzing -> {
                         LoadingProgressIndicator(
                             progress = castStatus.progress,
-                            label = castStatus.message,
+                            label = castStatus.message.resolve(),
                             showCancel = castStatus.showCancel,
                             onCancel = onCancelAnalysis
                         )
@@ -368,11 +373,11 @@ internal fun ColumnScope.CastListenScreen(
                     }
                     is CastScreenStatus.Uploading -> LoadingProgressIndicator(
                         progress = castStatus.percent,
-                        label = "Sending to ${playback.castDeviceName ?: "cast device"}…"
+                        label = stringResource(R.string.cast_sending_to, castDeviceName)
                     )
                     CastScreenStatus.WaitingForReceiver -> LoadingProgressIndicator(
                         progress = null,
-                        label = "Loading on ${playback.castDeviceName ?: "cast device"}…"
+                        label = stringResource(R.string.cast_loading_on, castDeviceName)
                     )
                     null -> CastIdleContent(
                         hasCastTrack = hasCastTrack,
@@ -427,7 +432,12 @@ internal fun ResumeShortcutsRow(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Saved Playlist", style = MaterialTheme.typography.labelSmall)
+                Text(
+                    stringResource(R.string.playlist_saved),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
         if (resumeTitle != null) {
@@ -448,7 +458,7 @@ internal fun ResumeShortcutsRow(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    "Continue listening: $resumeTitle",
+                    stringResource(R.string.playlist_continue_listening, resumeTitle),
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -461,9 +471,8 @@ internal fun ResumeShortcutsRow(
 @Composable
 private fun CastStatusTrackLine(playback: PlaybackState) {
     val title = playback.trackTitle?.trim()?.takeIf { it.isNotBlank() } ?: return
-    val artist = playback.trackArtist?.trim()?.takeIf { it.isNotBlank() }
     Text(
-        text = if (artist == null) title else "$title - $artist",
+        text = titleWithArtist(title, playback.trackArtist?.trim()),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onBackground,
         maxLines = 1,
@@ -491,7 +500,7 @@ private fun CastIdleContent(
 ) {
     if (!hasCastTrack) {
         Text(
-            text = "Choose a track to start casting.",
+            text = stringResource(R.string.cast_choose_track),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)
         )
@@ -509,9 +518,11 @@ private fun CastIdleContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Visualization:",
+                text = stringResource(R.string.playback_visualization_label),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaterialTheme.colorScheme.onBackground,
+                // Measured after the picker, so a long label wraps and the picker stays whole.
+                modifier = Modifier.weight(1f, fill = false)
             )
             Box {
                 OutlinedButton(
@@ -523,7 +534,8 @@ private fun CastIdleContent(
                     modifier = Modifier.height(SmallButtonHeight)
                 ) {
                     Text(
-                        text = vizLabels.getOrNull(playback.activeVizIndex) ?: "Select",
+                        text = vizLabels.getOrNull(playback.activeVizIndex)
+                            ?: stringResource(R.string.playback_select_visualization),
                         style = MaterialTheme.typography.labelSmall
                     )
                     Icon(
@@ -558,7 +570,7 @@ private fun CastIdleContent(
         ) {
             Icon(
                 Icons.AutoMirrored.Outlined.QueueMusic,
-                contentDescription = "Playlist",
+                contentDescription = stringResource(R.string.common_playlist),
                 tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(20.dp)
             )
@@ -822,7 +834,7 @@ private fun BoxScope.LocalPlaybackModeMenu(
                     .onboardingTarget(OnboardingTarget.PlaybackMode, SmallPillVisualSize)
             ) {
                 Text(
-                    text = playMode.label,
+                    text = stringResource(playMode.label),
                     style = MaterialTheme.typography.labelSmall
                 )
                 Icon(
@@ -837,7 +849,7 @@ private fun BoxScope.LocalPlaybackModeMenu(
             ) {
                 playModeMenuOrder.forEach { mode ->
                     DropdownMenuItem(
-                        text = { Text(mode.label) },
+                        text = { Text(stringResource(mode.label)) },
                         onClick = {
                             onSetPlaybackMode(mode)
                             onShowModeMenu(false)
@@ -863,7 +875,7 @@ private fun BoxScope.LocalVisualizationTopEndControls(
         PlaybackMode.Autocanonizer -> {
             VisualizationCheckboxControl(
                 checked = playback.canonizerFinishOutSong,
-                label = "Finish out the track",
+                label = stringResource(R.string.playback_finish_track),
                 onToggle = { onSetCanonizerFinishOutSong(!playback.canonizerFinishOutSong) },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -874,7 +886,7 @@ private fun BoxScope.LocalVisualizationTopEndControls(
         PlaybackMode.WubMachine -> {
             VisualizationCheckboxControl(
                 checked = playback.wubMachine.loop,
-                label = WUB_MACHINE_LOOP_LABEL,
+                label = stringResource(R.string.playback_loop_track),
                 onToggle = { onSetWubMachineLoop(!playback.wubMachine.loop) },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -900,7 +912,7 @@ private fun BoxScope.LocalVisualizationTopEndControls(
                 .onboardingTarget(OnboardingTarget.VisualizationPicker, SmallPillVisualSize)
         ) {
             Text(
-                vizLabels.getOrNull(playback.activeVizIndex) ?: "Select",
+                vizLabels.getOrNull(playback.activeVizIndex) ?: stringResource(R.string.playback_select_visualization),
                 style = MaterialTheme.typography.labelSmall
             )
             Icon(
@@ -948,7 +960,7 @@ private fun BoxScope.LocalVisualizationBottomControls(
             ) {
                 Icon(
                     Icons.AutoMirrored.Outlined.QueueMusic,
-                    contentDescription = "Playlist",
+                    contentDescription = stringResource(R.string.common_playlist),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -959,7 +971,7 @@ private fun BoxScope.LocalVisualizationBottomControls(
         ) {
             Icon(
                 Icons.Default.Fullscreen,
-                contentDescription = "Fullscreen",
+                contentDescription = stringResource(R.string.playback_fullscreen),
                 tint = MaterialTheme.colorScheme.onSurface
             )
         }
@@ -979,11 +991,10 @@ private fun WubMachineCursorTimeRow(state: WubMachineUiState) {
     val position = formatCursorTime(state.positionSeconds)
     val total = formatCursorTime(state.durationSeconds)
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val description = stringResource(R.string.a11y_remix_position, position, total)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.semantics {
-            contentDescription = "Remix position $position, total $total"
-        }
+        modifier = Modifier.semantics { contentDescription = description }
     ) {
         Text(position, color = MaterialTheme.colorScheme.onBackground)
         Text("/", color = mutedColor)
@@ -1000,8 +1011,10 @@ internal fun VisualizationCheckboxControl(
     modifier: Modifier = Modifier
 ) {
     val themeTokens = LocalThemeTokens.current
+    // At most half the overlay width, so a long label wraps before it reaches the mode picker on the left.
     Row(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(0.5f),
+        horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
         SquareIconButton(
@@ -1010,7 +1023,10 @@ internal fun VisualizationCheckboxControl(
         ) {
             Icon(
                 imageVector = if (checked) Icons.Filled.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
-                contentDescription = if (checked) "Disable $label" else "Enable $label",
+                contentDescription = stringResource(
+                    if (checked) R.string.a11y_disable_option else R.string.a11y_enable_option,
+                    label
+                ),
                 tint = themeTokens.accent,
                 modifier = Modifier.size(20.dp)
             )
@@ -1030,13 +1046,11 @@ private fun AutocanonizerCursorTimeRow(state: AutocanonizerUiState) {
     val otherTime = formatCursorTime(state.otherSeconds)
     val totalTime = formatCursorTime(state.trackDurationSeconds)
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val description = stringResource(R.string.a11y_canon_positions, mainTime, otherTime, totalTime)
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.semantics {
-            contentDescription =
-                "Blue position $mainTime, green position $otherTime, total $totalTime"
-        }
+        modifier = Modifier.semantics { contentDescription = description }
     ) {
         Text(mainTime, color = tokens.canonMain)
         Text("–", color = mutedColor)
@@ -1064,7 +1078,7 @@ internal fun resolveListenContentMode(playback: PlaybackState): ListenContentMod
         !playback.analysisInFlight &&
             !playback.analysisCalculating &&
             !playback.audioLoading &&
-            playback.analysisErrorMessage.isNullOrBlank() -> ListenContentMode.Empty
+            playback.analysisErrorMessage == null -> ListenContentMode.Empty
         else -> ListenContentMode.None
     }
 }
@@ -1092,7 +1106,7 @@ internal fun LoadingProgressIndicator(
         }
         if (progress != null) {
             Text(
-                text = "${progress}%",
+                text = formatPercent(progress),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -1105,18 +1119,12 @@ internal fun LoadingProgressIndicator(
             )
         }
         if (showCancel) {
-            OutlinedButton(
-                onClick = onCancel,
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .height(SmallButtonHeight)
-            ) {
-                Text("Cancel Analysis", style = MaterialTheme.typography.labelSmall)
-            }
+            SmallPillButton(
+                label = stringResource(R.string.loading_cancel_analysis),
+                outlined = true,
+                modifier = Modifier.padding(top = 8.dp),
+                onClick = onCancel
+            )
         }
     }
 }
@@ -1134,13 +1142,7 @@ internal fun LoadingStatus(
     showCancel: Boolean = false,
     onCancel: () -> Unit = {}
 ) {
-    val displayTitle = trackTitle?.trim()?.takeIf { it.isNotBlank() }
-    val displayArtist = trackArtist?.trim()?.takeIf { it.isNotBlank() }
-    val trackLine = when {
-        displayTitle == null -> null
-        displayArtist == null -> displayTitle
-        else -> "$displayTitle - $displayArtist"
-    }
+    val trackLine = trackTitle?.trim()?.takeIf { it.isNotBlank() }?.let { titleWithArtist(it, trackArtist?.trim()) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1159,25 +1161,19 @@ internal fun LoadingStatus(
                     onCheckedChange = onPlayAfterLoadedChange
                 )
                 Text(
-                    text = "Play when ready",
+                    text = stringResource(R.string.loading_play_when_ready),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
         if (showCancel) {
-            OutlinedButton(
-                onClick = onCancel,
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier
-                    .padding(top = 12.dp)
-                    .height(SmallButtonHeight)
-            ) {
-                Text("Cancel", style = MaterialTheme.typography.labelSmall)
-            }
+            SmallPillButton(
+                label = stringResource(R.string.common_cancel),
+                outlined = true,
+                modifier = Modifier.padding(top = 12.dp),
+                onClick = onCancel
+            )
         }
     }
 }

@@ -21,9 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 
 @Composable
@@ -58,13 +61,13 @@ fun AppModeSliderToggle(
             horizontalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             AppModeSegment(
-                label = "Local",
+                label = stringResource(R.string.app_mode_local),
                 selected = selectedMode == AppMode.Local,
                 onClick = { onModeChange(AppMode.Local) },
                 modifier = Modifier.weight(1f)
             )
             AppModeSegment(
-                label = "Server",
+                label = stringResource(R.string.app_mode_server),
                 selected = selectedMode == AppMode.Server,
                 onClick = { onModeChange(AppMode.Server) },
                 modifier = Modifier.weight(1f)
@@ -92,7 +95,10 @@ private fun AppModeSegment(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
-            color = if (selected) selectedColor else unselectedColor
+            color = if (selected) selectedColor else unselectedColor,
+            // The track has a fixed height, so the label keeps one line.
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

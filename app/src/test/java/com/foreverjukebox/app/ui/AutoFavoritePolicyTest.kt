@@ -168,10 +168,10 @@ class AutoFavoritePolicyTest {
     }
 
     @Test
-    fun fallsBackToUntitledTitleAndBlankArtist() {
+    fun keepsBlankTitleAndArtistBlank() {
         val favorite = autoFavorite(loadedState(trackTitle = "  ", trackArtist = null))
 
-        assertEquals("Untitled", favorite?.title)
+        assertEquals("", favorite?.title)
         assertEquals("", favorite?.artist)
     }
 }

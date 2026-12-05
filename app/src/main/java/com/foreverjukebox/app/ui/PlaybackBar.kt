@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /**
@@ -60,12 +62,12 @@ fun PlaybackBar(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             AutoMarqueeText(
-                text = nowPlayingLine(playback),
+                text = nowPlayingLine(playback).resolve(),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth()
             )
-            val summaryLine = playbackSummaryLine(playback)
+            val summaryLine = playbackSummaryLine(playback)?.resolve()
             if (summaryLine != null) {
                 Text(
                     text = summaryLine,
@@ -83,7 +85,7 @@ fun PlaybackBar(
                 ) {
                     Icon(
                         Icons.Filled.SkipPrevious,
-                        contentDescription = "Previous playlist track",
+                        contentDescription = stringResource(R.string.playlist_previous),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -94,7 +96,7 @@ fun PlaybackBar(
             ) {
                 Icon(
                     imageVector = if (playback.isRunning) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    contentDescription = playbackTransportContentDescription(playback),
+                    contentDescription = stringResource(playbackTransportContentDescription(playback)),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -105,7 +107,7 @@ fun PlaybackBar(
                 ) {
                     Icon(
                         Icons.Filled.SkipNext,
-                        contentDescription = "Next playlist track",
+                        contentDescription = stringResource(R.string.playlist_next),
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }

@@ -1,0 +1,24 @@
+<resources>
+    <string name="common_close">Fechar</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_ok">OK</string>
+    <string name="common_delete">Excluir</string>
+    <string name="common_reset">Redefinir</string>
+    <string name="common_apply">Aplicar</string>
+    <string name="common_set">Definir</string>
+    <string name="common_search">Pesquisar</string>
+    <string name="common_faq">Dúvidas</string>
+    <string name="common_settings">Configurações</string>
+    <string name="common_info">Informações</string>
+    <string name="common_playlist">Playlist</string>
+    <string name="common_title">Título</string>
+    <string name="common_artist">Artista</string>
+    <string name="common_error">Erro</string>
+    <string name="common_unknown">Desconhecido</string>
+    <string name="common_light">Claro</string>
+    <string name="common_dark">Escuro</string>
+    <string name="common_casting_unavailable">A transmissão não está disponível no momento.</string>
+    <string name="common_favorites_removed">Removida dos Favoritos</string>
+    <string name="common_link_not_allowed">Este servidor não permite adicionar faixas por link.</string>
+    <string name="common_upload_not_allowed">Este servidor não permite envios.</string>
+</resources>

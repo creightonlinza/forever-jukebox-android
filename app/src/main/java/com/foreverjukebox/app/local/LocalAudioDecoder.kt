@@ -463,7 +463,8 @@ class LocalAudioDecoder(private val context: Context) : LocalAudioDecoderPort {
             )
             throw AudioTooLargeException(
                 "This track is too long to analyze on this device " +
-                    "(limit about ${maxMinutes.toInt()} minutes)."
+                    "(limit about ${maxMinutes.toInt()} minutes).",
+                maxMinutes = maxMinutes.toInt()
             )
         }
     }

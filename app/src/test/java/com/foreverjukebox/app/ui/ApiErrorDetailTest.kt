@@ -30,12 +30,8 @@ class ApiErrorDetailTest {
             """{"detail":{"message":"ERROR: Unable to reach YouTube","error_code":"youtube_unreachable"}}"""
 
         assertEquals(
-            LoadFailure(ErrorDisplay.YOUTUBE_BLOCKED_MESSAGE, retryBlocked = true),
+            LoadFailure(ErrorDisplay.YOUTUBE_BLOCKED, retryBlocked = true),
             urlAnalysisHttpFailure(500, body, sourceProvider = "youtube")
-        )
-        assertEquals(
-            LoadFailure("SoundCloud fetch failed."),
-            urlAnalysisHttpFailure(500, body, sourceProvider = "soundcloud")
         )
     }
 

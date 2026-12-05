@@ -20,12 +20,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cast
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.mediarouter.app.MediaRouteButton
+import com.foreverjukebox.app.R
 import com.google.android.gms.cast.framework.CastButtonFactory
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
@@ -49,7 +51,7 @@ fun CastRouteButton(
         ) {
             Icon(
                 imageVector = Icons.Outlined.Cast,
-                contentDescription = "Cast unavailable",
+                contentDescription = stringResource(R.string.cast_unavailable),
                 tint = disabledTint
             )
         }
@@ -68,13 +70,16 @@ fun CastRouteButton(
         canDiscover = granted
         openChooser = granted
         if (!granted) {
-            val message = "To cast, allow Nearby devices in the app's system settings."
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, R.string.cast_allow_nearby_devices, Toast.LENGTH_LONG).show()
         }
     }
     if (!canDiscover) {
         SquareIconButton(onClick = { requestLocalNetwork.launch(localNetwork) }, modifier = modifier) {
-            Icon(imageVector = Icons.Outlined.Cast, contentDescription = "Cast", tint = enabledTint)
+            Icon(
+                imageVector = Icons.Outlined.Cast,
+                contentDescription = stringResource(R.string.cast_button),
+                tint = enabledTint
+            )
         }
         return
     }

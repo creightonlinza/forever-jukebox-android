@@ -246,7 +246,7 @@ class CastSessionCoordinatorPolicyTest {
         // device to read the error must not start the track the load gave up on.
         val pending = capturePendingCastSelection(
             PlaybackState(
-                analysisErrorMessage = "Loading failed.",
+                analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
                 lastJobId = "job123",
                 lastYouTubeId = "yt123",
                 trackTitle = "Track"

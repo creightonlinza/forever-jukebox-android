@@ -1,0 +1,24 @@
+<resources>
+    <string name="common_close">Close</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_reset">Reset</string>
+    <string name="common_apply">Apply</string>
+    <string name="common_set">Set</string>
+    <string name="common_search">Search</string>
+    <string name="common_faq">FAQ</string>
+    <string name="common_settings">Settings</string>
+    <string name="common_info">Info</string>
+    <string name="common_playlist">Playlist</string>
+    <string name="common_title">Title</string>
+    <string name="common_artist">Artist</string>
+    <string name="common_error">Error</string>
+    <string name="common_unknown">Unknown</string>
+    <string name="common_light">Light</string>
+    <string name="common_dark">Dark</string>
+    <string name="common_casting_unavailable">Casting isn\'t available right now.</string>
+    <string name="common_favorites_removed">Removed from Favorites</string>
+    <string name="common_link_not_allowed">This server doesn\'t allow adding tracks by link.</string>
+    <string name="common_upload_not_allowed">This server doesn\'t allow uploads.</string>
+</resources>

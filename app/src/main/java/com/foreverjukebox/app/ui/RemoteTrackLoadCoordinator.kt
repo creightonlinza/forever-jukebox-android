@@ -46,7 +46,7 @@ class RemoteTrackLoadCoordinator(
                     raw = response.error,
                     errorCode = response.errorCode,
                     sourceProvider = response.sourceProvider,
-                    fallback = "Loading failed."
+                    fallback = ErrorDisplay.LOADING_FAILED
                 )
             )
             return true

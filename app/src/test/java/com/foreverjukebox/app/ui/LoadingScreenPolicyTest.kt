@@ -36,7 +36,7 @@ class LoadingScreenPolicyTest {
 
     @Test
     fun errorsAndCastingHideTheScreen() {
-        assertNull(liveLoading(loaded.copy(analysisErrorMessage = "Loading failed.")))
+        assertNull(liveLoading(loaded.copy(analysisErrorMessage = ErrorDisplay.LOADING_FAILED)))
         assertNull(liveLoading(loaded.copy(isCasting = true)))
         assertNull(liveLoading(PlaybackState()))
     }
@@ -50,7 +50,8 @@ class LoadingScreenPolicyTest {
 
     @Test
     fun audioDecodingAgainForALoadedTrackShowsTheTrackStepWithItsPercent() {
-        val reloading = loaded.copy(audioLoading = true, analysisProgress = 30, analysisMessage = "Loading audio")
+        val reloading =
+            loaded.copy(audioLoading = true, analysisProgress = 30, analysisMessage = AUDIO_LOADING_MESSAGE)
         val live = liveLoading(reloading)!!
         assertEquals(LoadingTask.Track, live.task)
         assertEquals(0.3f, live.progress)
@@ -65,7 +66,7 @@ class LoadingScreenPolicyTest {
             audioLoading = true,
             analysisInFlight = true,
             analysisProgress = 80,
-            analysisMessage = "Loading audio"
+            analysisMessage = AUDIO_LOADING_MESSAGE
         )
         val done = reloading.withAudioReloaded()
         assertTrue(!done.isLoading())

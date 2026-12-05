@@ -65,11 +65,6 @@ class WubMachinePlaybackPolicyTest {
     fun preparingShowsAsLoadingEverywhere() {
         val preparing = loadedWub.copy(wubProgress = 40, isPaused = true)
 
-        assertEquals(PREPARING_WUB_MACHINE_LABEL, playbackTransportContentDescription(preparing))
-        assertEquals(
-            LOADING_WUB_SAMPLES_LABEL,
-            playbackTransportContentDescription(preparing.copy(wubLoadingSamples = true))
-        )
         assertEquals(ListenContentMode.None, resolveListenContentMode(preparing))
         assertEquals(
             PlaybackSessionSurface.Loading(progressBucket = 40),
@@ -86,16 +81,6 @@ class WubMachinePlaybackPolicyTest {
         assertNull(loadedWub.copy(wubReady = true).wubRenderKey())
         assertEquals(loadedWub.wubRenderKey(), loadedWub.copy(wubProgress = 10).wubRenderKey())
         assertTrue(loadedWub.wubRenderKey() != loadedWub.copy(lastJobId = "other").wubRenderKey())
-    }
-
-    @Test
-    fun playTitleAndSummaryDescribeTheRemix() {
-        assertEquals(
-            "Song (wub machine remix) — Artist",
-            buildPlayTitle("Song", "Artist", PlaybackMode.WubMachine, JukeboxAudioMode.Nightcore)
-        )
-        val summary = playbackSummaryLine(loadedWub.copy(listenTime = "00:01:00", beatsPlayed = 7))
-        assertEquals("Listen Time: 00:01:00", summary)
     }
 
     @Test

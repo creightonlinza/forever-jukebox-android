@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.visualization
 
+import androidx.annotation.StringRes
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.engine.QuantumBase
 import com.foreverjukebox.app.engine.VisualizationData
 import java.util.IdentityHashMap
@@ -19,7 +21,9 @@ enum class EdgeRouting {
 }
 
 data class VisualizationLayout(
-    val label: String,
+    // Stable name shared with the web app: the analytics `viz` value and crash key.
+    val id: String,
+    @param:StringRes val label: Int,
     val positioner: Positioner,
     val edgeRouting: EdgeRouting = EdgeRouting.Auto,
     val preferWideAspect: Boolean = false,
@@ -240,39 +244,45 @@ private fun createGalaxyPositioner(): Positioner = { data, width, height ->
 
 val visualizationLayouts: List<VisualizationLayout> = listOf(
     VisualizationLayout(
-        label = "Arc",
+        id = "Arc",
+        label = R.string.viz_arc,
         positioner = createArcDiagramPositioner(),
         edgeRouting = EdgeRouting.ArcDiagram,
         preferWideAspect = true
     ),
     VisualizationLayout(
-        label = "Classic",
+        id = "Classic",
+        label = R.string.viz_classic,
         positioner = createClassicPositioner(),
         beatTiles = true
     ),
-    VisualizationLayout(label = "Galaxy", positioner = createGalaxyPositioner()),
+    VisualizationLayout(id = "Galaxy", label = R.string.viz_galaxy, positioner = createGalaxyPositioner()),
     VisualizationLayout(
-        label = "Grid",
+        id = "Grid",
+        label = R.string.viz_grid,
         positioner = createGridPositioner(),
         preferWideAspect = true
     ),
     VisualizationLayout(
-        label = "Infinite",
+        id = "Infinite",
+        label = R.string.viz_infinite,
         positioner = createInfinitePositioner(),
         preferWideAspect = true
     ),
     VisualizationLayout(
-        label = "Wave",
+        id = "Wave",
+        label = R.string.viz_wave,
         positioner = createWavePositioner(),
         preferWideAspect = true
     )
 )
 
 val positioners: List<Positioner> = visualizationLayouts.map { it.positioner }
-val visualizationLabels: List<String> = visualizationLayouts.map { it.label }
+val visualizationIds: List<String> = visualizationLayouts.map { it.id }
+val visualizationLabels: List<Int> = visualizationLayouts.map { it.label }
 val visualizationCount: Int = visualizationLayouts.size
 val defaultVisualizationIndex: Int =
-    visualizationLabels.indexOf("Classic").takeIf { it >= 0 } ?: 0
+    visualizationIds.indexOf("Classic").takeIf { it >= 0 } ?: 0
 
 fun edgeRoutingForVisualization(index: Int): EdgeRouting {
     return visualizationLayouts.getOrNull(index)?.edgeRouting ?: EdgeRouting.Auto

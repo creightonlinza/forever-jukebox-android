@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
@@ -16,7 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 
 val BottomNavBarHeight = 68.dp
@@ -44,8 +48,11 @@ fun BottomNavBar(state: UiState, onTabSelected: (TabId) -> Unit, twoPane: Boolea
                 },
                 label = {
                     Text(
-                        text = navLabelForTab(tabId),
-                        style = MaterialTheme.typography.labelSmall
+                        text = stringResource(navLabelForTab(tabId)),
+                        style = MaterialTheme.typography.labelSmall,
+                        // The bar has a fixed height, so a second line would be cut off.
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
@@ -64,12 +71,13 @@ fun BottomNavBar(state: UiState, onTabSelected: (TabId) -> Unit, twoPane: Boolea
 internal fun navBarTabs(mode: AppMode?, twoPane: Boolean): List<TabId> =
     if (twoPane) tabsForMode(mode) - TabId.Play else tabsForMode(mode)
 
-internal fun navLabelForTab(tabId: TabId): String {
+@StringRes
+internal fun navLabelForTab(tabId: TabId): Int {
     return when (tabId) {
-        TabId.Input, TabId.Top -> "Home"
-        TabId.Search -> "Search"
-        TabId.Play -> "Jukebox"
-        TabId.Faq -> "FAQ"
+        TabId.Input, TabId.Top -> R.string.navigation_home
+        TabId.Search -> R.string.common_search
+        TabId.Play -> R.string.playback_jukebox
+        TabId.Faq -> R.string.common_faq
     }
 }
 

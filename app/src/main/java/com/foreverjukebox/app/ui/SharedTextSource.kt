@@ -9,13 +9,13 @@ import com.foreverjukebox.app.data.AppMode
  */
 
 /** Characters sharing apps leave attached to a URL embedded in a sentence. */
-private const val URL_LEADING_TRIM = "([{<\"'"
 private const val URL_TRAILING_TRIM = ".,;:!?)]}>\"'"
 
 /** Upper bound on returned candidates; text carrying more links than this is not a track share. */
 private const val MAX_SHARED_CANDIDATES = 5
 
-private val SHARED_TEXT_TOKENS = Regex("\\s+")
+// ASCII only, so a link ends where text in a script without word spaces (Japanese) continues.
+private val SHARED_URL = Regex("https?://[!-~]+", RegexOption.IGNORE_CASE)
 
 /**
  * Ordered source candidates from a share intent, best first: the whole trimmed text, then each
@@ -50,17 +50,9 @@ fun sharedTextCarriesLink(sharedText: String?, sharedSubject: String? = null): B
 }
 
 private fun collectUrlTokens(value: String?, into: MutableSet<String>) {
-    if (value.isNullOrBlank()) return
-    value.split(SHARED_TEXT_TOKENS)
-        .asSequence()
-        .map { token ->
-            token.trimStart { it in URL_LEADING_TRIM }.trimEnd { it in URL_TRAILING_TRIM }
-        }
-        .filter {
-            it.startsWith("http://", ignoreCase = true) ||
-                it.startsWith("https://", ignoreCase = true)
-        }
-        .forEach { into.add(it) }
+    SHARED_URL.findAll(value.orEmpty()).forEach { match ->
+        into.add(match.value.trimEnd { it in URL_TRAILING_TRIM })
+    }
 }
 
 /** Outcome of the readiness check a shared track has to pass before it can be acted on. */

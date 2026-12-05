@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_mode_local">Local</string>
+    <string name="app_mode_server">Server</string>
+
+    <string name="search_placeholder">Search by artist or track</string>
+    <string name="search_spotify_searching">Searching Spotify…</string>
+    <string name="search_hint_step1">Step 1: Find a Spotify track.</string>
+    <string name="search_youtube_searching">Searching YouTube…</string>
+    <string name="search_hint_step2">Step 2: Choose the closest YouTube match.</string>
+    <string name="search_youtube_thumbnail">YouTube thumbnail</string>
+    <!-- Accessibility action label; TalkBack reads it after "Double-tap to", so it starts in lowercase. -->
+    <string name="search_preview_youtube">open YouTube preview</string>
+    <string name="search_use_result">Use this result</string>
+    <string name="search_open_youtube">Open in YouTube</string>
+    <string name="search_youtube_preview">YouTube Preview</string>
+
+    <!-- Section heading: add a track from a web link. -->
+    <string name="upload_by_url">By URL</string>
+    <string name="upload_url_label">YouTube, SoundCloud, or Bandcamp link</string>
+    <string name="upload_add_by_link">Add by link</string>
+    <!-- Section heading: add a track from an audio file on the device. -->
+    <string name="upload_by_file">By audio file</string>
+    <string name="upload_audio">Upload Audio</string>
+
+    <!-- Sub-tab label: the most played tracks of all time. -->
+    <string name="top_tracks_all_time">All Time</string>
+    <string name="top_tracks_trending">Trending</string>
+    <!-- Sub-tab label: the most recently played tracks. -->
+    <string name="top_tracks_recents">Recents</string>
+    <!-- %1$d: the number of tracks in the list. -->
+    <string name="top_tracks_top">Top %1$d</string>
+    <!-- %1$d: the number of tracks in the list. -->
+    <!-- The count is never 1. -->
+    <string name="top_tracks_recent" tools:ignore="PluralsCandidate">Last %1$d Played</string>
+    <string name="top_tracks_empty_top">No plays recorded yet.</string>
+    <string name="top_tracks_empty_trending">No trending tracks yet.</string>
+    <string name="top_tracks_empty_recent">No recent plays yet.</string>
+
+    <string name="favorites_sync">Favorites sync</string>
+    <string name="favorites_sync_title">Favorites Sync</string>
+    <string name="favorites_view_code">View sync code</string>
+    <string name="favorites_create_code">Create sync code</string>
+    <string name="favorites_create_new_code">Create new sync code</string>
+    <string name="favorites_enter_code">Enter sync code</string>
+    <string name="favorites_create_hint">Create a sync code to share your favorites between devices.</string>
+    <string name="favorites_share_hint">Enter this code on another device to sync.</string>
+    <string name="favorites_enter_hint">Enter the 3-word sync code to pull down your favorites.</string>
+    <string name="favorites_enter_code_first">Enter a sync code first.</string>
+    <string name="favorites_sync_action">Sync favorites</string>
+    <string name="favorites_replace_title">Replace favorites?</string>
+    <string name="favorites_replace_confirm">Replace your local favorites with the synced list?</string>
+    <!-- Button that replaces the local favorites with the synced list. -->
+    <string name="favorites_replace_action">Confirm</string>
+    <string name="favorites_updated">Favorites updated.</string>
+    <string name="favorites_loading">Loading favorites…</string>
+    <string name="favorites_none">No favorites yet.</string>
+    <string name="favorites_search_placeholder">Search favorites</string>
+    <string name="favorites_clear_search">Clear favorites search</string>
+    <!-- %1$s: the search text the user typed. -->
+    <string name="favorites_none_matching">No favorites match \"%1$s\".</string>
+    <string name="favorites_custom_tuning">Custom tuning</string>
+    <!-- Tab label: the screen for adding a track by link or file. -->
+    <string name="upload_tab">Upload</string>
+    <string name="favorites_title">Favorites</string>
+</resources>

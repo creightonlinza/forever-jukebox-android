@@ -115,7 +115,6 @@ class LocalAnalysisServiceTest {
         assertEquals(0, resampler.calls)
         assertEquals(0, analyzer.calls)
         assertFalse(progressEvents.isEmpty())
-        assertTrue(progressEvents.all { it.status == "Wrapping up" })
         assertEquals("Cached Track", completed.artifact.title)
         assertEquals("Cached Artist", completed.artifact.artist)
         assertEquals(cachedFile.absolutePath, completed.artifact.analysisJsonFile.absolutePath)

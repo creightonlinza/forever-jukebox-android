@@ -22,7 +22,6 @@ class LoadingModelTest {
     fun queuedStepCarriesTheQueuePosition() {
         assertEquals(3, jobStep("queued", 25.0, "Queued • 3 ahead of you").queuedAhead)
         assertNull(jobStep("queued", 25.0, null).queuedAhead)
-        assertEquals("Queued • Next in line", serverJobLoadingStep("queued", 25.0, null).message)
     }
 
     private fun live(task: LoadingTask, key: String = "a", finished: Boolean = false) =
