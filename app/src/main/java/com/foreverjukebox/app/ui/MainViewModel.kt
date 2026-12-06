@@ -1896,9 +1896,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             refresh()
             return null
         }
-        val origin = state.value.appMode to state.value.baseUrl
+        fun modeAndServer() = state.value.appMode to normalizedBaseUrlForComparison(state.value.baseUrl)
+        val origin = modeAndServer()
         return probeThen {
-            if (!state.value.offline && (state.value.appMode to state.value.baseUrl) == origin) refresh()
+            if (!state.value.offline && modeAndServer() == origin) refresh()
         }
     }
 
@@ -1910,6 +1911,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun runSpotifySearch(query: String) {
         query.trim().takeIf { it.isNotEmpty() }?.let(analytics::logSearch)
+        // Set at submit, so a search that waits for its probe does not replace text typed in that time.
+        setSearchQuery(query)
         searchWhenServerReachable { searchCoordinator.runSpotifySearch(query) }
     }
 
