@@ -84,7 +84,6 @@ fun TopSongsPanel(
     favorites: List<FavoriteTrack>,
     offline: Boolean,
     isTrackAvailable: (String) -> Boolean,
-    onRetryConnection: () -> Unit,
     loading: Boolean,
     topSongsErrorMessage: String?,
     trendingLoading: Boolean,
@@ -169,7 +168,7 @@ fun TopSongsPanel(
         ) {
             TopSongsTabs(activeTab = activeTab, onTabSelected = onTabSelected)
             if (offline) {
-                LoadingFailedStatus(message = stringResource(R.string.offline_notice), onRetry = onRetryConnection)
+                LoadingFailedStatus(message = stringResource(R.string.offline_notice))
             }
             if (activeTab == TopSongsTab.TopSongs) {
                 Text(

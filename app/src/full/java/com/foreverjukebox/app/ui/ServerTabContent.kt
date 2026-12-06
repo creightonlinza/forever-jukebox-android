@@ -30,7 +30,6 @@ fun ServerTabContent(
             isTrackAvailable = remember(state.appMode, state.offline, state.serverTrackCache) {
                 { id: String -> state.isServerTrackAvailable(id) }
             },
-            onRetryConnection = viewModel::retryServerConnection,
             loading = state.search.topSongsLoading,
             topSongsErrorMessage = state.search.topSongsErrorMessage?.resolve(),
             trendingLoading = state.search.trendingSongsLoading,
@@ -70,7 +69,6 @@ fun ServerTabContent(
         )
         TabId.Search -> SearchPanel(
             state = state,
-            onRetryConnection = viewModel::retryServerConnection,
             onSearch = viewModel::runSpotifySearch,
             onSpotifySelect = viewModel::selectSpotifyTrack,
             onYoutubeSelect = viewModel::selectYoutubeTrack,

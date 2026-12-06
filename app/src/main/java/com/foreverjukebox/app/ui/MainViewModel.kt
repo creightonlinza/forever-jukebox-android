@@ -1834,10 +1834,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshTrendingSongs() = whenServerReachable(searchCoordinator::refreshTrendingSongs)
 
-    fun retryServerConnection() {
-        probeThen {}
-    }
-
     // Foreground only: the host collects this while started.
     suspend fun probeWhileServerDown() =
         serverGateway.reachability.probeWhileServerDown(SERVER_DOWN_PROBE_INTERVAL_MS) { probeThen {} }
