@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 
 fun createRemoteSearchController(
@@ -8,7 +9,8 @@ fun createRemoteSearchController(
     getState: () -> UiState,
     updateSearchState: ((SearchState) -> SearchState) -> Unit,
     setSearchQuery: (String) -> Unit,
-    logError: (String, Throwable) -> Unit
+    logError: (String, Throwable) -> Unit,
+    feedCacheDir: File
 ): RemoteSearchController = PlayRemoteSearchController
 
 private object PlayRemoteSearchController : RemoteSearchController {

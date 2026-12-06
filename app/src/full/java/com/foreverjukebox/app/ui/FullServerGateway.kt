@@ -25,10 +25,20 @@ private class FullServerGateway(
 
     override val reachability = ServerReachability()
 
-    private suspend fun <T> reportReachability(baseUrl: String, block: suspend () -> T): T = runCatching { block() }
+    private suspend fun <T> reportReachability(
+        baseUrl: String,
+        reportFailure: Boolean = true,
+        block: suspend () -> T
+    ): T = runCatching { block() }
         .onSuccess { reachability.onServerResult(baseUrl, true) }
-        .onFailure { error -> serverReachedBy(error)?.let { reachability.onServerResult(baseUrl, it) } }
+        .onFailure { error ->
+            serverReachedBy(error)?.takeIf { it || reportFailure }?.let { reachability.onServerResult(baseUrl, it) }
+        }
         .getOrThrow()
+
+    // A write makes one attempt, so its transport failure alone does not mark the server as down.
+    private suspend fun <T> reportWrite(baseUrl: String, block: suspend () -> T): T =
+        reportReachability(baseUrl, reportFailure = false, block)
 
     // Retry only idempotent read/download calls. Mutations must not be replayed after a
     // transient response failure unless the server provides idempotency guarantees.
@@ -72,7 +82,7 @@ private class FullServerGateway(
         withReadRetry(baseUrl) { api.getAnalysis(baseUrl, jobId).toTrackAnalysisResult() }
 
     override suspend fun retryJob(baseUrl: String, jobId: String): TrackAnalysisResult =
-        reportReachability(baseUrl) { api.retryJob(baseUrl, jobId).toTrackAnalysisResult() }
+        reportWrite(baseUrl) { api.retryJob(baseUrl, jobId).toTrackAnalysisResult() }
 
     override suspend fun getJobBySource(
         baseUrl: String,
@@ -94,7 +104,7 @@ private class FullServerGateway(
         title: String?,
         artist: String?
     ): TrackAnalysisStartResult =
-        reportReachability(baseUrl) {
+        reportWrite(baseUrl) {
             api.startYoutubeAnalysis(baseUrl, videoId, title, artist).toTrackAnalysisStartResult()
         }
 
@@ -104,7 +114,7 @@ private class FullServerGateway(
         title: String?,
         artist: String?
     ): TrackAnalysisResult =
-        reportReachability(baseUrl) { api.startUrlAnalysis(baseUrl, url, title, artist).toTrackAnalysisResult() }
+        reportWrite(baseUrl) { api.startUrlAnalysis(baseUrl, url, title, artist).toTrackAnalysisResult() }
 
     override suspend fun uploadTrack(
         baseUrl: String,
@@ -114,24 +124,24 @@ private class FullServerGateway(
         onBytesWritten: ((Long) -> Unit)?,
         streamProvider: () -> InputStream
     ): TrackAnalysisResult =
-        reportReachability(baseUrl) {
+        reportWrite(baseUrl) {
             api.uploadTrack(baseUrl, fileName, sizeBytes, contentType, onBytesWritten, streamProvider)
                 .toTrackAnalysisResult()
         }
 
     override suspend fun postPlay(baseUrl: String, jobId: String) {
-        reportReachability(baseUrl) { api.postPlay(baseUrl, jobId) }
+        reportWrite(baseUrl) { api.postPlay(baseUrl, jobId) }
     }
 
     override suspend fun fetchAudioToFile(baseUrl: String, jobId: String, target: File): File =
         withReadRetry(baseUrl) { api.fetchAudioToFile(baseUrl, jobId, target) }
 
     override suspend fun deleteJob(baseUrl: String, jobId: String, adminKey: String?) {
-        reportReachability(baseUrl) { api.deleteJob(baseUrl, jobId, adminKey) }
+        reportWrite(baseUrl) { api.deleteJob(baseUrl, jobId, adminKey) }
     }
 
     override suspend fun reportTrack(baseUrl: String, jobId: String, reason: TrackReportReason) {
-        reportReachability(baseUrl) { api.reportTrack(baseUrl, jobId, reason.value) }
+        reportWrite(baseUrl) { api.reportTrack(baseUrl, jobId, reason.value) }
     }
 
     override suspend fun createFavoritesSync(
@@ -139,7 +149,7 @@ private class FullServerGateway(
         favorites: List<FavoriteTrack>,
         maxFavorites: Int
     ): FavoritesSyncResult =
-        reportReachability(baseUrl) {
+        reportWrite(baseUrl) {
             api.createFavoritesSync(baseUrl, favorites, maxFavorites).toFavoritesSyncResult()
         }
 
@@ -149,7 +159,7 @@ private class FullServerGateway(
         favorites: List<FavoriteTrack>,
         maxFavorites: Int
     ): FavoritesSyncResult =
-        reportReachability(baseUrl) {
+        reportWrite(baseUrl) {
             api.updateFavoritesSync(baseUrl, code, favorites, maxFavorites).toFavoritesSyncResult()
         }
 

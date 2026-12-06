@@ -56,6 +56,7 @@ import com.foreverjukebox.app.visualization.defaultVisualizationIndex
 import com.foreverjukebox.app.visualization.visualizationCount
 import com.foreverjukebox.app.visualization.visualizationIds
 import com.foreverjukebox.app.cast.CastRelayClient
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
@@ -314,6 +315,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val networkMonitor = startNetworkMonitor(application, serverGateway.reachability)
     private var probeInFlight: Pair<String, Deferred<Unit>>? = null
     private var skipProbe: Job? = null
+    private var gatedSearch: Job? = null
     private val analytics = createAnalyticsGateway(application)
     private val diagnostics = createDiagnosticsGateway(application)
     // A dedicated token, so the process-lived controller never references this ViewModel.
@@ -376,7 +378,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         getState = { state.value },
         updateSearchState = ::updateSearchState,
         setSearchQuery = ::setSearchQuery,
-        logError = { message, error -> AppLog.warn(TAG, message, error) }
+        logError = { message, error -> AppLog.warn(TAG, message, error) },
+        feedCacheDir = File(application.cacheDir, SERVER_TRACK_CACHE_DIR)
     )
     private val favoritesController = FavoritesController(
         scope = viewModelScope,
@@ -1220,7 +1223,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun refreshFavoritesFromSync() = whenServerReachable(favoritesController::refreshFavoritesFromSync)
+    fun refreshFavoritesFromSync() {
+        whenServerReachable(favoritesController::refreshFavoritesFromSync)
+    }
 
     fun createFavoritesSyncCode() {
         favoritesController.createFavoritesSyncCode()
@@ -1349,6 +1354,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         remoteTrackLoadCoordinator.cancel()
         cancelCastSelection()
         localAnalysisCoordinator.cancelLocalAnalysisInternal(showCancelledMessage = false)
+        gatedSearch?.cancel()
         searchCoordinator.resetRuntimeState()
         resetServerConfigTracking()
         tabHistory.clear()
@@ -1374,6 +1380,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun resetRuntimeForServerSwitch(nextBaseUrl: String) {
         remoteTrackLoadCoordinator.cancel()
         cancelCastSelection()
+        gatedSearch?.cancel()
         searchCoordinator.resetRuntimeState()
         favoritesController.resetRuntimeState()
         resetServerConfigTracking()
@@ -1828,11 +1835,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showToast(UiText.Res(R.string.common_favorites_removed))
     }
 
-    fun refreshTopSongs() = whenServerReachable(searchCoordinator::refreshTopSongs)
+    fun refreshTopSongs() {
+        whenServerReachable(searchCoordinator::refreshTopSongs)
+    }
 
-    fun refreshRecentSongs() = whenServerReachable(searchCoordinator::refreshRecentSongs)
+    fun refreshRecentSongs() {
+        whenServerReachable(searchCoordinator::refreshRecentSongs)
+    }
 
-    fun refreshTrendingSongs() = whenServerReachable(searchCoordinator::refreshTrendingSongs)
+    fun refreshTrendingSongs() {
+        whenServerReachable(searchCoordinator::refreshTrendingSongs)
+    }
 
     // Foreground only: the host collects this while started.
     suspend fun probeWhileServerDown() =
@@ -1877,15 +1890,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         skipProbe = probeThen { if (shouldSkipAfterProbe(origin, state.value)) decide() }
     }
 
-    // Offline, a refresh waits for one probe, so it runs only when the server answers.
-    private fun whenServerReachable(refresh: () -> Unit) {
-        if (!state.value.offline) return refresh()
-        probeThen { if (!state.value.offline) refresh() }
+    // Offline, a request waits for one probe, so it runs only when the server answers.
+    private fun whenServerReachable(refresh: () -> Unit): Job? {
+        if (!state.value.offline) {
+            refresh()
+            return null
+        }
+        val origin = state.value.appMode to state.value.baseUrl
+        return probeThen {
+            if (!state.value.offline && (state.value.appMode to state.value.baseUrl) == origin) refresh()
+        }
+    }
+
+    // The latest search request replaces one that still waits for its probe.
+    private fun searchWhenServerReachable(request: () -> Unit) {
+        gatedSearch?.cancel()
+        gatedSearch = whenServerReachable(request)
     }
 
     fun runSpotifySearch(query: String) {
         query.trim().takeIf { it.isNotEmpty() }?.let(analytics::logSearch)
-        searchCoordinator.runSpotifySearch(query)
+        searchWhenServerReachable { searchCoordinator.runSpotifySearch(query) }
     }
 
     fun selectServerPlaylistTrack(
@@ -2057,9 +2082,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         startYoutubeAnalysis(selection.youtubeId, selection.title, selection.artist)
     }
 
-    fun fetchYoutubeMatches(name: String, artist: String, duration: Double) {
-        searchCoordinator.fetchYoutubeMatches(name, artist, duration)
-    }
+    fun fetchYoutubeMatches(name: String, artist: String, duration: Double) =
+        searchWhenServerReachable { searchCoordinator.fetchYoutubeMatches(name, artist, duration) }
 
     fun startYoutubeAnalysis(youtubeId: String, title: String? = null, artist: String? = null) {
         if (blockPlaybackChangeWhileLoading()) return

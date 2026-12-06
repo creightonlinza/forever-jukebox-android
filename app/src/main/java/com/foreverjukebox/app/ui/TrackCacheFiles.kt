@@ -6,6 +6,8 @@ import kotlinx.serialization.json.Json
 
 internal const val ANALYSIS_FILE_SUFFIX = ".analysis.json"
 
+internal const val SERVER_TRACK_CACHE_DIR = "jukebox-cache"
+
 internal fun serverTrackAnalysisFile(cacheDir: File, jobId: String): File =
     File(cacheDir, "$jobId$ANALYSIS_FILE_SUFFIX")
 

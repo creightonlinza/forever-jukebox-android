@@ -211,7 +211,7 @@ class PlaybackCoordinator(
     private var deleteEligibilityJobId: String? = null
     private var pendingTuningParams: String? = null
     private val playbackSessionHost = PlaybackSessionHost(application)
-    private val trackCacheDir = File(application.cacheDir, "jukebox-cache")
+    private val trackCacheDir = File(application.cacheDir, SERVER_TRACK_CACHE_DIR)
     val serverTrackCacheIndex = ServerTrackCacheIndex(trackCacheDir)
 
     init {

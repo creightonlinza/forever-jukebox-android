@@ -27,6 +27,7 @@ data class RemoteVideoSearchItem(
     val duration: Double? = null
 )
 
+@Serializable
 data class RemoteSongItem(
     val id: String? = null,
     val sourceId: String? = null,

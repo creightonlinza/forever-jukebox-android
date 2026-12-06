@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,7 +39,8 @@ fun SubTabCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     iconTint: Color = LocalThemeTokens.current.onBackground,
-    active: Boolean = false
+    active: Boolean = false,
+    enabled: Boolean = true
 ) {
     val tokens = LocalThemeTokens.current
     val containerColor by animateColorAsState(
@@ -51,10 +53,11 @@ fun SubTabCard(
     )
     Row(
         modifier = modifier
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clip(SurfaceShape)
             .background(containerColor)
             .border(width = 1.dp, color = borderColor, shape = SurfaceShape)
-            .clickable(role = Role.Tab, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -137,6 +137,15 @@ class FullServerGatewayRetryTest {
     }
 
     @Test
+    fun aFailedWriteLeavesReachabilityAsItIs() = runTest {
+        server.shutdown()
+
+        runCatching { gateway.postPlay(baseUrl, "job") }
+
+        assertNull(gateway.reachability.state.value.serverResponded)
+    }
+
+    @Test
     fun probeMakesOneRequestAndCountsAnErrorStatusAsAnswer() = runTest {
         repeat(2) { server.enqueue(MockResponse().setResponseCode(500)) }
         gateway.reachability.onServerResult(baseUrl, false)
