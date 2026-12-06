@@ -106,6 +106,15 @@ internal fun decodeFavorites(raw: String?, json: Json = tolerantJson()): List<Fa
     }
 }
 
+/** The last list the server confirmed for one server and sync code; local edits are the difference to it. */
+@Serializable
+data class FavoritesSyncBase(
+    val server: String,
+    val code: String,
+    @Serializable(with = LenientFavoriteTrackListSerializer::class)
+    val favorites: List<FavoriteTrack>
+)
+
 class AppPreferences(private val context: Context) {
     companion object {
         private val KEY_BASE_URL = stringPreferencesKey("base_url")
@@ -115,6 +124,7 @@ class AppPreferences(private val context: Context) {
         private val KEY_VIZ_INDEX = intPreferencesKey("viz_index")
         private val KEY_FAVORITES = stringPreferencesKey("favorites")
         private val KEY_FAVORITES_SYNC_CODE = stringPreferencesKey("favorites_sync_code")
+        private val KEY_FAVORITES_SYNC_BASE = stringPreferencesKey("favorites_sync_base")
         private val KEY_FAVORITES_SORT_KEY = stringPreferencesKey("favorites_sort_key")
         private val KEY_FAVORITES_SORT_DIRECTION =
             stringPreferencesKey("favorites_sort_direction")
@@ -155,6 +165,10 @@ class AppPreferences(private val context: Context) {
 
     val favorites: Flow<List<FavoriteTrack>> = context.dataStore.data.map { prefs ->
         decodeFavorites(prefs[KEY_FAVORITES], json)
+    }
+
+    val favoritesSyncBase: Flow<FavoritesSyncBase?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_FAVORITES_SYNC_BASE]?.let { runCatching { json.decodeFromString(FavoritesSyncBase.serializer(), it) }.getOrNull() }
     }
 
     val favoritesSyncCode: Flow<String?> = context.dataStore.data.map { prefs ->
@@ -247,10 +261,12 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    suspend fun setFavorites(items: List<FavoriteTrack>) {
+    // With a sync base, both values change in one write.
+    suspend fun setFavorites(items: List<FavoriteTrack>, syncBase: FavoritesSyncBase? = null) {
         context.dataStore.edit { prefs ->
             val payload = json.encodeToString(ListSerializer(FavoriteTrack.serializer()), items)
             prefs[KEY_FAVORITES] = payload
+            if (syncBase != null) prefs[KEY_FAVORITES_SYNC_BASE] = json.encodeToString(FavoritesSyncBase.serializer(), syncBase)
         }
     }
 

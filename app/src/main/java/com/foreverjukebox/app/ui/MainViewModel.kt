@@ -77,6 +77,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -682,17 +683,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            preferences.favorites.collect { favorites ->
-                val normalized = favoritesController.normalizeFavorites(favorites)
-                if (normalized != favorites) {
-                    favoritesController.updateFavorites(normalized, sync = false)
-                } else {
-                    _state.update { it.copy(favorites = normalized) }
-                }
-            }
+            // Read once: after that the controller owns the list and writes each change to storage.
+            favoritesController.onStored(preferences.favorites.first(), preferences.favoritesSyncBase.first())
         }
         viewModelScope.launch {
-            preferences.favoritesSyncCode.collect { code ->
+            preferences.favoritesSyncCode.distinctUntilChanged().collect { code ->
                 _state.update { it.copy(favoritesSyncCode = code) }
                 favoritesController.maybeHydrateFavoritesFromSync()
             }
@@ -1055,7 +1050,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             preferences.setBaseUrl(trimmedUrl)
             if (didServerChange) {
-                preferences.setFavorites(emptyList())
+                favoritesController.updateFavorites(emptyList(), sync = false)
                 preferences.setFavoritesSyncCode(null)
             }
             // In every mode: a cached config must not outlive the server that sent it.
@@ -1290,10 +1285,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 allowFavoritesSync = config?.allowFavoritesSync ?: false,
                 allowTrackReports = config?.allowTrackReports ?: false,
                 maxFavorites = maxFavorites,
-                favorites = favoritesController.normalizeFavorites(
-                    items = it.favorites,
-                    maxFavorites = maxFavorites
-                ),
+                // With no config the server limit is unknown, so the list is not cut.
+                favorites = if (config == null) it.favorites else normalizedFavorites,
                 maxTrackLengthMinutes = config?.maxTrackLength,
                 allowUserUrl = allowUserUrl,
                 allowUserUpload = allowUserUpload,
@@ -1307,7 +1300,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             )
         }
-        if (normalizedFavorites != currentFavorites) {
+        if (config != null && normalizedFavorites != currentFavorites) {
             favoritesController.updateFavorites(normalizedFavorites, sync = false)
         }
         if (config != null) {

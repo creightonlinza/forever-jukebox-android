@@ -3,8 +3,10 @@ package com.foreverjukebox.app.ui
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppPreferences
 import com.foreverjukebox.app.data.FavoriteTrack
+import com.foreverjukebox.app.data.FavoritesSyncBase
 import com.foreverjukebox.app.data.canonicalTrackId
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
+import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,30 +20,25 @@ class FavoritesController(
     private val updateState: ((UiState) -> UiState) -> Unit,
     private val showToast: suspend (UiText) -> Unit
 ) {
-    private var favoritesSyncHydratedFor: String? = null
-    private var pendingSyncDelta: FavoritesDelta? = null
-    private var syncInFlight = false
-    private var listenToggleSyncInFlight = false
+    // The sync code of the last sync that succeeded; a failure clears it so the next trigger syncs again.
+    private var syncedFor: String? = null
+    private var syncBase: FavoritesSyncBase? = null
+    private var storedLoaded = false
+    private var syncAgain = false
+    private var manualSync = false
     private var runtimeGeneration = 0L
-    private var refreshFavoritesJob: Job? = null
+    private var syncJob: Job? = null
     private var createSyncCodeJob: Job? = null
-    private var hydrateFavoritesJob: Job? = null
-    private var syncFavoritesJob: Job? = null
 
     fun resetRuntimeState() {
         runtimeGeneration += 1
-        favoritesSyncHydratedFor = null
-        pendingSyncDelta = null
-        syncInFlight = false
-        listenToggleSyncInFlight = false
-        refreshFavoritesJob?.cancel()
-        refreshFavoritesJob = null
+        syncedFor = null
+        syncAgain = false
+        manualSync = false
+        syncJob?.cancel()
+        syncJob = null
         createSyncCodeJob?.cancel()
         createSyncCodeJob = null
-        hydrateFavoritesJob?.cancel()
-        hydrateFavoritesJob = null
-        syncFavoritesJob?.cancel()
-        syncFavoritesJob = null
         updateState {
             it.copy(
                 favoritesSyncLoading = false,
@@ -50,38 +47,23 @@ class FavoritesController(
         }
     }
 
+    // Storage is read once at start; no sync runs before it, or an empty list would read as removals.
+    fun onStored(favorites: List<FavoriteTrack>, base: FavoritesSyncBase?) {
+        syncBase = base
+        storedLoaded = true
+        // The server limit is not known yet; a cut here would go to the server as removals.
+        updateState { it.copy(favorites = normalizeFavorites(favorites, maxOf(favorites.size, 1))) }
+        maybeHydrateFavoritesFromSync()
+    }
+
     fun refreshFavoritesFromSync() {
-        refreshFavoritesJob?.cancel()
-        refreshFavoritesJob = scope.launch {
-            val state = getState()
-            if (!state.allowFavoritesSync) {
-                showToast(UiText.Res(R.string.favorites_sync_disabled))
-                return@launch
-            }
-            if (state.favoritesSyncCode.isNullOrBlank()) {
-                showToast(UiText.Res(R.string.favorites_create_or_enter_code))
-                return@launch
-            }
-            val snapshot = currentSyncSnapshot(requireCode = true) ?: return@launch
-            updateState { it.copy(favoritesSyncLoading = true) }
-            try {
-                val result = fetchFavoritesFromSync(snapshot)
-                if (!isSnapshotCurrent(snapshot)) {
-                    return@launch
-                }
-                if (result == null) {
-                    showToast(UiText.Res(R.string.favorites_sync_failed))
-                } else {
-                    updateFavorites(result, sync = false)
-                    favoritesSyncHydratedFor = snapshot.code
-                    showToast(UiText.Res(R.string.favorites_refreshed))
-                }
-            } finally {
-                if (isSnapshotCurrent(snapshot, requireCodeMatch = false)) {
-                    updateState { it.copy(favoritesSyncLoading = false) }
-                }
-            }
+        val state = getState()
+        val problem = when {
+            !state.allowFavoritesSync -> R.string.favorites_sync_disabled
+            state.favoritesSyncCode.isNullOrBlank() -> R.string.favorites_create_or_enter_code
+            else -> null
         }
+        if (problem == null) requestSync(manual = true) else scope.launch { showToast(UiText.Res(problem)) }
     }
 
     fun createFavoritesSyncCode() {
@@ -108,13 +90,11 @@ class FavoritesController(
                 if (!isSnapshotCurrent(snapshot, requireCodeMatch = false)) {
                     return@launch
                 }
-                val code = response.code ?: return@launch
+                val code = normalizeSyncCode(response.code) ?: return@launch
                 preferences.setFavoritesSyncCode(code)
-                favoritesSyncHydratedFor = code.trim().lowercase()
-                val normalized = normalizeFavorites(response.favorites)
-                if (normalized.isNotEmpty()) {
-                    updateFavorites(normalized, sync = false)
-                }
+                val confirmed = normalizeFavorites(response.favorites).ifEmpty { favorites }
+                // An edit made during the request goes out when the stored code reaches state.
+                if (acceptWithLateEdits(snapshot.baseUrl, code, confirmed, favorites)) syncedFor = null
                 showToast(UiText.Res(R.string.favorites_synced))
             } catch (cancel: CancellationException) {
                 throw cancel
@@ -126,11 +106,15 @@ class FavoritesController(
 
     suspend fun fetchFavoritesPreview(code: String): List<FavoriteTrack>? {
         val snapshot = currentSyncSnapshot(codeOverride = code, requireCode = true) ?: return null
-        val favorites = fetchFavoritesFromSync(snapshot) ?: return null
-        if (!isSnapshotCurrent(snapshot, requireCodeMatch = false)) {
+        if (!getState().allowFavoritesSync) return null
+        val favorites = try {
+            serverGateway.fetchFavoritesSync(snapshot.baseUrl, snapshot.code ?: return null)
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
             return null
         }
-        return favorites
+        return favorites.takeIf { isSnapshotCurrent(snapshot, requireCodeMatch = false) }
     }
 
     fun applyFavoritesSync(code: String, favorites: List<FavoriteTrack>) {
@@ -141,12 +125,9 @@ class FavoritesController(
                 return@launch
             }
             val snapshot = currentSyncSnapshot(requireCode = false) ?: return@launch
-            if (!isSnapshotCurrent(snapshot, requireCodeMatch = false)) {
-                return@launch
-            }
-            preferences.setFavoritesSyncCode(code)
-            favoritesSyncHydratedFor = code.trim().lowercase()
-            updateFavorites(normalizeFavorites(favorites), sync = false)
+            val normalizedCode = normalizeSyncCode(code) ?: return@launch
+            preferences.setFavoritesSyncCode(normalizedCode)
+            acceptServerFavorites(snapshot.baseUrl, normalizedCode, normalizeFavorites(favorites))
         }
     }
 
@@ -156,120 +137,116 @@ class FavoritesController(
         fromListenToggle: Boolean = false
     ) {
         val previous = getState().favorites
-        val normalized = normalizeFavorites(favorites)
+        // A list over the limit is not cut by an edit: the limit can be a default, and a cut is sent as removals.
+        val normalized = normalizeFavorites(favorites, maxOf(sanitizeMaxFavorites(getState().maxFavorites), previous.size))
         updateState { it.copy(favorites = normalized) }
         scope.launch {
             preferences.setFavorites(normalized)
         }
-        if (!sync) {
-            return
-        }
-        val delta = computeFavoritesDelta(previous, normalized)
-        if (delta.isNoop()) {
-            return
-        }
-        scheduleFavoritesSync(delta, fromListenToggle)
+        if (sync && normalized != previous) requestSync(fromListenToggle = fromListenToggle)
     }
 
     fun maybeHydrateFavoritesFromSync() {
-        val state = getState()
-        val code = state.favoritesSyncCode?.trim()?.lowercase()
-        val baseUrl = state.baseUrl.trim()
-        if (code.isNullOrBlank() || baseUrl.isBlank() || !state.allowFavoritesSync) {
-            return
-        }
-        if (favoritesSyncHydratedFor == code) {
-            return
-        }
-        favoritesSyncHydratedFor = code
-        val snapshot = currentSyncSnapshot(codeOverride = code, requireCode = true) ?: return
-        hydrateFavoritesJob?.cancel()
-        hydrateFavoritesJob = scope.launch {
-            val favorites = fetchFavoritesFromSync(snapshot)
-            if (!isSnapshotCurrent(snapshot)) {
-                return@launch
-            }
-            if (favorites == null) {
-                favoritesSyncHydratedFor = null
-                showToast(UiText.Res(R.string.favorites_sync_failed))
-                return@launch
-            }
-            updateFavorites(favorites, sync = false)
-        }
+        val code = currentSyncSnapshot(requireCode = true)?.code ?: return
+        if (syncedFor != code && syncJob?.isActive != true) requestSync()
     }
 
-    private fun scheduleFavoritesSync(delta: FavoritesDelta, fromListenToggle: Boolean = false) {
-        val state = getState()
-        if (!state.allowFavoritesSync) {
-            return
-        }
-        val snapshot = currentSyncSnapshot(requireCode = true) ?: return
-        if (fromListenToggle) {
-            listenToggleSyncInFlight = true
-            updateState { it.copy(listenFavoriteToggleInFlight = true) }
-        }
-        if (syncInFlight) {
-            pendingSyncDelta = delta
-            return
-        }
-        syncInFlight = true
-        syncFavoritesJob?.cancel()
-        syncFavoritesJob = scope.launch {
-            syncFavoritesToBackend(snapshot, delta)
-        }
-    }
-
-    private suspend fun syncFavoritesToBackend(snapshot: SyncSnapshot, delta: FavoritesDelta) {
-        try {
-            val state = getState()
-            if (!state.allowFavoritesSync || !isSnapshotCurrent(snapshot)) {
-                return
-            }
-            val code = snapshot.code ?: return
-            val serverFavorites = fetchFavoritesFromSync(snapshot) ?: return
-            if (!isSnapshotCurrent(snapshot)) {
-                return
-            }
-            val merged = applyFavoritesDelta(serverFavorites, delta)
-            val response = serverGateway.updateFavoritesSync(
-                baseUrl = snapshot.baseUrl,
-                code = code,
-                favorites = merged,
-                maxFavorites = state.maxFavorites
+    // Every trigger runs the same sync, one at a time; a trigger during a run asks for one more run.
+    private fun requestSync(manual: Boolean = false, fromListenToggle: Boolean = false) {
+        if (!storedLoaded || !getState().allowFavoritesSync) return
+        currentSyncSnapshot(requireCode = true) ?: return
+        manualSync = manualSync || manual
+        updateState {
+            it.copy(
+                favoritesSyncLoading = it.favoritesSyncLoading || manual,
+                listenFavoriteToggleInFlight = it.listenFavoriteToggleInFlight || fromListenToggle
             )
-            if (!isSnapshotCurrent(snapshot)) {
-                return
-            }
-            val normalized = normalizeFavorites(response.favorites)
-            if (normalized.isNotEmpty()) {
-                updateFavorites(normalized, sync = false)
-            }
-        } catch (cancel: CancellationException) {
-            throw cancel
-        } catch (_: Exception) {
-            if (isSnapshotCurrent(snapshot, requireCodeMatch = false)) {
-                showToast(UiText.Res(R.string.favorites_sync_failed))
-            }
-        } finally {
-            syncInFlight = false
-            val pending = pendingSyncDelta
-            pendingSyncDelta = null
-            if (pending != null && !pending.isNoop() && isSnapshotCurrent(snapshot)) {
-                scheduleFavoritesSync(pending)
-            } else if (listenToggleSyncInFlight) {
-                listenToggleSyncInFlight = false
-                if (snapshot.generation == runtimeGeneration) {
-                    updateState { it.copy(listenFavoriteToggleInFlight = false) }
+        }
+        syncAgain = true
+        if (syncJob?.isActive == true) return
+        val generation = runtimeGeneration
+        syncJob = scope.launch {
+            try {
+                // A trigger that arrives while the message shows starts one more run.
+                while (syncAgain) {
+                    var synced: Boolean? = true
+                    while (syncAgain && synced == true) {
+                        syncAgain = false
+                        synced = currentSyncSnapshot(requireCode = true)?.let { syncOnce(it) }
+                    }
+                    // After a failure, only a new trigger runs again; a changed sync code keeps a waiting one.
+                    if (synced == false) syncAgain = false
+                    val manual = manualSync
+                    manualSync = false
+                    val failureVisible = manual || !serverGateway.reachability.state.value.offline
+                    when {
+                        synced == true && manual -> showToast(UiText.Res(R.string.favorites_refreshed))
+                        synced == false && failureVisible -> showToast(UiText.Res(R.string.favorites_sync_failed))
+                    }
+                }
+            } finally {
+                if (generation == runtimeGeneration) {
+                    manualSync = false
+                    updateState { it.copy(favoritesSyncLoading = false, listenFavoriteToggleInFlight = false) }
                 }
             }
         }
     }
 
-    private fun applyFavoritesDelta(
-        serverFavorites: List<FavoriteTrack>,
-        delta: FavoritesDelta
-    ): List<FavoriteTrack> {
-        return normalizeFavorites(mergeFavoritesDelta(serverFavorites, delta))
+    // True on success, false on a failed request, null when the server or sync code changed meanwhile.
+    private suspend fun syncOnce(snapshot: SyncSnapshot): Boolean? {
+        val code = snapshot.code ?: return null
+        return try {
+            val server = normalizeFavorites(serverGateway.fetchFavoritesSync(snapshot.baseUrl, code))
+            if (!isSnapshotCurrent(snapshot)) return null
+            val local = getState().favorites
+            val base = syncBase?.takeIf { it.server == normalizedBaseUrlForComparison(snapshot.baseUrl) && it.code == code }
+            val push = favoritesToPush(base?.favorites, local, server)?.let { normalizeFavorites(it) }
+            val confirmed = if (push == null) {
+                server
+            } else {
+                val response = serverGateway.updateFavoritesSync(snapshot.baseUrl, code, push, getState().maxFavorites)
+                if (!isSnapshotCurrent(snapshot)) return null
+                normalizeFavorites(response.favorites).ifEmpty { push }
+            }
+            syncAgain = acceptWithLateEdits(snapshot.baseUrl, code, confirmed, local) || syncAgain
+            true
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (error: IOException) {
+            // An error answer waits for a new trigger; a request that did not reach the server runs again.
+            syncedFor = code.takeIf { serverReachedBy(error) == true }
+            false
+        } catch (_: Exception) {
+            syncedFor = code
+            false
+        }
+    }
+
+    // An edit made while the requests ran stays in the local list; true when one waits for the next run.
+    private fun acceptWithLateEdits(
+        baseUrl: String,
+        code: String,
+        confirmed: List<FavoriteTrack>,
+        localAtRequest: List<FavoriteTrack>
+    ): Boolean {
+        val late = computeFavoritesDelta(localAtRequest, getState().favorites)
+        acceptServerFavorites(baseUrl, code, confirmed, normalizeFavorites(mergeFavoritesDelta(confirmed, late)))
+        return !late.isNoop()
+    }
+
+    // The one place a server list is taken: the local list and the saved server list change together.
+    private fun acceptServerFavorites(
+        baseUrl: String,
+        code: String,
+        confirmed: List<FavoriteTrack>,
+        local: List<FavoriteTrack> = confirmed
+    ) {
+        val base = FavoritesSyncBase(normalizedBaseUrlForComparison(baseUrl), code, confirmed)
+        syncBase = base
+        syncedFor = code
+        updateState { it.copy(favorites = local) }
+        scope.launch { preferences.setFavorites(local, base) }
     }
 
     fun normalizeFavorites(
@@ -285,19 +262,6 @@ class FavoritesController(
             )
         }
         return sortFavorites(normalized).take(sanitizeMaxFavorites(maxFavorites))
-    }
-
-    private suspend fun fetchFavoritesFromSync(snapshot: SyncSnapshot): List<FavoriteTrack>? {
-        val state = getState()
-        if (!state.allowFavoritesSync) return null
-        val code = snapshot.code ?: return null
-        return try {
-            serverGateway.fetchFavoritesSync(snapshot.baseUrl, code)
-        } catch (cancel: CancellationException) {
-            throw cancel
-        } catch (_: Exception) {
-            null
-        }
     }
 
     private fun currentSyncSnapshot(
@@ -367,6 +331,16 @@ internal fun FavoritesDelta.isNoop(): Boolean {
 
 private val FavoriteTrack.syncKey: String
     get() = canonicalTrackId(uniqueSongId) ?: uniqueSongId
+
+/** The list to write to the server, or null when this device has no change the server lacks. */
+internal fun favoritesToPush(
+    base: List<FavoriteTrack>?,
+    local: List<FavoriteTrack>,
+    server: List<FavoriteTrack>
+): List<FavoriteTrack>? {
+    val delta = computeFavoritesDelta(base ?: return null, local)
+    return mergeFavoritesDelta(server, delta).takeIf { !delta.isNoop() && it != server }
+}
 
 /** What this device changed since [previous], expressed against the ids the server holds. */
 internal fun computeFavoritesDelta(
