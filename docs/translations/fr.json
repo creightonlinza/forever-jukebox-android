@@ -415,11 +415,20 @@
    "t": "Activer les sons de chargement",
    "src": "a"
   },
+  "main/strings_dialogs.xml#settings_cache": {
+   "t": "Cache",
+   "src": "a=b"
+  },
   "main/strings_dialogs.xml#settings_clear_cache": {
    "t": "Vider le cache (%1$s)",
    "src": "a=b",
    "why": "Two independent drafts gave the same text; it is also the Android Settings label for Clear cache.",
    "flag": "Size value is formatted in code (e.g. \"12MB\"); French expects \"12 Mo\"."
+  },
+  "main/strings_dialogs.xml#settings_clear_cache_confirm": {
+   "t": "Vider",
+   "src": "a=b",
+   "why": "Two drafts (author and an independent translator, 2026-12-07) agreed: the verb of the dialog title settings_clear_cache."
   },
   "main/strings_dialogs.xml#settings_done": {
    "t": "OK",

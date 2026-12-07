@@ -427,10 +427,19 @@
    "t": "Activar efectos de sonido durante la carga",
    "src": "a=b"
   },
+  "main/strings_dialogs.xml#settings_cache": {
+   "t": "Caché",
+   "src": "a=b"
+  },
   "main/strings_dialogs.xml#settings_clear_cache": {
    "t": "Borrar caché (%1$s)",
    "src": "a=b",
    "why": "Two independent drafts gave the same text; it is also the Android Settings label for Clear cache."
+  },
+  "main/strings_dialogs.xml#settings_clear_cache_confirm": {
+   "t": "Borrar",
+   "src": "a=b",
+   "why": "Two drafts (author and an independent translator, 2026-12-07) agreed: the verb of the dialog title settings_clear_cache."
   },
   "main/strings_dialogs.xml#settings_done": {
    "t": "Listo",

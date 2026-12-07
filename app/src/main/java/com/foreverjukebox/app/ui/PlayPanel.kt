@@ -439,7 +439,9 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
     }
 
     if (showDeleteTrackConfirm) {
-        DeleteTrackDialog(
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.delete_track_question),
+            confirmLabel = stringResource(R.string.common_delete),
             onDismiss = { showDeleteTrackConfirm = false },
             onConfirm = {
                 showDeleteTrackConfirm = false

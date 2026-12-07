@@ -369,6 +369,8 @@ private fun SettingsDialog(
     var adminKeyInput by rememberSaveable(state.adminKey) { mutableStateOf(state.adminKey) }
     var selectedMode by rememberSaveable(state.appMode) { mutableStateOf(state.appMode ?: defaultOnboardingMode) }
     var showServerSettings by rememberSaveable { mutableStateOf(false) }
+    // Not saved: after process death the restored cache size is 0 until Settings reopens.
+    var showClearCacheConfirm by remember { mutableStateOf(false) }
     val trimmedUrl = urlInput.trim()
     val trimmedAdminKey = adminKeyInput.trim()
     val requiresServerUrl = BuildConfig.SERVER_MODE_AVAILABLE && selectedMode == AppMode.Server
@@ -469,10 +471,10 @@ private fun SettingsDialog(
                     serverActions = {
                         // Local mode removes stored analyses one by one on the Input screen.
                         SmallPillButton(
-                            label = stringResource(R.string.settings_clear_cache, cacheLabel),
+                            label = stringResource(R.string.settings_cache),
                             outlined = true,
                             enabled = cacheEnabled,
-                            onClick = onClearCache
+                            onClick = { showClearCacheConfirm = true }
                         )
                     }
                 )
@@ -529,6 +531,17 @@ private fun SettingsDialog(
             }
         }
     )
+    if (showClearCacheConfirm) {
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.settings_clear_cache, cacheLabel),
+            confirmLabel = stringResource(R.string.settings_clear_cache_confirm),
+            onDismiss = { showClearCacheConfirm = false },
+            onConfirm = {
+                showClearCacheConfirm = false
+                onClearCache()
+            }
+        )
+    }
     if (showServerSettings) {
         ServerSettingsDialog(
             baseUrl = urlInput,
