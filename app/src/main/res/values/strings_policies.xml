@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- %1$s: the relay size limit with its unit, for example 20 MB. -->
+    <string name="cast_file_too_large">This track is too large to cast (over %1$s).</string>
+    <string name="cast_relay_unreachable">Couldn\'t reach the cast relay. Check your connection and try again.</string>
+    <string name="cast_relay_full">The cast relay is temporarily full. Try again in a moment.</string>
+    <string name="cast_source_unavailable">This track\'s source file is no longer accessible. Use Add Audio to re-pick the file.</string>
+    <string name="cast_pull_forbidden">The cast relay doesn\'t allow this jukebox server. Check the app configuration.</string>
+    <string name="cast_start_failed">Couldn\'t start casting this track. Try again.</string>
+    <string name="cast_preparing">Preparing cast…</string>
+    <string name="cast_unavailable">Cast unavailable</string>
+    <string name="cast_allow_nearby_devices">To cast, allow Nearby devices in the app\'s system settings.</string>
+    <!-- Label of the button that opens the Cast device chooser. -->
+    <string name="cast_button">Cast</string>
+    <!-- %1$d: the longest track length in whole minutes this Chromecast can play. -->
+    <plurals name="cast_track_too_long_minutes">
+        <item quantity="one">Sorry, tracks longer than %1$d minute cannot be cast due to Chromecast memory limitations.</item>
+        <item quantity="other">Sorry, tracks longer than %1$d minutes cannot be cast due to Chromecast memory limitations.</item>
+    </plurals>
+    <string name="cast_track_duration_unknown">Sorry, this track cannot be cast because its duration could not be verified before loading.</string>
+    <string name="cast_analysis_invalid">Sorry, this track\'s analysis data is invalid and cannot be cast.</string>
+    <string name="cast_device_unsupported">Sorry, this Chromecast device does not meet minimum memory requirements.</string>
+    <string name="cast_content_not_found">Cast content is no longer available.</string>
+
+    <string name="error_no_beats_detected">No beats or downbeats were detected in this audio. The track may be silent or lack a clear rhythm.</string>
+    <string name="error_analysis_engine">Analysis engine encountered an issue.</string>
+    <string name="error_youtube_unavailable">This video is not available on YouTube.</string>
+    <string name="error_download_unavailable">Unable to download video data.</string>
+    <string name="error_youtube_age_restricted">YouTube fetch failed due to age restriction block.</string>
+    <string name="error_youtube_live">Live YouTube videos are not supported.</string>
+    <string name="error_analysis_missing">Analysis missing</string>
+
+    <string name="export_title">Export Jukebox Audio</string>
+    <string name="export_title_wub_machine">Export Wub Machine Remix</string>
+    <!-- %1$d: the percent of the export done. -->
+    <string name="export_progress">Exporting audio (%1$d%%)</string>
+    <string name="export_keeps_running">The export keeps running if you close this dialog.</string>
+    <string name="export_whole_remix_note">Exports the whole remix as it plays.</string>
+    <string name="export_saves_m4a">Saves an M4A file to your Music folder.</string>
+    <string name="export_duration_seconds">Export duration (seconds)</string>
+    <!-- %1$d and %2$d: the shortest and longest export duration in seconds; the quantity follows %2$d. -->
+    <!-- The count is never 1. -->
+    <string name="export_duration_range" tools:ignore="PluralsCandidate">Enter %1$d to %2$d seconds</string>
+    <string name="export_cancel">Cancel Export</string>
+    <string name="export_action">Export Audio</string>
+    <string name="export_analysis_unavailable">Track analysis is unavailable for export.</string>
+    <string name="export_analysis_not_cached">Track analysis is no longer cached. Reload the track to export.</string>
+    <string name="export_audio_not_ready">Playback audio is not ready yet.</string>
+    <string name="export_format_unsupported">This track\'s audio format can\'t be exported.</string>
+    <string name="export_wub_machine_not_ready">The Wub Machine remix is not ready yet.</string>
+    <string name="export_failed">Audio export failed.</string>
+
+    <string name="favorites_sync_disabled">Favorites sync is disabled.</string>
+    <string name="favorites_create_or_enter_code">Create or enter a sync code first.</string>
+    <string name="favorites_sync_failed">Favorites sync failed.</string>
+    <string name="favorites_refreshed">Favorites refreshed.</string>
+    <string name="favorites_base_url_required">API base URL is required.</string>
+    <string name="favorites_synced">Favorites synced.</string>
+    <string name="favorites_add">Add favorite</string>
+    <!-- Button label: saves the current tuning into the favorite. -->
+    <string name="favorites_update_saved_tuning">Update saved tuning</string>
+    <string name="favorites_remove">Remove favorite</string>
+
+    <!-- %1$s: the allowed file extensions, for example "mp3, m4a, wav". -->
+    <string name="upload_unsupported_type">Unsupported file type. Allowed: %1$s.</string>
+    <string name="upload_file_too_large">This file is too large for this server.</string>
+
+    <string name="playback_play">Play</string>
+    <string name="playback_pause">Pause</string>
+    <string name="playback_resume">Resume</string>
+    <!-- %1$s: the listen time as hh:mm:ss. -->
+    <string name="playback_listen_time_line">Listen Time: %1$s</string>
+    <!-- %1$s: the listen time as hh:mm:ss; %2$d: the number of beats played. -->
+    <string name="playback_listen_time_beats_line">Listen Time: %1$s - Total Beats: %2$d</string>
+</resources>

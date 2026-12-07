@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,14 +13,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun LoadingFailedStatus(
     modifier: Modifier = Modifier,
-    message: String = "Loading failed.",
+    message: String = stringResource(R.string.status_loading_failed),
     onRetry: (() -> Unit)? = null,
-    retryContentDescription: String = "Retry"
+    retryContentDescription: String = stringResource(R.string.loading_retry)
 ) {
     Column(
         modifier = modifier

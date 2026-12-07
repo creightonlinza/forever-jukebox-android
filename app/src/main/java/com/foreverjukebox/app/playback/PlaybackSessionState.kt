@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.playback
 
+import com.foreverjukebox.app.ui.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -21,7 +22,7 @@ internal sealed interface PlaybackSessionSurface {
     /** Playback runs on a cast receiver; transport presses are forwarded to it. */
     data class Cast(
         val isPlaying: Boolean,
-        val title: String?,
+        val title: UiText?,
         val artist: String?
     ) : PlaybackSessionSurface
 }

@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.ui
 
+import androidx.annotation.StringRes
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.SOURCE_PROVIDER_YOUTUBE
 import com.foreverjukebox.app.data.ServerAppConfig
@@ -71,13 +73,10 @@ data class ReleaseInfo(
     val downloadUrl: String? = null
 )
 
-enum class TrackReportReason(val value: String, val label: String) {
-    WrongTrack(
-        "wrong_track",
-        "Wrong song, version, or title (live, remix, cover, mislabeled, etc.)"
-    ),
-    BadAudio("bad_audio", "Bad audio (poor quality, cut off, or incomplete)"),
-    Other("other", "Other")
+enum class TrackReportReason(val value: String, @param:StringRes val label: Int) {
+    WrongTrack("wrong_track", R.string.report_reasons_wrong_track),
+    BadAudio("bad_audio", R.string.report_reasons_bad_audio),
+    Other("other", R.string.report_reasons_other)
 }
 
 interface ServerGateway {

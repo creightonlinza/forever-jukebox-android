@@ -72,6 +72,12 @@ class SharedTextSourceTest {
     }
 
     @Test
+    fun urlIsExtractedFromTextWithoutWordSpaces() {
+        val source = firstSupported("この曲を見てhttps://youtu.be/dQw4w9WgXcQをチェック")
+        assertEquals("dQw4w9WgXcQ", source?.youtubeId)
+    }
+
+    @Test
     fun firstSupportedUrlWinsWhenSeveralArePresent() {
         val normalized = firstSupported(
             "https://example.com/x https://youtu.be/dQw4w9WgXcQ"

@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Button
@@ -54,13 +54,15 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import com.foreverjukebox.app.R
+import com.foreverjukebox.app.ui.CompactTouchTarget
 import com.foreverjukebox.app.ui.LocalThemeTokens
 import com.foreverjukebox.app.ui.PillShape
 import com.foreverjukebox.app.ui.SmallButtonHeight
@@ -177,7 +179,7 @@ private fun StepCard(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            text = "STEP $stepNumber OF $stepCount",
+            text = stringResource(R.string.play_onboarding_step_counter, stepNumber, stepCount),
             style = MaterialTheme.typography.labelSmall,
             color = tokens.accent
         )
@@ -188,12 +190,16 @@ private fun StepCard(
         ) { (shownStep, shownCallouts) ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = shownStep.title,
+                    text = stringResource(shownStep.title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = tokens.onBackground
                 )
-                Text(text = shownStep.body, style = MaterialTheme.typography.bodySmall, color = tokens.muted)
+                Text(
+                    text = stringResource(shownStep.body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tokens.muted
+                )
                 CalloutLines(shownCallouts)
             }
         }
@@ -205,38 +211,50 @@ private fun StepCard(
                 onClick = onSkip,
                 colors = ButtonDefaults.textButtonColors(contentColor = tokens.muted)
             ) {
-                Text("Skip tour", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.play_onboarding_skip_tour), style = MaterialTheme.typography.labelMedium)
             }
             Spacer(modifier = Modifier.weight(1f))
-            Button(
-                onClick = onNext,
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Text(
-                    text = if (stepNumber >= stepCount) "Got it" else "Next",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold
-                )
+            CompactTouchTarget {
+                Button(
+                    onClick = onNext,
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (stepNumber >= stepCount) {
+                                R.string.play_onboarding_got_it
+                            } else {
+                                R.string.play_onboarding_next
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
 }
 
-/** "Label: description" for each named control on screen. */
+/** "Label: description" for each named control on screen, with the label in bold. */
 @Composable
 private fun CalloutLines(callouts: List<OnboardingCallout>) {
     if (callouts.isEmpty()) return
     val tokens = LocalThemeTokens.current
+    val labelStyle = SpanStyle(color = tokens.accent, fontWeight = FontWeight.Bold)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         callouts.forEach { callout ->
+            val label = stringResource(callout.label)
+            val description = stringResource(callout.description)
+            val line = stringResource(R.string.play_onboarding_callout_line, label, description)
+            // A translation sets where the label goes in the line, so the bold span follows it.
+            val labelStart = line.indexOf(label)
             Text(
                 text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = tokens.accent, fontWeight = FontWeight.Bold)) {
-                        append(callout.label)
-                    }
-                    append(": ${callout.description}")
+                    append(line)
+                    if (labelStart >= 0) addStyle(labelStyle, labelStart, labelStart + label.length)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = tokens.muted
@@ -255,7 +273,7 @@ private fun CalloutTags(callouts: List<Pair<OnboardingCallout, Rect>>, top: () -
         content = {
             callouts.forEach { (callout, _) ->
                 Text(
-                    text = callout.label,
+                    text = stringResource(callout.label),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = onAccent,

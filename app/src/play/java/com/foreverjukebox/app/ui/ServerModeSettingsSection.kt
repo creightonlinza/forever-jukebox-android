@@ -7,5 +7,6 @@ import com.foreverjukebox.app.data.AppMode
 fun ServerModeSettingsSection(
     selectedMode: AppMode,
     onModeChange: (AppMode) -> Unit,
-    onOpenServerSettings: () -> Unit
+    onOpenServerSettings: () -> Unit,
+    serverActions: @Composable () -> Unit
 ) = Unit

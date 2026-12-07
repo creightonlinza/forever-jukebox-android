@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.local
 
+import androidx.annotation.StringRes
 import kotlinx.serialization.json.JsonElement
 import java.io.File
 
@@ -37,7 +38,7 @@ enum class LocalAnalysisStage { Decode, Beats, Features, WrapUp, Cached }
 sealed interface LocalAnalysisUpdate {
     data class Progress(
         val percent: Int,
-        val status: String,
+        @param:StringRes val status: Int,
         val stage: LocalAnalysisStage,
         // 0..1 within the stage; null when the stage reports no progress.
         val stageProgress: Float? = null

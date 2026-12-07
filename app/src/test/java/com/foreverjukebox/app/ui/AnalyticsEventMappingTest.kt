@@ -1,7 +1,7 @@
 package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.data.ThemeMode
-import com.foreverjukebox.app.visualization.visualizationLabels
+import com.foreverjukebox.app.visualization.visualizationIds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -9,13 +9,13 @@ import org.junit.Test
 
 class AnalyticsEventMappingTest {
 
-    // These labels are the `viz` param values, shared verbatim with the web app. Adding a
+    // These ids are the `viz` param values, shared verbatim with the web app. Adding a
     // seventh visualization is fine; renaming one of these six splits the GA4 dimension into
     // rows that never merge, and no backfill can repair it.
     @Test
-    fun visualizationLabelsKeepTheSharedWebSpellings() {
+    fun visualizationIdsKeepTheSharedWebSpellings() {
         assertTrue(
-            visualizationLabels.containsAll(
+            visualizationIds.containsAll(
                 listOf("Arc", "Classic", "Galaxy", "Grid", "Infinite", "Wave")
             )
         )

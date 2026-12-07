@@ -4,12 +4,12 @@ internal fun filterLocalCachedTracks(
     tracks: List<LocalCachedTrack>,
     rawQuery: String
 ): List<LocalCachedTrack> {
-    val query = rawQuery.trim().lowercase()
+    val query = rawQuery.trim().searchFold()
     if (query.isEmpty()) return tracks
 
     return tracks.filter { track ->
         listOf(track.title, track.artist).any { value ->
-            value.orEmpty().lowercase().contains(query)
+            value.orEmpty().searchFold().contains(query)
         }
     }
 }
@@ -60,7 +60,7 @@ private fun compareLocalCachedField(
 
 private fun localCachedDisplayValue(track: LocalCachedTrack, sortKey: FavoriteSortKey): String {
     return when (sortKey) {
-        FavoriteSortKey.Title -> track.title.ifBlank { "Untitled" }
+        FavoriteSortKey.Title -> track.title.ifBlank { BLANK_TITLE_SORT_VALUE }
         FavoriteSortKey.Artist -> favoriteDisplayArtist(track.artist)
     }
 }

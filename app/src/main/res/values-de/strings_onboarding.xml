@@ -1,0 +1,24 @@
+<resources>
+    <string name="onboarding_entry_tracks_title">Deine analysierten Songs</string>
+    <string name="onboarding_entry_tracks_body">Jeder Song, den du analysierst, wird hier gespeichert. Tippe auf einen, um ihn noch einmal abzuspielen, oder halte ihn gedrückt, um ihn zu deiner Playlist hinzuzufügen.</string>
+    <string name="onboarding_entry_add_audio_title">Song laden</string>
+    <string name="onboarding_entry_add_audio_body">Tippe auf „Audio hinzufügen“ und wähle einen Song auf diesem Gerät aus. Die App erkennt seine Beats und erstellt daraus eine endlose Version mit Sprungpfaden.</string>
+    <string name="onboarding_playback_mode_title">Wiedergabemodus wechseln</string>
+    <string name="onboarding_playback_mode_body">Im Jukebox-Modus springt der Song endlos zwischen ähnlichen Beats hin und her. Öffne dieses Menü für Autocanonizer oder Wub Machine.</string>
+    <string name="onboarding_playback_viz_title">Visualisierung ändern</string>
+    <string name="onboarding_playback_viz_body">Wähle aus, wie Beats und Sprungpfade dargestellt werden. Tippe auf einen Beat, um die Wiedergabe dorthin springen zu lassen.</string>
+    <string name="onboarding_playback_tools_title">Song-Tools</string>
+    <string name="onboarding_playback_tools_body">Diese Tools wirken auf den geladenen Song.</string>
+    <string name="onboarding_tools_tune_description">wie oft und wie weit der Song springt und welche Sprungpfade er nimmt</string>
+    <string name="onboarding_tools_info_description">die Songlänge sowie die Beats und Sprungpfade, die die Analyse gefunden hat</string>
+    <string name="onboarding_tools_export">Export</string>
+    <string name="onboarding_tools_export_description">die endlose Version als Audiodatei speichern</string>
+    <string name="onboarding_tuning_threshold_title">Sprungpfad-Ähnlichkeit</string>
+    <string name="onboarding_tuning_threshold_body">Wie ähnlich zwei Beats klingen müssen, damit zwischen ihnen gesprungen werden kann. Ein höherer Wert findet mehr Sprungpfade, ein niedrigerer lässt nur die ähnlichsten Beats zu.</string>
+    <string name="onboarding_tuning_min_jump_title">Mindest-Sprungdistanz</string>
+    <string name="onboarding_tuning_min_jump_body">Lässt Sprungpfade weg, die kürzer als dieser Anteil des Songs sind, damit jeder Sprung weiter reicht.</string>
+    <string name="onboarding_tuning_branch_probability_title">Sprungpfad-Wahrscheinlichkeit</string>
+    <string name="onboarding_tuning_branch_probability_body">Die Wahrscheinlichkeit eines Sprungs an jeder Sprungstelle. Nach einem Sprung beginnt sie am unteren Ende und steigt mit der „Sprungpfad-Rampengeschwindigkeit“ bis zum oberen Ende.</string>
+    <string name="onboarding_tuning_audio_modes_title">Audio-Modi</string>
+    <string name="onboarding_tuning_audio_modes_body">Effekte wie Nightcore, Vaporwave und 8D Audio, die während der Wiedergabe angewendet werden.</string>
+</resources>

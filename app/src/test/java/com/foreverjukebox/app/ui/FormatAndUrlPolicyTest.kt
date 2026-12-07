@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class FormatAndUrlPolicyTest {
 
@@ -14,6 +15,14 @@ class FormatAndUrlPolicyTest {
         assertEquals("00:00:00", formatDuration(0.0))
         assertEquals("00:01:05", formatDuration(65.9))
         assertEquals("01:00:00", formatDuration(3600.0))
+    }
+
+    @Test
+    fun formatPercentUsesTheLocaleForm() {
+        assertEquals("10%", formatPercent(10, Locale.US))
+        assertEquals("10\u00A0%", formatPercent(10, Locale.GERMANY))
+        // CLDR versions differ on the French space: no-break or narrow no-break.
+        assertTrue(formatPercent(10, Locale.FRANCE) in setOf("10\u00A0%", "10\u202F%"))
     }
 
     @Test

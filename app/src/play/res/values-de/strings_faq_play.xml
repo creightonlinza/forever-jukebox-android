@@ -1,0 +1,7 @@
+<resources>
+    <string name="faq_what_body">Die Forever Jukebox ist eine Open-Source-Modernisierung von Paul Lameres &lt;a href=\"%1$s\">Infinite Jukebox&lt;/a> und &lt;a href=\"%2$s\">Autocanonizer&lt;/a> – komplett neu entwickelt von &lt;a href=\"%3$s\">Creighton Linza&lt;/a>. Diese Version konzentriert sich auf die lokale Wiedergabe auf dem Gerät und erzeugt aus kompatiblen Audiodateien auf deinem Gerät eine sich ewig weiterentwickelnde Version.</string>
+    <string name="faq_how_engine_body">Audio wird auf diesem Gerät von der Forever Jukebox Analysis Engine verarbeitet. Sie bildet die alte (inzwischen eingestellte) Echo-Nest-Analyse von Spotify nach, indem sie Beats, Segmente und verwandte Merkmale extrahiert. Diese Merkmale steuern die beatgenaue Wiedergabe. Bei jedem Beat kann der Player an eine andere, klanglich ähnliche Stelle im Song springen – basierend auf Klangfarbe, Lautstärke, Segmentdauer und Beat-Position. Die Visualisierungen zeigen diese möglichen Sprungpfade für jeden Beat.</string>
+    <string name="faq_loading_analyze">Der Song muss lokal auf diesem Gerät analysiert werden, bevor er abgespielt werden kann.</string>
+    <string name="faq_playlists_add">Lade zuerst einen Song und halte dann einen anderen Song aus dem Cache gedrückt, um ihn zur Playlist hinzuzufügen. Kurzes Tippen wechselt weiterhin zu diesem Song und startet das Laden.</string>
+    <string name="faq_license_apache">Oboe, AndroidX/Jetpack Compose, OkHttp, kotlinx, Google Cast sowie Firebase-Absturzberichte und -Analysen (Apache-2.0).</string>
+</resources>

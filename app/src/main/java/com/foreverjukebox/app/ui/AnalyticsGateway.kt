@@ -25,7 +25,7 @@ interface AnalyticsGateway {
     fun logAudioMode(audioMode: String, intensity: Int?)
     fun logTune(control: String)
 
-    // `viz` carries the layout's hardcoded English label, never its list index: either
+    // `viz` carries the layout's stable English id, never its list index: either
     // platform reordering its visualizations would silently remap index-based history.
     fun logSelectViz(viz: String)
     fun logCastStart(mode: String)

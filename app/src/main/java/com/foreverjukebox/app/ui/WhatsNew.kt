@@ -1,25 +1,25 @@
 package com.foreverjukebox.app.ui
 
-internal fun normalizedDisplayVersion(versionName: String): String {
-    return versionName
-        .removePrefix("v")
-        .removePrefix("V")
-        .ifBlank { "Current Version" }
-}
+import com.foreverjukebox.app.R
 
 internal fun buildWhatsNewPrompt(
     versionCode: Int,
     versionName: String,
     bullets: List<String> = currentWhatsNewBullets
 ): WhatsNewPrompt {
-    val normalizedVersionName = normalizedDisplayVersion(versionName)
     val cleanedBullets = bullets
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .ifEmpty { currentWhatsNewBullets }
+    val version = versionName.removePrefix("v").removePrefix("V")
     return WhatsNewPrompt(
         versionCode = versionCode,
-        title = "What's New in v$normalizedVersionName",
+        // A blank version name gets its own title, so no language has to fit a phrase after "v".
+        title = if (version.isBlank()) {
+            UiText.Res(R.string.whats_new_title_current)
+        } else {
+            UiText.Res(R.string.whats_new_title, version)
+        },
         bullets = cleanedBullets
     )
 }

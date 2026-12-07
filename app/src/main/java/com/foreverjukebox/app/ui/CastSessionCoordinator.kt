@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.LOCAL_TRACK_ID_PREFIX
 import com.foreverjukebox.app.playback.PlaybackController
@@ -237,7 +238,7 @@ internal class CastSessionCoordinator(
             pendingSelection is PendingCastSelection.BySource -> {
                 // Resolving the job id takes a server round trip, and the reset above left the
                 // cast screen empty; this gives it something to show until the LOAD goes out.
-                playbackCoordinator.setAnalysisQueued(null, "Preparing cast...")
+                playbackCoordinator.setAnalysisQueued(null, UiText.Res(R.string.cast_preparing))
                 castPendingSource(pendingSelection)
             }
         }

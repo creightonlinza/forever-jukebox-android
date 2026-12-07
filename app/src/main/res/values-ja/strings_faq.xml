@@ -1,0 +1,31 @@
+<resources>
+    <string name="faq_expand_section">%1$sを展開</string>
+    <string name="faq_collapse_section">%1$sを折りたたむ</string>
+    <string name="faq_what_title">これって何？</string>
+    <string name="faq_how_title">どんな仕組み？</string>
+    <string name="faq_source_repo_body">ソースコードは&lt;a href=\"%1$s\">forever-jukebox-android&lt;/a>リポジトリで公開されています。</string>
+    <string name="faq_tune_title">Jukeboxを調整するには？</string>
+    <string name="faq_tune_open">「調整」ボタンをタップすると調整パネルが開きます。</string>
+    <string name="faq_tune_lower_threshold">しきい値を下げると音のつながりが自然になり、上げると分岐が増えます。</string>
+    <string name="faq_tune_probability">分岐確率の最小値/最大値と上昇速度を調整して、ジャンプの頻度を変えられます。</string>
+    <string name="faq_tune_branch_types">チェックボックスで特定の種類の分岐を許可または制限できます。</string>
+    <string name="faq_loading_title">読み込みが遅いのはなぜ？</string>
+    <string name="faq_loading_decode">Jukeboxがすぐにジャンプできるよう、曲全体をデコードしてメモリに読み込む必要もあります。解析がキャッシュされていても、長い曲ほど時間がかかります。</string>
+    <string name="faq_loading_screen_on">読み込みが終わるまで、画面をオンにしてアプリを開いたままにしておくのがおすすめです。デバイスがロックされているときやアプリがバックグラウンドにあるときは、読み込みが大幅に遅くなることがあります。</string>
+    <string name="faq_playlists_title">プレイリストの使い方は？</string>
+    <string name="faq_playlists_intro">プレイリストを使うと、複数の曲をキューに追加して、再生画面から曲を切り替えられます。</string>
+    <string name="faq_playlists_manage">再生画面のプレイリストアイコンをタップすると、曲の選択、削除、クリアができます。前へ/次へボタンでプレイリスト内を移動でき、プレイリストは自動的に保存されます。</string>
+    <string name="faq_licenses_title">オープンソースとライセンス</string>
+    <string name="faq_licenses_intro">Forever Jukeboxは、&lt;a href=\"%1$s\">GNU AGPL v3.0&lt;/a>で提供される無料のオープンソースソフトウェアです。ソースコードの全体は&lt;a href=\"%2$s\">GitHub&lt;/a>で公開されています。</string>
+    <string name="faq_licenses_components">このアプリでは次のサードパーティ製コンポーネントを使用しています：</string>
+    <string name="faq_license_essentia">Essentia — デバイス上での音声解析（AGPLv3）。</string>
+    <string name="faq_license_madmom">madmom-beats-port — ビートとダウンビートの検出（コードはBSD 2-Clause、一部にNumPy BSD 3-ClauseとlibmのMITを含む。同梱モデルはCC BY-NC-SA 4.0で非商用。このアプリは非商用で、広告や課金はありません）。</string>
+    <string name="faq_license_speexdsp">SpeexDSP — 音声のリサンプリング（BSD 3-Clause）。</string>
+    <string name="faq_licenses_notice">帰属表示とライセンスの全文は&lt;a href=\"%1$s\">THIRD_PARTY_LICENSES.md&lt;/a>に記載されています。</string>
+    <string name="faq_what_full_build">フル版では、このデバイスだけでローカルに動作させることも、Forever Jukeboxサーバーに接続して検索やサーバー経由の曲の読み込みを使うこともできます。</string>
+    <string name="faq_favorites_title">お気に入りの使い方は？</string>
+    <string name="faq_favorites_star">曲の星アイコンをタップすると、お気に入りに追加または削除でき、このデバイスに保存されます。</string>
+    <string name="faq_favorites_sync">サーバーモードでは、サーバーで同期が有効になっていれば、お気に入りの同期メニューの同期コードを使って、デバイス間でお気に入りを同期することもできます。</string>
+    <string name="faq_favorites_tuning_saved">曲をお気に入りに追加すると調整も保存されるので、次に読み込んだときに選んだ値が復元されます。</string>
+    <string name="faq_favorites_reset_tuning">調整パネルの「リセット」で、デフォルトの調整に戻せます（変更を保存するには、もう一度お気に入りに追加する必要があります）。</string>
+</resources>

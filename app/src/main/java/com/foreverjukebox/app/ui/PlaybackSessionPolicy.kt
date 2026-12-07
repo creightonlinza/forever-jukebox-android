@@ -55,7 +55,7 @@ internal fun resolvePlaybackSessionSurface(
     if (playback.isRunning) {
         return PlaybackSessionSurface.Local
     }
-    if (keepFailedLoadVisible && !playback.analysisErrorMessage.isNullOrBlank()) {
+    if (keepFailedLoadVisible && playback.analysisErrorMessage != null) {
         return PlaybackSessionSurface.LoadFailed
     }
     if (playback.isPaused || playback.hasLoadedLocalSession()) {
@@ -67,5 +67,5 @@ internal fun resolvePlaybackSessionSurface(
 private fun PlaybackState.hasLoadedLocalSession(): Boolean {
     return audioLoaded &&
         analysisLoaded &&
-        analysisErrorMessage.isNullOrBlank()
+        analysisErrorMessage == null
 }

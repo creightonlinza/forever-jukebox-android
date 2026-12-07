@@ -151,7 +151,7 @@ class SearchCoordinatorStateGuardTest {
             coordinator.maybeRefreshForState(currentState)
             advanceUntilCondition { searchState.topSongsErrorMessage != null }
 
-            assertEquals("Loading failed.", searchState.topSongsErrorMessage)
+            assertEquals(ErrorDisplay.LOADING_FAILED, searchState.topSongsErrorMessage)
             assertFalse(searchState.topSongsLoading)
             assertTrue(searchState.topSongs.isEmpty())
             assertEquals(listOf("Song refresh failed for Top"), loggedErrors)
@@ -201,7 +201,7 @@ class SearchCoordinatorStateGuardTest {
             advanceUntilCondition { searchState.topSongsErrorMessage != null }
 
             assertEquals(existingItems, searchState.topSongs)
-            assertEquals("Loading failed.", searchState.topSongsErrorMessage)
+            assertEquals(ErrorDisplay.LOADING_FAILED, searchState.topSongsErrorMessage)
             assertFalse(searchState.topSongsLoading)
         } finally {
             server.shutdown()
@@ -242,7 +242,7 @@ class SearchCoordinatorStateGuardTest {
             coordinator.refreshRecentSongs()
             advanceUntilCondition { searchState.recentSongsErrorMessage != null }
 
-            assertEquals("Loading failed.", searchState.recentSongsErrorMessage)
+            assertEquals(ErrorDisplay.LOADING_FAILED, searchState.recentSongsErrorMessage)
             assertFalse(searchState.recentSongsLoading)
             assertTrue(searchState.recentSongs.isEmpty())
             assertEquals(listOf("Song refresh failed for Recent"), loggedErrors)

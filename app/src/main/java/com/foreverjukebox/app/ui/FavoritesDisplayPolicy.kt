@@ -1,6 +1,7 @@
 package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.data.FavoriteTrack
+import java.text.Normalizer
 
 enum class FavoriteSortKey {
     Title,
@@ -28,8 +29,15 @@ internal fun favoriteSortDirectionFromString(raw: String?): FavoriteSortDirectio
         ?: FavoriteSortDirection.Ascending
 }
 
+// Latin combining diacritics only: Japanese voicing marks (U+3099, U+309A) change the word.
+private val COMBINING_MARKS = Regex("[\\u0300-\\u036F]+")
+
+// Lower case without accents, so "cafe" finds "Café".
+internal fun String.searchFold(): String =
+    Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(COMBINING_MARKS, "")
+
 internal fun filterFavorites(favorites: List<FavoriteTrack>, rawQuery: String): List<FavoriteTrack> {
-    val query = rawQuery.trim().lowercase()
+    val query = rawQuery.trim().searchFold()
     if (query.isEmpty()) return favorites
 
     return favorites.filter { favorite ->
@@ -39,7 +47,7 @@ internal fun filterFavorites(favorites: List<FavoriteTrack>, rawQuery: String): 
             favorite.uniqueSongId,
             favorite.sourceType?.wireName
         ).any { value ->
-            value.orEmpty().lowercase().contains(query)
+            value.orEmpty().searchFold().contains(query)
         }
     }
 }
@@ -93,9 +101,12 @@ private fun compareFavoriteField(
     }
 }
 
+// A blank title displays as the translated "Untitled"; it sorts after every title in any language.
+internal const val BLANK_TITLE_SORT_VALUE = "\uFFFF"
+
 private fun favoriteDisplayValue(favorite: FavoriteTrack, sortKey: FavoriteSortKey): String {
     return when (sortKey) {
-        FavoriteSortKey.Title -> favorite.title.ifBlank { "Untitled" }
+        FavoriteSortKey.Title -> favorite.title.ifBlank { BLANK_TITLE_SORT_VALUE }
         FavoriteSortKey.Artist -> favoriteDisplayArtist(favorite.artist)
     }
 }

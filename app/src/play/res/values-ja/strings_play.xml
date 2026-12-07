@@ -1,0 +1,7 @@
+<resources>
+    <string name="play_onboarding_step_counter">ステップ %1$d/%2$d</string>
+    <string name="play_onboarding_skip_tour">ツアーをスキップ</string>
+    <string name="play_onboarding_got_it">OK</string>
+    <string name="play_onboarding_next">次へ</string>
+    <string name="play_onboarding_callout_line">%1$s：%2$s</string>
+</resources>

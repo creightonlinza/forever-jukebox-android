@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.isYoutubeLikeSourceId
 import java.net.URI
 
@@ -151,9 +152,9 @@ private const val OGG_PICKER_MIME = "application/ogg"
 private const val WEBM_PICKER_MIME = "video/webm"
 
 /** Local error for a file whose type can't be resolved to an allowed upload extension. */
-fun unsupportedUploadTypeMessage(allowedExts: List<String>): String {
+fun unsupportedUploadTypeMessage(allowedExts: List<String>): UiText {
     val exts = normalizeUploadExts(allowedExts).joinToString(", ") { it.removePrefix(".") }
-    return "Unsupported file type. Allowed: $exts."
+    return UiText.Res(R.string.upload_unsupported_type, exts)
 }
 
 /**
@@ -165,14 +166,14 @@ fun urlAnalysisHttpFailure(
     responseBody: String?,
     sourceProvider: String?
 ): LoadFailure? = when (statusCode) {
-    403 -> LoadFailure("This server doesn't allow adding tracks by link.")
+    403 -> LoadFailure(UiText.Res(R.string.common_link_not_allowed))
     400, 500 -> {
         val detail = parseApiErrorDetail(responseBody)
         ErrorDisplay.describe(
             raw = detail.message,
             errorCode = detail.errorCode,
             sourceProvider = sourceProvider,
-            fallback = "Loading failed."
+            fallback = ErrorDisplay.LOADING_FAILED
         )
     }
     else -> null
@@ -183,14 +184,14 @@ fun urlAnalysisHttpFailure(
  * load-failure handling (including the 422 track-length dialog) should take over.
  */
 fun uploadHttpFailure(statusCode: Int, responseBody: String?): LoadFailure? = when (statusCode) {
-    403 -> LoadFailure("This server doesn't allow uploads.")
-    413 -> LoadFailure("This file is too large for this server.")
+    403 -> LoadFailure(UiText.Res(R.string.common_upload_not_allowed))
+    413 -> LoadFailure(UiText.Res(R.string.upload_file_too_large))
     400, 500 -> {
         val detail = parseApiErrorDetail(responseBody)
         ErrorDisplay.describe(
             raw = detail.message,
             errorCode = detail.errorCode,
-            fallback = "Loading failed."
+            fallback = ErrorDisplay.LOADING_FAILED
         )
     }
     else -> null

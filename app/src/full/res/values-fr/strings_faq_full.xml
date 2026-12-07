@@ -1,0 +1,7 @@
+<resources>
+    <string name="faq_what_body">Forever Jukebox est une modernisation open source de l\'&lt;a href=\"%1$s\">Infinite Jukebox&lt;/a> et de l\'&lt;a href=\"%2$s\">Autocanonizer&lt;/a> de Paul Lamere, entièrement reconstruite par &lt;a href=\"%3$s\">Creighton Linza&lt;/a>. Il génère une version en constante évolution de n\'importe quel morceau.</string>
+    <string name="faq_how_engine_body">L\'audio est traité par le moteur d\'analyse Forever Jukebox, qui reproduit approximativement l\'ancienne analyse Echo Nest de Spotify (désormais obsolète) en extrayant les temps, les segments et d\'autres caractéristiques associées. Ces caractéristiques pilotent une lecture synchronisée sur les temps dans l\'interface. À chaque temps, le lecteur peut sauter vers un autre point du morceau au son similaire, selon le timbre, l\'intensité sonore, la durée des segments et la position du temps. Les visualisations représentent ces chemins de saut possibles pour chaque temps.</string>
+    <string name="faq_loading_analyze">Le morceau doit être analysé en local ou par le serveur avant de pouvoir être lu.</string>
+    <string name="faq_playlists_add">Charge d\'abord un morceau, puis appuie de manière prolongée sur un autre morceau pour l\'ajouter à la playlist. Un appui court remplace toujours le morceau en cours et lance son chargement.</string>
+    <string name="faq_license_apache">Oboe, AndroidX/Jetpack Compose, OkHttp, Coil, kotlinx, Google Cast, ainsi que les rapports de plantage et les statistiques Firebase (Apache-2.0).</string>
+</resources>

@@ -24,7 +24,7 @@ class PlaybackFullscreenVisualizationPolicyTest {
                 PlaybackState(
                     audioLoaded = true,
                     analysisLoaded = true,
-                    analysisErrorMessage = "Loading failed."
+                    analysisErrorMessage = ErrorDisplay.LOADING_FAILED
                 )
             )
         )
@@ -74,7 +74,7 @@ class PlaybackFullscreenVisualizationPolicyTest {
             playback = PlaybackState(
                 audioLoaded = true,
                 analysisLoaded = true,
-                analysisErrorMessage = "boom"
+                analysisErrorMessage = UiText.Raw("boom")
             ),
             fullscreenVisualizationVisible = true
         )

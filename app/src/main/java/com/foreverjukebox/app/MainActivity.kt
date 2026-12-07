@@ -5,17 +5,17 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
-import android.os.Bundle
-import androidx.core.content.IntentCompat
-import androidx.activity.compose.setContent
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.fragment.app.FragmentActivity
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainActivity : FragmentActivity() {
+class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
     private var lastBackPressMs: Long = 0
     private val permissionPromptOpen = MutableStateFlow(false)
@@ -101,7 +101,7 @@ class MainActivity : FragmentActivity() {
                             lastBackPressMs = now
                             Toast.makeText(
                                 this@MainActivity,
-                                "Tap back again to exit",
+                                R.string.toast_tap_back_to_exit,
                                 Toast.LENGTH_SHORT
                             ).show()
                         }

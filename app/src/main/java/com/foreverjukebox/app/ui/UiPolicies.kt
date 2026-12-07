@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.ui
 
+import androidx.annotation.StringRes
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
@@ -137,7 +139,7 @@ internal fun autoFavoriteForUserSuppliedTrack(
     val playback = state.playback
     return FavoriteTrack(
         uniqueSongId = jobId,
-        title = playback.trackTitle?.takeIf { it.isNotBlank() } ?: "Untitled",
+        title = playback.trackTitle?.takeIf { it.isNotBlank() }.orEmpty(),
         artist = playback.trackArtist?.takeIf { it.isNotBlank() } ?: "",
         duration = playback.trackDurationSeconds,
         sourceType = favoriteSourceTypeFromProvider(sourceProvider)
@@ -192,34 +194,33 @@ internal fun hasFavoriteTuningDrift(state: UiState, favorite: FavoriteTrack?): B
     )
 }
 
+@StringRes
 internal fun favoriteActionContentDescription(
     isFavorite: Boolean,
     hasTuningDrift: Boolean
-): String {
+): Int {
     return when {
-        !isFavorite -> "Add favorite"
-        hasTuningDrift -> "Update saved tuning"
-        else -> "Remove favorite"
+        !isFavorite -> R.string.favorites_add
+        hasTuningDrift -> R.string.favorites_update_saved_tuning
+        else -> R.string.favorites_remove
     }
 }
 
-internal const val PREPARING_SWING_LABEL = "Preparing Swing mode"
-internal const val PREPARING_WUB_MACHINE_LABEL = "Building the Wub Machine remix"
-internal const val LOADING_WUB_SAMPLES_LABEL = "Loading samples"
-
 /** What a Wub Machine render in flight is doing, for the loading status and the play button. */
-internal fun preparingWubMachineLabel(playback: PlaybackState): String {
-    return if (playback.wubLoadingSamples) LOADING_WUB_SAMPLES_LABEL else PREPARING_WUB_MACHINE_LABEL
+@StringRes
+internal fun preparingWubMachineLabel(playback: PlaybackState): Int {
+    return if (playback.wubLoadingSamples) R.string.loading_samples else R.string.playback_preparing_wub_machine
 }
-internal const val WUB_MACHINE_FAILED_MESSAGE = "The Wub Machine remix failed. Press play to try again."
+internal val WUB_MACHINE_FAILED_MESSAGE: UiText = UiText.Res(R.string.playback_wub_machine_failed)
 
-internal fun playbackTransportContentDescription(playback: PlaybackState): String {
+@StringRes
+internal fun playbackTransportContentDescription(playback: PlaybackState): Int {
     return when {
-        playback.isPreparingSwing() -> PREPARING_SWING_LABEL
+        playback.isPreparingSwing() -> R.string.playback_preparing_swing
         playback.isPreparingWubMachine() -> preparingWubMachineLabel(playback)
-        playback.isRunning -> "Pause"
-        playback.isPaused -> "Resume"
-        else -> "Play"
+        playback.isRunning -> R.string.playback_pause
+        playback.isPaused -> R.string.playback_resume
+        else -> R.string.playback_play
     }
 }
 
@@ -230,52 +231,20 @@ internal fun jumpLineForEngineState(engineState: JukeboxState, startedAt: Long):
     return JumpLine(jumpFrom, jumpTo, startedAt)
 }
 
-// The autocanonized form takes precedence over the audio-mode suffix: the audio mode is
-// the user's retained jukebox setting, which autocanonizer playback ignores.
-internal fun buildPlayTitle(
-    title: String?,
-    artist: String?,
-    playMode: PlaybackMode,
-    audioMode: JukeboxAudioMode
-): String {
-    if (title.isNullOrBlank()) {
-        return ""
-    }
-    val resolvedTitle = when {
-        playMode == PlaybackMode.Autocanonizer -> "$title (autocanonized)"
-        playMode == PlaybackMode.WubMachine -> "$title (wub machine remix)"
-        audioMode != JukeboxAudioMode.Off -> "$title (${audioMode.wireValue})"
-        else -> title
-    }
-    return if (artist.isNullOrBlank()) {
-        resolvedTitle
-    } else {
-        "$resolvedTitle — $artist"
-    }
-}
-
 // Shared by the persistent playback bar and the fullscreen bottom controls so
 // both render identical now-playing data.
-internal fun nowPlayingLine(playback: PlaybackState): String {
-    val title = playback.trackTitle.orEmpty()
-    val displayTitle = if (
-        playback.playMode == PlaybackMode.Jukebox &&
-        playback.jukeboxAudioMode != JukeboxAudioMode.Off &&
-        title.isNotBlank()
-    ) {
-        "$title (${playback.jukeboxAudioMode.wireValue})"
-    } else {
-        title
+internal fun nowPlayingLine(playback: PlaybackState): UiText {
+    val title = playback.trackTitle?.takeIf { it.isNotBlank() } ?: return UiText.Res(R.string.common_app_name)
+    val modeLabel = UiText.Res(playback.jukeboxAudioMode.label).takeIf {
+        playback.playMode == PlaybackMode.Jukebox && playback.jukeboxAudioMode != JukeboxAudioMode.Off
     }
-    val artist = playback.trackArtist.orEmpty()
-    return when {
-        displayTitle.isNotBlank() && artist.isNotBlank() -> "$displayTitle - $artist"
-        displayTitle.isNotBlank() -> displayTitle
-        else -> "Forever Jukebox"
-    }
+    val raw = UiText.Raw(title)
+    val titled = modeLabel?.let { UiText.Res(R.string.notification_title_audio_mode, raw, it) } ?: raw
+    val artist = playback.trackArtist
+    return if (artist.isNullOrBlank()) titled else UiText.Res(R.string.playback_title_artist, titled, artist)
 }
 
-internal fun playbackSummaryLine(playback: PlaybackState): String? {
+internal fun playbackSummaryLine(playback: PlaybackState): UiText? {
     // The cast receiver doesn't report listen time or beats played back to the sender, so these
     // local counters are stale while casting — hide the line entirely.
     if (playback.isCasting) {
@@ -283,9 +252,9 @@ internal fun playbackSummaryLine(playback: PlaybackState): String? {
     }
     // Only the jukebox counts beats; the other modes play linearly.
     return if (playback.playMode == PlaybackMode.Jukebox) {
-        "Listen Time: ${playback.listenTime} - Total Beats: ${playback.beatsPlayed}"
+        UiText.Res(R.string.playback_listen_time_beats_line, playback.listenTime, playback.beatsPlayed)
     } else {
-        "Listen Time: ${playback.listenTime}"
+        UiText.Res(R.string.playback_listen_time_line, playback.listenTime)
     }
 }
 

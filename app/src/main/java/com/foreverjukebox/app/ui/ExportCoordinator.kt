@@ -3,6 +3,7 @@ package com.foreverjukebox.app.ui
 import android.app.Application
 import android.net.Uri
 import android.os.Build
+import com.foreverjukebox.app.R
 import androidx.annotation.RequiresApi
 import com.foreverjukebox.app.audio.BufferedAudioPlayer
 import com.foreverjukebox.app.engine.AnchorEndpoints
@@ -69,22 +70,22 @@ class ExportCoordinator(
         }
         val jsonPath = state.localAnalysisJsonPath
         if (jsonPath.isNullOrBlank()) {
-            setError("Track analysis is unavailable for export.")
+            setError(UiText.Res(R.string.export_analysis_unavailable))
             return
         }
         if (!File(jsonPath).exists()) {
-            setError("Track analysis is no longer cached. Reload the track to export.")
+            setError(UiText.Res(R.string.export_analysis_not_cached))
             return
         }
         val player = controller.player
         if (!player.hasAudio()) {
-            setError("Playback audio is not ready yet.")
+            setError(UiText.Res(R.string.export_audio_not_ready))
             return
         }
         if (player.getSampleRate() > M4aExportEncoder.MAX_AAC_SAMPLE_RATE ||
             player.getChannelCount() > M4aExportEncoder.MAX_AAC_CHANNELS
         ) {
-            setError("This track's audio format can't be exported.")
+            setError(UiText.Res(R.string.export_format_unsupported))
             return
         }
         val request = buildRequest(state, jsonPath, clampExportDurationSeconds(durationSeconds))
@@ -95,13 +96,13 @@ class ExportCoordinator(
     private fun startWubMachineExport(state: UiState) {
         val remix = controller.wubMachine.player.audioPlayer
         if (!remix.hasAudio()) {
-            setError("The Wub Machine remix is not ready yet.")
+            setError(UiText.Res(R.string.export_wub_machine_not_ready))
             return
         }
         if (remix.getSampleRate() > M4aExportEncoder.MAX_AAC_SAMPLE_RATE ||
             remix.getChannelCount() > M4aExportEncoder.MAX_AAC_CHANNELS
         ) {
-            setError("This track's audio format can't be exported.")
+            setError(UiText.Res(R.string.export_format_unsupported))
             return
         }
         val title = state.playback.trackTitle?.takeIf { it.isNotBlank() } ?: state.localSelectedFileName
@@ -191,7 +192,7 @@ class ExportCoordinator(
         } catch (error: Exception) {
             logError("Audio export failed", error)
             pendingUri?.let { ExportedAudioStore.deletePending(resolver, it) }
-            updateExportState(generation) { ExportUiState(errorMessage = "Audio export failed.") }
+            updateExportState(generation) { ExportUiState(errorMessage = UiText.Res(R.string.export_failed)) }
         } finally {
             tempFile.delete()
         }
@@ -336,7 +337,7 @@ class ExportCoordinator(
         return File(directory, "${UUID.randomUUID()}.m4a")
     }
 
-    private fun setError(message: String) {
+    private fun setError(message: UiText) {
         updateState { it.copy(export = it.export.copy(errorMessage = message)) }
     }
 

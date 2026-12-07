@@ -61,7 +61,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import com.foreverjukebox.app.ui.LocalThemeTokens
+import com.foreverjukebox.app.ui.formatPercent
+import com.foreverjukebox.app.ui.resolve
 import com.foreverjukebox.app.ui.neonFontFamily
 import kotlinx.coroutines.delay
 
@@ -180,14 +183,15 @@ fun LoadingProgress(
     val activeStart = times.start[steps[viewIndex]]
     val elapsed = if (sweeping && activeStart != null) "${(nowMs - activeStart) / 1000}s" else ""
     val percent = overallPercent(steps, view.copy(fill = fill))
-    val activeLabel = steps[viewIndex].label
+    val activeLabel = stringResource(steps[viewIndex].label)
+    val taskTitle = stringResource(loading.task.title)
     val slidePx = with(LocalDensity.current) { 56.dp.roundToPx() }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .semantics {
-                contentDescription = loading.task.title
+                contentDescription = taskTitle
                 progressBarRangeInfo = ProgressBarRangeInfo(percent / 100f, 0f..1f)
                 stateDescription = activeLabel
             },
@@ -205,7 +209,7 @@ fun LoadingProgress(
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
         }
-        TitleRow(heading ?: loading.task.title, if (!ring && steps.size > 1) "${viewIndex + 1} / ${steps.size}" else null)
+        TitleRow(heading ?: taskTitle, if (!ring && steps.size > 1) "${viewIndex + 1} / ${steps.size}" else null)
         AnimatedContent(
             targetState = viewIndex,
             transitionSpec = {
@@ -221,14 +225,14 @@ fun LoadingProgress(
             val step = steps[index]
             val rowDone = index < viewIndex || done
             StepRow(
-                label = step.label,
+                label = stringResource(step.label),
                 done = rowDone,
                 meta = when {
                     rowDone -> times.duration(step)
                     sweeping -> elapsed
-                    else -> "${(fill * 100).toInt()}%"
+                    else -> formatPercent((fill * 100).toInt())
                 },
-                message = loading.message?.takeIf { index == realIndex && !rowDone },
+                message = loading.message?.takeIf { index == realIndex && !rowDone }?.resolve(),
                 fill = if (rowDone) 1f else fill,
                 sweeping = sweeping && !rowDone
             )
@@ -400,7 +404,7 @@ private fun BeatRing(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = count, style = MaterialTheme.typography.labelSmall, color = tokens.accent)
             Text(
-                text = "$percent%",
+                text = formatPercent(percent),
                 style = MaterialTheme.typography.headlineMedium.copy(fontFamily = neonFontFamily),
                 color = tokens.onBackground
             )

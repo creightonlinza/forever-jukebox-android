@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="toast_tap_back_to_exit">Tap back again to exit</string>
+    <string name="toast_wait_for_loading">Please wait for the current track to finish loading.</string>
+    <string name="toast_playback_preparing_swing">Preparing Swing mode…</string>
+    <string name="toast_playback_swing_failed">Swing mode failed. Using Normal mode.</string>
+    <string name="toast_playback_preparing_wub_machine">Building the Wub Machine remix…</string>
+    <!-- Shown while the Wub Machine loads its drum and bass samples. -->
+    <string name="toast_loading_samples">Loading samples…</string>
+    <string name="toast_select_track_first">Select a track before playing.</string>
+    <!-- The base URL is the address of the user's Forever Jukebox server. -->
+    <string name="toast_set_base_url_first">Set a base URL first.</string>
+    <string name="toast_nothing_to_retry">Nothing to retry.</string>
+    <string name="toast_report_reported">Track reported</string>
+    <string name="toast_report_failed">Unable to report track</string>
+    <string name="toast_feedback_sent">Feedback sent. Thank you!</string>
+    <string name="toast_feedback_failed">Couldn\'t send feedback. Check your connection and try again.</string>
+
+    <string name="playlist_load_track_first">Load a track before starting a playlist.</string>
+    <string name="playlist_already_added">Already in playlist.</string>
+    <string name="playlist_added">Added to playlist.</string>
+    <string name="playlist_full">Playlist is full.</string>
+
+    <string name="upload_uploading">Uploading…</string>
+    <!-- %1$s: the server's upload size limit with its unit, for example "20 MB". -->
+    <string name="upload_too_large">This file is larger than the server\'s %1$s upload limit.</string>
+
+    <!-- Load status line while the app downloads the track audio. -->
+    <string name="status_fetching_audio">Fetching audio…</string>
+    <string name="status_restoring_track">Restoring track…</string>
+    <!-- Load status line when the app returns to the foreground during a server load. -->
+    <string name="status_resuming_load">Resuming load…</string>
+
+    <string name="error_enter_supported_link">Enter a YouTube, SoundCloud, or Bandcamp link.</string>
+    <string name="error_audio_unavailable">Audio unavailable. Reload the track.</string>
+    <string name="error_analysis_unavailable">Analysis unavailable. Reload the track.</string>
+    <string name="error_analysis_interrupted">Analysis interrupted. Please retry.</string>
+    <string name="error_playback_failed">Playback failed.</string>
+    <string name="error_autocanonizer_not_ready">Autocanonizer not ready.</string>
+    <string name="error_output_device_unavailable">Playback failed: the audio output isn\'t responding. If you\'re using a Bluetooth device, try reconnecting it or switching to another output.</string>
+    <string name="error_network">Network error.</string>
+    <!-- %1$s: a number of minutes, formatted in code; it can have a decimal part, for example "7.5". -->
+    <string name="error_search_max_track_length">The maximum track length for this server is %1$s minutes.</string>
+    <string name="error_track_too_long">This track exceeds the server\'s maximum allowed length.</string>
+
+    <string name="cast_track_too_long">This track can\'t be cast due to Chromecast memory limitations.</string>
+    <string name="cast_connect_first">Connect to a Cast device first.</string>
+    <string name="cast_queue_failed">Unable to queue this track for casting.</string>
+
+    <string name="share_needs_server_mode">Switch to server mode to add tracks.</string>
+    <string name="share_no_server">Set up a Forever Jukebox server first.</string>
+    <string name="share_unsupported">Share a YouTube, SoundCloud, or Bandcamp link.</string>
+</resources>

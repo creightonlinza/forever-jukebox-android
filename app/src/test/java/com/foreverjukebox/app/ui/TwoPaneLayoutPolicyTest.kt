@@ -84,7 +84,7 @@ class TwoPaneLayoutPolicyTest {
             PlaybackState(analysisInFlight = true),
             PlaybackState(analysisCalculating = true),
             PlaybackState(audioLoading = true),
-            PlaybackState(analysisErrorMessage = "failed")
+            PlaybackState(analysisErrorMessage = UiText.Raw("failed"))
         )
         busyPlaybacks.forEach { playback ->
             assertEquals(

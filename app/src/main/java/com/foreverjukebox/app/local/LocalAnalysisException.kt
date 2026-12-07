@@ -8,7 +8,11 @@ class UnsupportedAudioFormatException(message: String) : Exception(message)
  * heap budget. Used both as a preemptive guard before decoding and as the
  * domain wrapper for an [OutOfMemoryError] that escapes mid-pipeline.
  */
-class AudioTooLargeException(message: String) : Exception(message)
+class AudioTooLargeException(
+    message: String,
+    // Set when the track is too long for the device: the approximate longest length it can analyze.
+    val maxMinutes: Int? = null
+) : Exception(message)
 
 class NativeLocalAnalysisNotReadyException(
     message: String,

@@ -129,7 +129,7 @@ class CastRelayClientTest {
         val result = client.uploadForCast(baseUrl(), fingerprint, audioBody, analysisBody)
 
         assertEquals(
-            CastRelayClient.UploadResult.Rejected("Too long for the Chromecast."),
+            CastRelayClient.UploadResult.Rejected("Too long for the Chromecast.", "cast_track_too_long"),
             result
         )
     }
@@ -141,7 +141,7 @@ class CastRelayClientTest {
 
         val result = client.uploadForCast(baseUrl(), fingerprint, audioBody, analysisBody)
 
-        assertEquals(CastRelayClient.UploadResult.Rejected(null), result)
+        assertEquals(CastRelayClient.UploadResult.Rejected(null, null), result)
     }
 
     @Test

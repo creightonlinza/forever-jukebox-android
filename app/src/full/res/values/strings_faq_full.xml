@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text with a link holds an HTML <a> tag rendered by AnnotatedString.fromHtml; each %n$s is a link URL. -->
+<resources>
+    <string name="faq_what_body">The Forever Jukebox is an open-source modernization of Paul Lamere\'s &lt;a href=\"%1$s\">Infinite Jukebox&lt;/a> and &lt;a href=\"%2$s\">Autocanonizer&lt;/a> — rebuilt from the ground up by &lt;a href=\"%3$s\">Creighton Linza&lt;/a>. It generates a forever-evolving version of any song.</string>
+    <string name="faq_how_engine_body">Audio is processed by the Forever Jukebox Analysis Engine, which approximates Spotify’s legacy Echo Nest analysis (now deprecated) by extracting beats, segments, and related features. Those features drive beat-synchronous playback in the frontend. On each beat, the player may jump to a different, sonically similar point in the track based on timbre, loudness, segment duration, and beat position. The visualizations map these potential jump paths for every beat.</string>
+    <string name="faq_loading_analyze">The track must be analyzed locally or by the server before it can play.</string>
+    <string name="faq_playlists_add">First load a track, then long-press another track to add it to the playlist. A short tap continues to swap the track in and start loading it.</string>
+
+    <string name="faq_license_apache">Oboe, AndroidX/Jetpack Compose, OkHttp, Coil, kotlinx, Google Cast, and Firebase crash reporting and analytics (Apache-2.0).</string>
+</resources>

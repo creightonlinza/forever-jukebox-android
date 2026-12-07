@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save">Save</string>
+    <string name="settings_sleep_timer">Sleep Timer</string>
+    <string name="settings_language">Language</string>
+    <!-- Language picker entry: the app follows the device language. -->
+    <string name="settings_language_system">System default</string>
+    <string name="settings_theme">Theme</string>
+    <!-- Theme option: follow the light or dark setting of the device. -->
+    <string name="settings_theme_system">System</string>
+    <string name="settings_loading_sounds">Enable loading sound effects</string>
+    <!-- Settings button that opens the dialog for deleting the cache of downloaded track data. -->
+    <string name="settings_cache">Cache</string>
+    <!-- Title of the cache deletion dialog. %1$s: the cache size, for example 12MB. -->
+    <string name="settings_clear_cache">Clear cache (%1$s)</string>
+    <!-- Confirm button of the cache deletion dialog. -->
+    <string name="settings_clear_cache_confirm">Clear</string>
+    <string name="settings_done">Done</string>
+    <string name="settings_server_settings">Server Settings</string>
+    <string name="settings_api_base_url">API Base URL</string>
+    <!-- Keep the URL as is. -->
+    <string name="settings_api_base_url_example">Example: http://192.168.1.100</string>
+    <string name="settings_invalid_url">Enter a valid http(s) URL.</string>
+    <string name="settings_http_private_only">HTTP only works for private/local addresses. Use HTTPS for public servers.</string>
+    <string name="settings_admin_key">Admin Key (optional)</string>
+    <string name="settings_app_mode">App Mode</string>
+    <string name="settings_app_mode_prompt">Choose how this app connects.</string>
+
+    <string name="feedback_open">Send feedback or report a bug</string>
+    <string name="feedback_title">Feedback &amp; Bug Reporting</string>
+    <string name="feedback_description">Tell us what\'s broken, what\'s confusing, or what you\'d like to see. Your app version and device model are included automatically.</string>
+    <string name="feedback_description_server">Tell us what\'s broken, what\'s confusing, or what you\'d like to see. Your app version, device model, server address, and a link to the current track are included automatically.</string>
+    <string name="feedback_placeholder">What\'s on your mind?</string>
+    <string name="feedback_send">Send</string>
+
+    <!-- %1$s: the time left as hours:minutes:seconds, or Off. -->
+    <string name="sleep_timer_current_countdown">Current countdown: %1$s</string>
+    <string name="sleep_timer_select_length">Select timer length</string>
+
+    <string name="update_available">Update Available</string>
+    <!-- %1$s: the version name, for example 2026.11.2. -->
+    <string name="update_new_version">New version found: %1$s</string>
+    <string name="update_download_github">Download from GitHub</string>
+
+    <string name="whats_new_label">What\'s New</string>
+    <!-- %1$s: the version name, for example 2026.11.2. -->
+    <string name="whats_new_title">What\'s New in v%1$s</string>
+    <string name="whats_new_title_current">What\'s New in the Current Version</string>
+
+    <string name="delete_track_question">Delete track?</string>
+
+    <!-- Title of the dialog where the user reports a problem with the track. -->
+    <string name="report_title">Report track</string>
+    <!-- Button: sends the track report. -->
+    <string name="report_button">Report</string>
+
+    <string name="info_title">Track Info</string>
+    <!-- %1$s: the length as hours:minutes:seconds. -->
+    <string name="info_track_length">Track Length: %1$s</string>
+    <string name="info_total_beats">Total Beats: %1$d</string>
+    <string name="info_total_branches">Total Branches: %1$d</string>
+
+    <!-- Bottom navigation tab that opens the start screen. -->
+    <string name="navigation_home">Home</string>
+
+    <string name="input_add_audio">Add Audio</string>
+    <string name="input_completed_analysis">Completed Analysis</string>
+    <string name="input_no_completed">No completed analyses yet.</string>
+    <string name="input_search_completed">Search completed analysis</string>
+    <string name="input_clear_search">Clear completed analysis search</string>
+    <!-- %1$s: the search text the user typed. -->
+    <string name="input_no_completed_match">No completed analyses match \"%1$s\".</string>
+    <string name="input_not_linked">Not linked to a source file. Use Add Audio to re-link.</string>
+    <string name="input_delete_completed">Delete completed analysis</string>
+    <string name="input_sorted_ascending">Sorted ascending</string>
+    <string name="input_sorted_descending">Sorted descending</string>
+
+    <!-- Tab title: the branch settings of the jukebox. -->
+    <string name="tuning_title">Tuning</string>
+    <string name="tuning_audio_mode">Audio Mode</string>
+    <!-- In the tuning labels, a branch is a jump between two similar beats of the track. -->
+    <string name="tuning_similarity_threshold">Branch Similarity Threshold</string>
+    <string name="tuning_min_jump_distance">Min Jump Distance</string>
+    <string name="tuning_probability">Branch Probability</string>
+    <string name="tuning_ramp_speed">Branch Ramp Speed</string>
+    <string name="tuning_only_reverse">Allow only reverse branches</string>
+    <string name="tuning_remove_sequential">Remove sequential branches</string>
+    <string name="tuning_highlight_anchor">Highlight forced anchor jump</string>
+    <string name="tuning_any_distance">Any distance</string>
+    <!-- %1$d: a percent of the track length (5 to 30). The > sign means "more than". -->
+    <string name="tuning_percent_of_track">&gt;%1$d%% of track</string>
+    <string name="tuning_audio_mode_unsupported">Not supported by this receiver</string>
+    <string name="tuning_audio_intensity">Audio Mode Intensity</string>
+</resources>

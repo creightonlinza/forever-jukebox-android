@@ -7,7 +7,7 @@ import com.foreverjukebox.app.ui.loading.LoadingTask
 // The one load the loading screen reports: a track load in progress, else a mode render, else the
 // finished load (so a shown screen can play out). Null hides the screen at once (error, cast, cancel).
 internal fun liveLoading(playback: PlaybackState): LiveLoading? {
-    if (playback.isCasting || !playback.analysisErrorMessage.isNullOrBlank()) {
+    if (playback.isCasting || playback.analysisErrorMessage != null) {
         return null
     }
     val key = playback.loadSerial.toString()

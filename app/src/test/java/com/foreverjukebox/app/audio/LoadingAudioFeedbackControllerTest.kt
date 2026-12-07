@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.audio
 
+import com.foreverjukebox.app.ui.ErrorDisplay
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -55,8 +56,8 @@ class LoadingAudioFeedbackControllerTest {
         val controller = LoadingAudioFeedbackController(player)
 
         controller.update(enabled = true, loading = true, failureMessage = null)
-        controller.update(enabled = true, loading = false, failureMessage = "Loading failed.")
-        controller.update(enabled = true, loading = false, failureMessage = "Loading failed.")
+        controller.update(enabled = true, loading = false, failureMessage = ErrorDisplay.LOADING_FAILED)
+        controller.update(enabled = true, loading = false, failureMessage = ErrorDisplay.LOADING_FAILED)
 
         assertEquals(1, player.startCount)
         assertEquals(2, player.stopCount)
@@ -85,7 +86,7 @@ class LoadingAudioFeedbackControllerTest {
 
         controller.update(enabled = true, loading = true, failureMessage = null)
         controller.update(enabled = false, loading = true, failureMessage = null)
-        controller.update(enabled = false, loading = false, failureMessage = "Loading failed.")
+        controller.update(enabled = false, loading = false, failureMessage = ErrorDisplay.LOADING_FAILED)
 
         assertEquals(1, player.startCount)
         assertEquals(2, player.stopCount)

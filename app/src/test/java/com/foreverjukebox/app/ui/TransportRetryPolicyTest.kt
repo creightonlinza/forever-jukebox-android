@@ -49,7 +49,7 @@ class TransportRetryPolicyTest {
     fun loadFailureWithJobIdKeepsFailedNotification() {
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = "Loading failed.",
+                analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
             )
         )
@@ -64,7 +64,7 @@ class TransportRetryPolicyTest {
         // way; resolving to Hidden here makes the transport button unreachable.
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = "Playback failed.",
+                analysisErrorMessage = UiText.Raw("Playback failed."),
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2",
                 audioLoaded = true,
                 analysisLoaded = true
@@ -82,7 +82,7 @@ class TransportRetryPolicyTest {
     fun pausedFailedTrackKeepsFailedNotification() {
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = "Playback failed.",
+                analysisErrorMessage = UiText.Raw("Playback failed."),
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2",
                 audioLoaded = true,
                 analysisLoaded = true,
@@ -107,7 +107,7 @@ class TransportRetryPolicyTest {
         // with, so the notification must survive.
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = "Network error.",
+                analysisErrorMessage = UiText.Raw("Network error."),
                 lastYouTubeId = "dQw4w9WgXcQ"
             )
         )
@@ -122,7 +122,7 @@ class TransportRetryPolicyTest {
         // must run the retry flow (nothing is left in memory to resume).
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = "Loading failed.",
+                analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2",
                 audioLoaded = false,
                 analysisLoaded = false
@@ -144,7 +144,7 @@ class TransportRetryPolicyTest {
         // the running track. The failed surface takes over once playback stops.
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = "Autocanonizer not ready.",
+                analysisErrorMessage = UiText.Raw("Autocanonizer not ready."),
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2",
                 audioLoaded = true,
                 analysisLoaded = true,
@@ -162,7 +162,7 @@ class TransportRetryPolicyTest {
         // instead of advertising a dead-end button.
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = "Loading failed.",
+                analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
                 lastYouTubeId = "not a parseable id"
             )
         )
@@ -173,7 +173,7 @@ class TransportRetryPolicyTest {
     @Test
     fun failureWithNoRetryableIdHidesNotification() {
         val state = serverState(
-            PlaybackState(analysisErrorMessage = "Loading failed.")
+            PlaybackState(analysisErrorMessage = ErrorDisplay.LOADING_FAILED)
         )
 
         assertEquals(PlaybackSessionSurface.Hidden, resolvePlaybackSessionSnapshot(state).surface)
@@ -186,7 +186,7 @@ class TransportRetryPolicyTest {
         val state = UiState(
             appMode = AppMode.Local,
             playback = PlaybackState(
-                analysisErrorMessage = "Local analysis failed.",
+                analysisErrorMessage = UiText.Raw("Local analysis failed."),
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
             )
         )
@@ -201,7 +201,7 @@ class TransportRetryPolicyTest {
         // message is still set while the new load spins up.
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = "Loading failed.",
+                analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
                 analysisInFlight = true,
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
             )
@@ -216,7 +216,7 @@ class TransportRetryPolicyTest {
     fun retryBlockedFailureHidesInAppRetryButKeepsFailedNotification() {
         val state = serverState(
             PlaybackState(
-                analysisErrorMessage = ErrorDisplay.YOUTUBE_BLOCKED_MESSAGE,
+                analysisErrorMessage = ErrorDisplay.YOUTUBE_BLOCKED,
                 analysisErrorRetryBlocked = true,
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
             )
@@ -229,7 +229,7 @@ class TransportRetryPolicyTest {
     @Test
     fun otherFailuresOfferInAppRetryInServerModeOnly() {
         val playback = PlaybackState(
-            analysisErrorMessage = "YouTube fetch failed.",
+            analysisErrorMessage = UiText.Raw("YouTube fetch failed."),
             lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
         )
 
@@ -243,7 +243,7 @@ class TransportRetryPolicyTest {
     @Test
     fun pressResumesOnlyWhenAudioAndAnalysisAreLoaded() {
         val playable = PlaybackState(
-            analysisErrorMessage = "Playback failed.",
+            analysisErrorMessage = UiText.Raw("Playback failed."),
             audioLoaded = true,
             analysisLoaded = true
         )
@@ -272,7 +272,7 @@ class TransportRetryPolicyTest {
         // The reset state already counts as loading, so a load that honors the lock
         // would return at once and leave the track stuck on "Fetching audio".
         val failed = PlaybackState(
-            analysisErrorMessage = "Loading failed.",
+            analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
             lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
         )
         assertNotNull(failedLoadRetryRequest(failed))

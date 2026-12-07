@@ -1,11 +1,13 @@
 package com.foreverjukebox.app.playback
 
 import androidx.media3.common.Player
+import com.foreverjukebox.app.R
 import com.foreverjukebox.app.ui.JukeboxAudioMode
+import com.foreverjukebox.app.ui.UiText
 
-internal const val DEFAULT_NOTIFICATION_TITLE = "Forever Jukebox"
-internal const val LOADING_NOTIFICATION_TITLE = "Loading"
-internal const val LOAD_FAILED_NOTIFICATION_TITLE = "Loading Failed"
+internal val DEFAULT_NOTIFICATION_TITLE: UiText = UiText.Res(R.string.common_app_name)
+internal val LOADING_NOTIFICATION_TITLE: UiText = UiText.Res(R.string.notification_loading)
+internal val LOAD_FAILED_NOTIFICATION_TITLE: UiText = UiText.Res(R.string.notification_loading_failed)
 
 internal fun loadingNotificationProgressBucket(progress: Int?): Int? {
     val safeProgress = progress?.coerceIn(0, 100) ?: return null
@@ -13,16 +15,17 @@ internal fun loadingNotificationProgressBucket(progress: Int?): Int? {
     return bucket.takeIf { it >= 10 }
 }
 
-internal fun loadingNotificationTitle(progressBucket: Int?): String {
-    return progressBucket?.let { "Loading - $it%" } ?: LOADING_NOTIFICATION_TITLE
+internal fun loadingNotificationTitle(progressBucket: Int?): UiText {
+    return progressBucket?.let { UiText.Res(R.string.notification_loading_progress, it) } ?: LOADING_NOTIFICATION_TITLE
 }
 
-internal fun localPlaybackNotificationTitle(baseTitle: String?, audioMode: JukeboxAudioMode): String {
+internal fun localPlaybackNotificationTitle(baseTitle: String?, audioMode: JukeboxAudioMode): UiText {
     val title = baseTitle.orEmpty()
     return when {
         title.isBlank() -> DEFAULT_NOTIFICATION_TITLE
-        audioMode != JukeboxAudioMode.Off -> "$title (${audioMode.wireValue})"
-        else -> title
+        audioMode != JukeboxAudioMode.Off ->
+            UiText.Res(R.string.notification_title_audio_mode, title, UiText.Res(audioMode.label))
+        else -> UiText.Raw(title)
     }
 }
 
@@ -111,8 +114,9 @@ internal data class JukeboxSessionSpec(
     val playbackState: Int,
     val playWhenReady: Boolean,
     val suppressedByAudioFocus: Boolean,
-    val title: String,
-    val artist: String,
+    val title: UiText,
+    // Null shows no artist line.
+    val artist: UiText?,
     val durationMs: Long?,
     val showsArtwork: Boolean,
     val reportsPosition: Boolean,
@@ -137,7 +141,7 @@ private val HIDDEN_SPEC = JukeboxSessionSpec(
     playWhenReady = false,
     suppressedByAudioFocus = false,
     title = DEFAULT_NOTIFICATION_TITLE,
-    artist = "",
+    artist = null,
     durationMs = null,
     showsArtwork = false,
     reportsPosition = false,
@@ -210,7 +214,7 @@ internal fun resolveJukeboxSessionSpec(
                 playWhenReady = playWhenReady,
                 suppressedByAudioFocus = waitingForFocus,
                 title = localPlaybackNotificationTitle(local.title, local.audioMode),
-                artist = local.artist.orEmpty(),
+                artist = local.artist?.let(UiText::Raw),
                 durationMs = local.durationMs?.takeIf { it > 0L },
                 showsArtwork = true,
                 reportsPosition = true,
@@ -226,8 +230,8 @@ internal fun resolveJukeboxSessionSpec(
                 playbackState = readyOrStopped(override.stopped && !isPlaying),
                 playWhenReady = isPlaying,
                 suppressedByAudioFocus = false,
-                title = surface.title?.takeIf { it.isNotBlank() } ?: DEFAULT_NOTIFICATION_TITLE,
-                artist = surface.artist.orEmpty(),
+                title = surface.title ?: DEFAULT_NOTIFICATION_TITLE,
+                artist = surface.artist?.let(UiText::Raw),
                 durationMs = null,
                 showsArtwork = false,
                 reportsPosition = false,
