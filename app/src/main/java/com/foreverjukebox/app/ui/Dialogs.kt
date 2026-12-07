@@ -244,20 +244,21 @@ fun ErrorMessageDialog(
 }
 
 @Composable
-fun DeleteTrackDialog(
+fun DestructiveConfirmDialog(
+    title: String,
+    confirmLabel: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val dangerColor = LocalThemeTokens.current.danger
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            SmallPillButton(stringResource(R.string.common_delete), onConfirm, accent = dangerColor)
+            SmallPillButton(confirmLabel, onConfirm, accent = LocalThemeTokens.current.danger)
         },
         dismissButton = {
             SmallPillButton(stringResource(R.string.common_cancel), onDismiss)
         },
-        title = { Text(stringResource(R.string.delete_track_question)) }
+        title = { Text(title) }
     )
 }
 

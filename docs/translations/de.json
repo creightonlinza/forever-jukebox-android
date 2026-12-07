@@ -429,10 +429,19 @@
    "t": "Soundeffekte beim Laden aktivieren",
    "src": "a=b"
   },
+  "main/strings_dialogs.xml#settings_cache": {
+   "t": "Cache",
+   "src": "a=b"
+  },
   "main/strings_dialogs.xml#settings_clear_cache": {
    "t": "Cache leeren (%1$s)",
    "src": "a=b",
    "why": "Two independent drafts gave the same text; it is also the Android Settings label for Clear cache."
+  },
+  "main/strings_dialogs.xml#settings_clear_cache_confirm": {
+   "t": "Leeren",
+   "src": "a=b",
+   "why": "Two drafts (author and an independent translator, 2026-12-07) agreed: the verb of the dialog title settings_clear_cache."
   },
   "main/strings_dialogs.xml#settings_done": {
    "t": "Fertig",

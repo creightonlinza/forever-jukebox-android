@@ -4,7 +4,9 @@
     <string name="settings_theme">Darstellung</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_loading_sounds">Soundeffekte beim Laden aktivieren</string>
+    <string name="settings_cache">Cache</string>
     <string name="settings_clear_cache">Cache leeren (%1$s)</string>
+    <string name="settings_clear_cache_confirm">Leeren</string>
     <string name="settings_done">Fertig</string>
     <string name="settings_server_settings">Servereinstellungen</string>
     <string name="settings_api_base_url">API-Basis-URL</string>

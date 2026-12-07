@@ -279,7 +279,9 @@ fun InputPanel(
         }
     }
     pendingDeleteLocalId?.let { localId ->
-        DeleteTrackDialog(
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.delete_track_question),
+            confirmLabel = stringResource(R.string.common_delete),
             onDismiss = { pendingDeleteLocalId = null },
             onConfirm = {
                 pendingDeleteLocalId = null

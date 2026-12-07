@@ -420,10 +420,19 @@
    "t": "読み込み中の効果音を有効にする",
    "src": "a=b"
   },
+  "main/strings_dialogs.xml#settings_cache": {
+   "t": "キャッシュ",
+   "src": "a=b"
+  },
   "main/strings_dialogs.xml#settings_clear_cache": {
    "t": "キャッシュを削除（%1$s）",
    "src": "a=b",
    "why": "Two independent drafts gave the same text; it is also the Android Settings label for Clear cache."
+  },
+  "main/strings_dialogs.xml#settings_clear_cache_confirm": {
+   "t": "削除",
+   "src": "a=b",
+   "why": "Two drafts (author and an independent translator, 2026-12-07) agreed: the verb of the dialog title settings_clear_cache."
   },
   "main/strings_dialogs.xml#settings_done": {
    "t": "完了",
