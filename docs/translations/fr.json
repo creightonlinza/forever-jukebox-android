@@ -415,14 +415,10 @@
    "t": "Activer les sons de chargement",
    "src": "a"
   },
-  "main/strings_dialogs.xml#settings_cache": {
-   "t": "Cache",
-   "src": "a=b"
-  },
-  "main/strings_dialogs.xml#settings_clear_size": {
-   "t": "Libérer %1$s",
-   "src": "a",
-   "why": "\"Libérer 12 Mo\" is the Android storage idiom; \"Vider\" needs an object.",
+  "main/strings_dialogs.xml#settings_clear_cache": {
+   "t": "Vider le cache (%1$s)",
+   "src": "a=b",
+   "why": "Two independent drafts gave the same text; it is also the Android Settings label for Clear cache.",
    "flag": "Size value is formatted in code (e.g. \"12MB\"); French expects \"12 Mo\"."
   },
   "main/strings_dialogs.xml#settings_done": {

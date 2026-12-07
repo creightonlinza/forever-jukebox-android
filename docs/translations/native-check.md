@@ -47,7 +47,7 @@ Address: informal (du): the web app uses du ('versuche es', 'deine Favoriten'), 
 
 Address: informal (tu): Spotify FR and Deezer FR use tu; both drafts agree; buttons use the infinitive as in Android FR.
 
-- `main/strings_dialogs.xml#settings_clear_size` — “Libérer %1$s” — Size value is formatted in code (e.g. "12MB"); French expects "12 Mo".
+- `main/strings_dialogs.xml#settings_clear_cache` — “Vider le cache (%1$s)” — Size value is formatted in code (e.g. "12MB"); French expects "12 Mo".
 - `main/strings_playback.xml#play_export_saved` — “Enregistré dans le dossier Music sous le nom %1$s” — Confirm the Files app shows "Music" (not "Musique") on a French device.
 - `main/strings_policies.xml#favorites_update_saved_tuning` — “Mettre à jour les réglages” — Is the shorter label clear enough in the favorite menu?
 - `main/strings_viewmodel.xml#error_search_max_track_length` — “La durée maximale d'un morceau sur ce serveur est de %1$s minutes.” — Code formats the number with a decimal point ("7.5"); French expects "7,5".

@@ -462,11 +462,19 @@ private fun SettingsDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                LanguageSetting()
                 ServerModeSettingsSection(
                     selectedMode = selectedMode,
                     onModeChange = { mode -> selectedMode = mode },
-                    onOpenServerSettings = { showServerSettings = true }
+                    onOpenServerSettings = { showServerSettings = true },
+                    serverActions = {
+                        // Local mode removes stored analyses one by one on the Input screen.
+                        SmallPillButton(
+                            label = stringResource(R.string.settings_clear_cache, cacheLabel),
+                            outlined = true,
+                            enabled = cacheEnabled,
+                            onClick = onClearCache
+                        )
+                    }
                 )
                 Text(stringResource(R.string.settings_theme))
                 FlowRow(
@@ -489,6 +497,7 @@ private fun SettingsDialog(
                         onClick = { onThemeChange(ThemeMode.Dark) }
                     )
                 }
+                LanguageSetting()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -509,23 +518,12 @@ private fun SettingsDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Cast debug overlay (debug)", modifier = Modifier.weight(1f).padding(end = 12.dp))
+                        Text("Cast overlay (debug)", modifier = Modifier.weight(1f).padding(end = 12.dp))
                         Switch(
                             checked = state.castDebugOverlayEnabled,
                             onCheckedChange = onCastDebugOverlayChange
                         )
                     }
-                }
-                // Clearing the cache only applies to server-mode downloads. In local
-                // mode, stored analyses are removed individually from the Input screen.
-                if (BuildConfig.SERVER_MODE_AVAILABLE && selectedMode == AppMode.Server) {
-                    Text(stringResource(R.string.settings_cache))
-                    SmallPillButton(
-                        label = stringResource(R.string.settings_clear_size, cacheLabel),
-                        outlined = true,
-                        enabled = cacheEnabled,
-                        onClick = onClearCache
-                    )
                 }
                 OnboardingDebugSettingsSection()
             }

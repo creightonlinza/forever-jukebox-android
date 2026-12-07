@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -22,7 +24,8 @@ import com.foreverjukebox.app.data.AppMode
 fun ServerModeSettingsSection(
     selectedMode: AppMode,
     onModeChange: (AppMode) -> Unit,
-    onOpenServerSettings: () -> Unit
+    onOpenServerSettings: () -> Unit,
+    serverActions: @Composable () -> Unit
 ) {
     Text(stringResource(R.string.settings_app_mode))
     AppModeSliderToggle(
@@ -31,24 +34,30 @@ fun ServerModeSettingsSection(
         modifier = Modifier.height(SmallButtonHeight)
     )
     if (selectedMode == AppMode.Server) {
-        CompactTouchTarget {
-            OutlinedButton(
-                onClick = onOpenServerSettings,
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.heightIn(min = SmallButtonHeight)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.settings_server_settings), style = MaterialTheme.typography.labelSmall)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            CompactTouchTarget {
+                OutlinedButton(
+                    onClick = onOpenServerSettings,
+                    colors = pillOutlinedButtonColors(),
+                    border = pillButtonBorder(),
+                    shape = PillShape,
+                    contentPadding = SmallButtonPadding,
+                    modifier = Modifier.heightIn(min = SmallButtonHeight)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Settings,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.settings_server_settings), style = MaterialTheme.typography.labelSmall)
+                }
             }
+            serverActions()
         }
     }
 }

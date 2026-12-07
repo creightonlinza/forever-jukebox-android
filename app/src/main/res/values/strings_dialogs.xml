@@ -9,10 +9,8 @@
     <!-- Theme option: follow the light or dark setting of the device. -->
     <string name="settings_theme_system">System</string>
     <string name="settings_loading_sounds">Enable loading sound effects</string>
-    <!-- Heading above the button that deletes downloaded track data. -->
-    <string name="settings_cache">Cache</string>
-    <!-- %1$s: the cache size, for example 12MB. -->
-    <string name="settings_clear_size">Clear %1$s</string>
+    <!-- Button that deletes downloaded track data. %1$s: the cache size, for example 12MB. -->
+    <string name="settings_clear_cache">Clear cache (%1$s)</string>
     <string name="settings_done">Done</string>
     <string name="settings_server_settings">Server Settings</string>
     <string name="settings_api_base_url">API Base URL</string>
