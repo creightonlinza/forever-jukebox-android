@@ -4,6 +4,18 @@ import java.io.File
 import java.io.IOException
 import kotlinx.serialization.json.Json
 
+internal const val ANALYSIS_FILE_SUFFIX = ".analysis.json"
+
+internal const val SERVER_TRACK_CACHE_DIR = "jukebox-cache"
+
+internal fun serverTrackAnalysisFile(cacheDir: File, jobId: String): File =
+    File(cacheDir, "$jobId$ANALYSIS_FILE_SUFFIX")
+
+internal fun serverTrackAudioFile(cacheDir: File, jobId: String): File = File(cacheDir, "$jobId.audio")
+
+internal fun hasCompleteServerTrackCache(cacheDir: File, jobId: String): Boolean =
+    serverTrackAnalysisFile(cacheDir, jobId).exists() && serverTrackAudioFile(cacheDir, jobId).exists()
+
 /**
  * Reads a cached analysis. A file that no longer decodes (a write cut short by process death, or
  * a format the app no longer reads) is deleted and reported through [onDiscard], so the caller

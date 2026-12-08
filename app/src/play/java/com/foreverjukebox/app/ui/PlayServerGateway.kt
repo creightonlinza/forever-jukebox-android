@@ -10,6 +10,10 @@ fun createServerGateway(): ServerGateway = PlayServerGateway
 private object PlayServerGateway : ServerGateway {
     override val isAvailable: Boolean = false
 
+    override val reachability = ServerReachability()
+
+    override suspend fun probe(baseUrl: String) = Unit
+
     override suspend fun searchMusic(baseUrl: String, query: String): List<RemoteMusicSearchItem> {
         return emptyList()
     }

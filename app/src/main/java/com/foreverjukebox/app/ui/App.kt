@@ -163,6 +163,7 @@ private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth
                     if (showPlaylist && shouldShowPlaylistControls(state.playlist)) {
                         PlaylistDialog(
                             playlist = state.playlist,
+                            isTrackAvailable = state::isPlaylistTrackAvailable,
                             onSelect = { index ->
                                 showPlaylist = false
                                 viewModel.selectPlaylistDialogTrack(index)

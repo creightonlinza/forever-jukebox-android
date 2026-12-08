@@ -56,7 +56,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
@@ -79,6 +82,8 @@ fun TopSongsPanel(
     trendingItems: List<RemoteSongItem>,
     recentItems: List<RemoteSongItem>,
     favorites: List<FavoriteTrack>,
+    offline: Boolean,
+    isTrackAvailable: (String) -> Boolean,
     loading: Boolean,
     topSongsErrorMessage: String?,
     trendingLoading: Boolean,
@@ -131,7 +136,6 @@ fun TopSongsPanel(
     val recentListState = rememberLazyListState()
     val favoritesListState = rememberLazyListState()
     var createHint by remember { mutableIntStateOf(R.string.favorites_create_hint) }
-    val untitled = stringResource(R.string.common_untitled)
 
     LaunchedEffect(showCreateDialog) {
         if (showCreateDialog) {
@@ -163,6 +167,9 @@ fun TopSongsPanel(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TopSongsTabs(activeTab = activeTab, onTabSelected = onTabSelected)
+            if (offline) {
+                LoadingFailedStatus(message = stringResource(R.string.offline_notice))
+            }
             if (activeTab == TopSongsTab.TopSongs) {
                 Text(
                     stringResource(R.string.top_tracks_top, topSongsLimit),
@@ -174,63 +181,14 @@ fun TopSongsPanel(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (items.isNotEmpty()) {
-                        LazyColumn(
-                            state = topSongsListState,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            itemsIndexed(items) { index, item ->
-                                val title = item.title
-                                val artist = item.artist
-                                val displayTitle = title ?: untitled
-                                val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .combinedClickable(
-                                            onClick = {
-                                                onSelect(
-                                                    trackId,
-                                                    title,
-                                                    artist,
-                                                    null
-                                                )
-                                            },
-                                            onLongClick = {
-                                                onLongSelect(
-                                                    trackId,
-                                                    title,
-                                                    artist,
-                                                    null
-                                                )
-                                            }
-                                        ),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "${index + 1}.",
-                                        modifier = Modifier.alignByBaseline(),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = titleWithArtist(displayTitle, artist),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .alignByBaseline(),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-                    } else if (loading || !hasAttemptedTopSongsLoad) {
-                        ListLoadingPlaceholder()
-                    } else if (!topSongsErrorMessage.isNullOrBlank()) {
+                        RemoteSongList(items, topSongsListState, isTrackAvailable, onSelect, onLongSelect)
+                    } else if (!topSongsErrorMessage.isNullOrBlank() && !offline) {
                         ListLoadingFailedStatus(
                             message = topSongsErrorMessage,
                             onRetry = onRefreshTopSongs
                         )
+                    } else if (loading || !hasAttemptedTopSongsLoad || offline) {
+                        ListLoadingPlaceholder()
                     } else {
                         ListStatusMessage(text = stringResource(R.string.top_tracks_empty_top))
                     }
@@ -243,63 +201,14 @@ fun TopSongsPanel(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (trendingItems.isNotEmpty()) {
-                        LazyColumn(
-                            state = trendingListState,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            itemsIndexed(trendingItems) { index, item ->
-                                val title = item.title
-                                val artist = item.artist
-                                val displayTitle = title ?: untitled
-                                val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .combinedClickable(
-                                            onClick = {
-                                                onSelect(
-                                                    trackId,
-                                                    title,
-                                                    artist,
-                                                    null
-                                                )
-                                            },
-                                            onLongClick = {
-                                                onLongSelect(
-                                                    trackId,
-                                                    title,
-                                                    artist,
-                                                    null
-                                                )
-                                            }
-                                        ),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "${index + 1}.",
-                                        modifier = Modifier.alignByBaseline(),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = titleWithArtist(displayTitle, artist),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .alignByBaseline(),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-                    } else if (trendingLoading || !hasAttemptedTrendingLoad) {
-                        ListLoadingPlaceholder()
-                    } else if (!trendingErrorMessage.isNullOrBlank()) {
+                        RemoteSongList(trendingItems, trendingListState, isTrackAvailable, onSelect, onLongSelect)
+                    } else if (!trendingErrorMessage.isNullOrBlank() && !offline) {
                         ListLoadingFailedStatus(
                             message = trendingErrorMessage,
                             onRetry = onRefreshTrendingSongs
                         )
+                    } else if (trendingLoading || !hasAttemptedTrendingLoad || offline) {
+                        ListLoadingPlaceholder()
                     } else {
                         ListStatusMessage(text = stringResource(R.string.top_tracks_empty_trending))
                     }
@@ -315,63 +224,14 @@ fun TopSongsPanel(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (recentItems.isNotEmpty()) {
-                        LazyColumn(
-                            state = recentListState,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            itemsIndexed(recentItems) { index, item ->
-                                val title = item.title
-                                val artist = item.artist
-                                val displayTitle = title ?: untitled
-                                val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .combinedClickable(
-                                            onClick = {
-                                                onSelect(
-                                                    trackId,
-                                                    title,
-                                                    artist,
-                                                    null
-                                                )
-                                            },
-                                            onLongClick = {
-                                                onLongSelect(
-                                                    trackId,
-                                                    title,
-                                                    artist,
-                                                    null
-                                                )
-                                            }
-                                        ),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "${index + 1}.",
-                                        modifier = Modifier.alignByBaseline(),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = titleWithArtist(displayTitle, artist),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .alignByBaseline(),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-                    } else if (recentLoading || !hasAttemptedRecentLoad) {
-                        ListLoadingPlaceholder()
-                    } else if (!recentErrorMessage.isNullOrBlank()) {
+                        RemoteSongList(recentItems, recentListState, isTrackAvailable, onSelect, onLongSelect)
+                    } else if (!recentErrorMessage.isNullOrBlank() && !offline) {
                         ListLoadingFailedStatus(
                             message = recentErrorMessage,
                             onRetry = onRefreshRecentSongs
                         )
+                    } else if (recentLoading || !hasAttemptedRecentLoad || offline) {
+                        ListLoadingPlaceholder()
                     } else {
                         ListStatusMessage(text = stringResource(R.string.top_tracks_empty_recent))
                     }
@@ -438,6 +298,7 @@ fun TopSongsPanel(
                             onQueryChange = { favoritesQuery = it },
                             loading = favoritesLoading,
                             showLoadingSpinner = false,
+                            isTrackAvailable = isTrackAvailable,
                             onSelect = onFavoriteSelect,
                             onLongSelect = onFavoriteLongSelect,
                             onRemoveFavorite = onRemoveFavorite,
@@ -454,6 +315,7 @@ fun TopSongsPanel(
                         onQueryChange = { favoritesQuery = it },
                         loading = favoritesLoading,
                         showLoadingSpinner = true,
+                        isTrackAvailable = isTrackAvailable,
                         onSelect = onFavoriteSelect,
                         onLongSelect = onFavoriteLongSelect,
                         onRemoveFavorite = onRemoveFavorite,
@@ -619,6 +481,7 @@ private fun FavoritesListContent(
     onQueryChange: (String) -> Unit,
     loading: Boolean,
     showLoadingSpinner: Boolean,
+    isTrackAvailable: (String) -> Boolean,
     onSelect: (String, String?, String?, String?, FavoritePlayMode?) -> Unit,
     onLongSelect: (String, String?, String?, String?, FavoritePlayMode?) -> Unit,
     onRemoveFavorite: (String) -> Unit,
@@ -627,6 +490,7 @@ private fun FavoritesListContent(
     onSortChange: (FavoriteSortKey, FavoriteSortDirection) -> Unit
 ) {
     val trimmedQuery = rawQuery.trim()
+    val unavailableState = stringResource(R.string.offline_notice)
     val filteredFavorites = filterFavorites(favorites, rawQuery)
     val sortedFavorites = sortFavoritesForDisplay(filteredFavorites, sortKey, sortDirection)
     val focusRequester = remember { FocusRequester() }
@@ -702,27 +566,20 @@ private fun FavoritesListContent(
                         val artist = item.artist
                         val displayTitle = title.ifBlank { stringResource(R.string.common_untitled) }
                         val displayArtist = favoriteDisplayArtist(artist)
+                        val available = isTrackAvailable(item.uniqueSongId)
+                        // The remove button stays at full opacity: it works on every row.
+                        val contentAlpha = if (available) 1f else DISABLED_ALPHA
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .combinedClickable(
+                                .trackRowClickable(
+                                    enabled = available,
+                                    unavailableState = unavailableState,
                                     onClick = {
-                                        onSelect(
-                                            item.uniqueSongId,
-                                            title,
-                                            artist,
-                                            item.tuningParams,
-                                            item.playMode
-                                        )
+                                        onSelect(item.uniqueSongId, title, artist, item.tuningParams, item.playMode)
                                     },
                                     onLongClick = {
-                                        onLongSelect(
-                                            item.uniqueSongId,
-                                            title,
-                                            artist,
-                                            item.tuningParams,
-                                            item.playMode
-                                        )
+                                        onLongSelect(item.uniqueSongId, title, artist, item.tuningParams, item.playMode)
                                     }
                                 ),
                             verticalAlignment = Alignment.CenterVertically
@@ -730,7 +587,8 @@ private fun FavoritesListContent(
                             Row(
                                 modifier = Modifier
                                     .weight(1f, fill = true)
-                                    .alignByBaseline(),
+                                    .alignByBaseline()
+                                    .alpha(contentAlpha),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
@@ -756,6 +614,7 @@ private fun FavoritesListContent(
                                 modifier = Modifier
                                     .weight(0.8f, fill = true)
                                     .alignByBaseline()
+                                    .alpha(contentAlpha)
                             )
                             SquareIconButton(
                                 onClick = { onRemoveFavorite(item.uniqueSongId) },
@@ -775,6 +634,62 @@ private fun FavoritesListContent(
         }
     }
 }
+
+@Composable
+private fun RemoteSongList(
+    items: List<RemoteSongItem>,
+    listState: LazyListState,
+    isTrackAvailable: (String) -> Boolean,
+    onSelect: (String, String?, String?, String?) -> Unit,
+    onLongSelect: (String, String?, String?, String?) -> Unit
+) {
+    val untitled = stringResource(R.string.common_untitled)
+    val unavailableState = stringResource(R.string.offline_notice)
+    LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        itemsIndexed(items) { index, item ->
+            val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
+            val available = isTrackAvailable(trackId)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(if (available) 1f else DISABLED_ALPHA)
+                    .trackRowClickable(
+                        enabled = available,
+                        unavailableState = unavailableState,
+                        onClick = { onSelect(trackId, item.title, item.artist, null) },
+                        onLongClick = { onLongSelect(trackId, item.title, item.artist, null) }
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "${index + 1}.",
+                    modifier = Modifier.alignByBaseline(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = titleWithArtist(item.title ?: untitled, item.artist),
+                    modifier = Modifier
+                        .weight(1f)
+                        .alignByBaseline(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+// A disabled row ignores taps; it stays enabled for TalkBack so long-press still adds it to the playlist.
+@OptIn(ExperimentalFoundationApi::class)
+private fun Modifier.trackRowClickable(
+    enabled: Boolean,
+    unavailableState: String,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+): Modifier = semantics { if (!enabled) stateDescription = unavailableState }
+    .combinedClickable(onClick = { if (enabled) onClick() }, onLongClick = onLongClick)
 
 @Composable
 private fun FavoritesTableHeader(

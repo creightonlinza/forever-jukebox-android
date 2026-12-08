@@ -63,4 +63,6 @@
     <!-- Tab label: the screen for adding a track by link or file. -->
     <string name="upload_tab">Upload</string>
     <string name="favorites_title">Favorites</string>
+    <!-- Notice above the track lists when the server cannot be reached; uncached tracks are dimmed. -->
+    <string name="offline_notice">Offline. Only cached tracks can play.</string>
 </resources>

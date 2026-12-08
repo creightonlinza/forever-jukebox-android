@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -241,6 +242,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
         }
 
         val showSavedPlaylist = shouldShowSavedPlaylistButton(state)
+        val onContinueListening = viewModel::continueListening.takeIf { canContinueListening(state) }
         val untitled = stringResource(R.string.common_untitled)
         val resumeTitle = if (shouldShowContinueListeningButton(state)) {
             state.playlist.resumeTrack()?.let { track ->
@@ -272,7 +274,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                 onOpenPlaylist = onOpenPlaylist,
                 showSavedPlaylist = showSavedPlaylist,
                 resumeTitle = resumeTitle,
-                onContinueListening = viewModel::continueListening,
+                onContinueListening = onContinueListening,
                 onSelectVisualization = viewModel::setActiveVisualization,
                 onCancelAnalysis = viewModel::cancelLocalAnalysis,
                 onRetryCastLoad = viewModel::retryCastLoad
@@ -326,7 +328,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                         showSavedPlaylist = showSavedPlaylist,
                         resumeTitle = resumeTitle,
                         onOpenPlaylist = onOpenPlaylist,
-                        onContinueListening = viewModel::continueListening
+                        onContinueListening = onContinueListening
                     )
                 }
             }
@@ -496,6 +498,7 @@ private fun playlistMoveActions(
 @Composable
 internal fun PlaylistDialog(
     playlist: JukeboxPlaylistState,
+    isTrackAvailable: (PlaylistTrack) -> Boolean,
     onSelect: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
@@ -587,7 +590,8 @@ internal fun PlaylistDialog(
                             Row(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clickable(enabled = playlist.canSelectTrackAt(index)) {
+                                    .alpha(if (isTrackAvailable(track)) 1f else DISABLED_ALPHA)
+                                    .clickable(enabled = playlist.canSelectTrackAt(index, isTrackAvailable)) {
                                         onSelect(index)
                                     }
                                     .padding(8.dp),

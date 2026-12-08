@@ -95,6 +95,9 @@ fun SearchPanel(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (state.offline) {
+                LoadingFailedStatus(message = stringResource(R.string.offline_notice))
+            }
             if (uploadTabAvailable) {
                 SearchPanelTabs(
                     activeTab = state.searchPanelTab,
@@ -278,6 +281,7 @@ private fun AddYourOwnSection(
             label = { Text(stringResource(R.string.upload_url_label)) },
             textStyle = MaterialTheme.typography.bodySmall,
             singleLine = true,
+            enabled = !state.offline,
             isError = urlError != null,
             supportingText = urlError?.let { message ->
                 { Text(message.resolve(), style = MaterialTheme.typography.labelSmall) }
@@ -287,7 +291,7 @@ private fun AddYourOwnSection(
             trailingIcon = {
                 SquareIconButton(
                     onClick = submitUrl,
-                    enabled = trimmedUrl.isNotBlank()
+                    enabled = trimmedUrl.isNotBlank() && !state.offline
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
@@ -312,7 +316,8 @@ private fun AddYourOwnSection(
             icon = Icons.Outlined.AudioFile,
             iconTint = LocalThemeTokens.current.titleAccent,
             onClick = { filePicker.launch(uploadMimeTypesForPicker(state.allowedUploadExts)) },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.offline
         )
     }
 }

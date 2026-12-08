@@ -10,6 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlaylistTest {
+    private val allAvailable: (PlaylistTrack) -> Boolean = { true }
 
     @Test
     fun emptyPlaylistIsNotInitialized() {
@@ -172,13 +173,13 @@ class PlaylistTest {
     fun skipAvailabilityTracksCurrentIndex() {
         val playlist = initializePlaylist(track("current"), track("next"))
 
-        assertFalse(playlist.canSkipPrevious())
-        assertTrue(playlist.canSkipNext())
+        assertFalse(playlist.canSkipPrevious(allAvailable))
+        assertTrue(playlist.canSkipNext(allAvailable))
 
         val selectedNext = playlist.selectTrackAt(1)
 
-        assertTrue(selectedNext.canSkipPrevious())
-        assertFalse(selectedNext.canSkipNext())
+        assertTrue(selectedNext.canSkipPrevious(allAvailable))
+        assertFalse(selectedNext.canSkipNext(allAvailable))
     }
 
     @Test
@@ -188,11 +189,11 @@ class PlaylistTest {
             currentIndex = 1
         )
 
-        assertTrue(playlist.canSelectTrackAt(0))
-        assertFalse(playlist.canSelectTrackAt(1))
-        assertTrue(playlist.canSelectTrackAt(2))
-        assertFalse(playlist.canSelectTrackAt(-1))
-        assertFalse(playlist.canSelectTrackAt(3))
+        assertTrue(playlist.canSelectTrackAt(0, allAvailable))
+        assertFalse(playlist.canSelectTrackAt(1, allAvailable))
+        assertTrue(playlist.canSelectTrackAt(2, allAvailable))
+        assertFalse(playlist.canSelectTrackAt(-1, allAvailable))
+        assertFalse(playlist.canSelectTrackAt(3, allAvailable))
     }
 
     @Test
@@ -202,43 +203,94 @@ class PlaylistTest {
             currentIndex = 1
         ).replaceCurrentTrackWith(track("D"))
 
-        assertTrue(playlist.canSkipPrevious())
-        assertTrue(playlist.canSkipNext())
+        assertTrue(playlist.canSkipPrevious(allAvailable))
+        assertTrue(playlist.canSkipNext(allAvailable))
         assertEquals(track("A"), playlist.selectTrackAt(0).currentTrack())
         assertEquals(track("C"), playlist.selectTrackAt(2).currentTrack())
     }
 
     @Test
-    fun shouldAdvancePlaylistOnAutocanonizerEndRequiresNextTrack() {
+    fun playlistIndexAfterTrackEndRequiresEndingModeAndNextTrack() {
         val playlist = JukeboxPlaylistState(
             tracks = listOf(track("A"), track("B"), track("C")),
             currentIndex = 1
         )
+        val canonizer = UiState(playback = PlaybackState(playMode = PlaybackMode.Autocanonizer), playlist = playlist)
 
-        assertTrue(
-            shouldAdvancePlaylistOnAutocanonizerEnd(
-                UiState(
-                    playback = PlaybackState(playMode = PlaybackMode.Autocanonizer),
-                    playlist = playlist
-                )
+        assertEquals(2, playlistIndexAfterTrackEnd(canonizer, PlaybackMode.Autocanonizer))
+        assertNull(playlistIndexAfterTrackEnd(canonizer, PlaybackMode.WubMachine))
+        val atEnd = canonizer.copy(playlist = playlist.copy(currentIndex = 2))
+        assertNull(playlistIndexAfterTrackEnd(atEnd, PlaybackMode.Autocanonizer))
+        assertNull(
+            playlistIndexAfterTrackEnd(
+                canonizer.copy(appMode = AppMode.Server, offline = true),
+                PlaybackMode.Autocanonizer
             )
         )
-        assertFalse(
-            shouldAdvancePlaylistOnAutocanonizerEnd(
-                UiState(
-                    playback = PlaybackState(playMode = PlaybackMode.Autocanonizer),
-                    playlist = playlist.copy(currentIndex = 2)
-                )
-            )
+    }
+
+    @Test
+    fun skipsPassOverUnavailableEntriesWithoutWrapping() {
+        val playlist = JukeboxPlaylistState(
+            tracks = listOf(track("A"), track("B"), track("C"), track("D"), track("E")),
+            currentIndex = 2
         )
-        assertFalse(
-            shouldAdvancePlaylistOnAutocanonizerEnd(
-                UiState(
-                    playback = PlaybackState(playMode = PlaybackMode.Jukebox),
-                    playlist = playlist
-                )
-            )
+        val available: (PlaylistTrack) -> Boolean = { it.id in setOf("A", "C", "E") }
+
+        assertEquals(4, playlist.nextAvailableIndex(available))
+        assertEquals(0, playlist.previousAvailableIndex(available))
+        assertFalse(playlist.canSelectTrackAt(1, available))
+        assertTrue(playlist.canSelectTrackAt(4, available))
+        val onlyCurrent: (PlaylistTrack) -> Boolean = { it.id == "C" }
+        assertFalse(playlist.canSkipNext(onlyCurrent))
+        assertFalse(playlist.canSkipPrevious(onlyCurrent))
+        assertNull(playlist.copy(currentIndex = 4).nextAvailableIndex(allAvailable))
+    }
+
+    @Test
+    fun skipProbesFirstOnlyWhenTheNeighborIsUnavailableBecauseTheServerDidNotAnswer() {
+        val cache = ServerTrackCacheSnapshot(cachedJobIds = setOf("A"))
+        val state = UiState(
+            appMode = AppMode.Server,
+            offline = true,
+            serverTrackCache = cache,
+            playlist = JukeboxPlaylistState(tracks = listOf(track("A"), track("B"), track("C")), currentIndex = 1)
         )
+        val noAnswer = ServerReachabilityState(serverResponded = false)
+
+        assertTrue(shouldProbeBeforePlaylistSkip(state, noAnswer, forward = true))
+        assertFalse(shouldProbeBeforePlaylistSkip(state, noAnswer, forward = false))
+        assertFalse(shouldProbeBeforePlaylistSkip(state, noAnswer.copy(hasNetwork = false), forward = true))
+        val atEnd = state.copy(playlist = state.playlist.copy(currentIndex = 2))
+        assertFalse(shouldProbeBeforePlaylistSkip(atEnd, noAnswer, forward = true))
+        val loading = state.copy(playback = PlaybackState(audioLoading = true))
+        assertFalse(shouldProbeBeforePlaylistSkip(loading, noAnswer, forward = true))
+    }
+
+    @Test
+    fun skipAfterProbeRunsOnlyWhenPlaylistPositionAndPlaybackAreUnchanged() {
+        val ended = UiState(
+            playback = PlaybackState(playMode = PlaybackMode.Autocanonizer, isRunning = false),
+            playlist = JukeboxPlaylistState(tracks = listOf(track("A"), track("B"), track("C")), currentIndex = 0)
+        )
+        val origin = playlistSkipOrigin(ended)
+
+        assertTrue(shouldSkipAfterProbe(origin, ended))
+        assertFalse(shouldSkipAfterProbe(origin, ended.copy(playback = ended.playback.copy(isRunning = true))))
+        assertFalse(shouldSkipAfterProbe(origin, ended.copy(playlist = ended.playlist.selectTrackAt(2))))
+        assertTrue(shouldSkipAfterProbe(origin, ended.copy(playlist = ended.playlist.removeTrackAt(1))))
+    }
+
+    @Test
+    fun continueListeningNeedsAnAvailableResumeTrack() {
+        val playlist = JukeboxPlaylistState(tracks = listOf(track("A"), track("B")), currentIndex = -1, resumeIndex = 1)
+        val online = UiState(appMode = AppMode.Server, playlist = playlist)
+
+        assertTrue(canContinueListening(online))
+        assertFalse(canContinueListening(online.copy(offline = true)))
+        val cachedB = ServerTrackCacheSnapshot(cachedJobIds = setOf("B"))
+        assertTrue(canContinueListening(online.copy(offline = true, serverTrackCache = cachedB)))
+        assertFalse(canContinueListening(online.copy(playlist = playlist.copy(resumeIndex = -1))))
     }
 
     @Test
@@ -252,8 +304,8 @@ class PlaylistTest {
         assertFalse(playlist.isActive())
         assertTrue(playlist.isInactiveSavedPlaylist())
         assertNull(playlist.currentTrack())
-        assertFalse(playlist.canSkipPrevious())
-        assertFalse(playlist.canSkipNext())
+        assertFalse(playlist.canSkipPrevious(allAvailable))
+        assertFalse(playlist.canSkipNext(allAvailable))
         assertTrue(shouldShowPlaylistControls(playlist))
         assertFalse(shouldShowActivePlaylistControls(playlist))
         assertEquals("jb=1&thresh=7", playlist.tracks[1].tuningParams)
@@ -614,8 +666,8 @@ class PlaylistTest {
         assertEquals(listOf(track("two"), track("three"), track("one")), updated.tracks)
         assertEquals(2, updated.currentIndex)
         assertEquals(track("one"), updated.currentTrack())
-        assertFalse(updated.canSkipNext())
-        assertTrue(updated.canSkipPrevious())
+        assertFalse(updated.canSkipNext(allAvailable))
+        assertTrue(updated.canSkipPrevious(allAvailable))
     }
 
     @Test

@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+internal const val DISABLED_ALPHA = 0.4f
+
 @Composable
 fun pillButtonColors(active: Boolean = false): ButtonColors {
     val tokens = LocalThemeTokens.current
@@ -35,8 +37,8 @@ fun pillButtonColors(active: Boolean = false): ButtonColors {
     return ButtonDefaults.buttonColors(
         containerColor = container,
         contentColor = content,
-        disabledContainerColor = container.withAlpha(0.4f),
-        disabledContentColor = content.withAlpha(0.4f)
+        disabledContainerColor = container.withAlpha(DISABLED_ALPHA),
+        disabledContentColor = content.withAlpha(DISABLED_ALPHA)
     )
 }
 
@@ -48,8 +50,8 @@ fun pillOutlinedButtonColors(active: Boolean = false): ButtonColors {
     return ButtonDefaults.outlinedButtonColors(
         containerColor = container,
         contentColor = content,
-        disabledContainerColor = container.withAlpha(0.4f),
-        disabledContentColor = content.withAlpha(0.4f)
+        disabledContainerColor = container.withAlpha(DISABLED_ALPHA),
+        disabledContentColor = content.withAlpha(DISABLED_ALPHA)
     )
 }
 

@@ -85,6 +85,10 @@
   "settings": {
    "term": "設定",
    "evidence": "Android JP system term; reserved for Settings, never used for Tune."
+  },
+  "offline": {
+   "term": "オフライン",
+   "evidence": "All sources."
   }
  },
  "units": {
@@ -1621,6 +1625,11 @@
   "full/strings_full.xml#favorites_title": {
    "t": "お気に入り",
    "src": "a=b"
+  },
+  "full/strings_full.xml#offline_notice": {
+   "t": "オフラインです。キャッシュ済みの曲のみ再生できます。",
+   "src": "a=b",
+   "why": "MT 'トラック' rejected by glossary (曲)."
   },
   "play/strings_faq_play.xml#faq_what_body": {
    "t": "Forever Jukeboxは、Paul Lamereの<a href=\"%1$s\">Infinite Jukebox</a>と<a href=\"%2$s\">Autocanonizer</a>をオープンソースで現代によみがえらせたもので、<a href=\"%3$s\">Creighton Linza</a>がゼロから作り直しました。このビルドはデバイス上でのローカル再生に特化しており、デバイス内の対応する音声ファイルから、永遠に変化し続けるバージョンを生み出します。",

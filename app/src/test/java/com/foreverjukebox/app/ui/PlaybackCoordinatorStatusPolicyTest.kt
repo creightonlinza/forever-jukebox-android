@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.data.AppMode
 import java.io.IOException
 import org.junit.Assert.assertFalse
 import com.foreverjukebox.app.playback.PlaybackSessionSurface
@@ -298,6 +299,24 @@ class PlaybackCoordinatorStatusPolicyTest {
         val snapshot = resolvePlaybackSessionSnapshot(state)
         assertTrue(snapshot.canSkipPrevious)
         assertTrue(snapshot.canSkipNext)
+    }
+
+    @Test
+    fun playbackSessionHidesUncachedNeighborsOnlyWithoutANetwork() {
+        val state = UiState(
+            appMode = AppMode.Server,
+            offline = true,
+            playlist = JukeboxPlaylistState(
+                tracks = listOf(
+                    PlaylistTrack("one", PlaylistTrackType.Server, "One", null),
+                    PlaylistTrack("two", PlaylistTrackType.Server, "Two", null)
+                ),
+                currentIndex = 0
+            )
+        )
+
+        assertTrue(resolvePlaybackSessionSnapshot(state).canSkipNext)
+        assertFalse(resolvePlaybackSessionSnapshot(state.copy(hasNetwork = false)).canSkipNext)
     }
 
     @Test

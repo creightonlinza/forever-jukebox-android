@@ -240,8 +240,8 @@ internal fun JukeboxPlaylistState.canRemoveTrackAt(index: Int): Boolean {
     return index in tracks.indices && index != currentIndex
 }
 
-internal fun JukeboxPlaylistState.canSelectTrackAt(index: Int): Boolean {
-    return index in tracks.indices && index != currentIndex
+internal fun JukeboxPlaylistState.canSelectTrackAt(index: Int, isAvailable: (PlaylistTrack) -> Boolean): Boolean {
+    return index in tracks.indices && index != currentIndex && isAvailable(tracks[index])
 }
 
 internal fun JukeboxPlaylistState.removeTrackAt(index: Int): JukeboxPlaylistState {
@@ -333,11 +333,18 @@ internal fun JukeboxPlaylistState.withoutDeletedLocalTrack(localId: String): Juk
     }
 }
 
-internal fun JukeboxPlaylistState.canSkipPrevious(): Boolean = currentIndex > 0
+// Skips pass over unavailable entries in the direction of travel and stop at either end of the list.
+internal fun JukeboxPlaylistState.previousAvailableIndex(isAvailable: (PlaylistTrack) -> Boolean): Int? =
+    if (isActive()) (currentIndex - 1 downTo 0).firstOrNull { isAvailable(tracks[it]) } else null
 
-internal fun JukeboxPlaylistState.canSkipNext(): Boolean {
-    return currentIndex >= 0 && currentIndex < tracks.lastIndex
-}
+internal fun JukeboxPlaylistState.nextAvailableIndex(isAvailable: (PlaylistTrack) -> Boolean): Int? =
+    if (isActive()) (currentIndex + 1..tracks.lastIndex).firstOrNull { isAvailable(tracks[it]) } else null
+
+internal fun JukeboxPlaylistState.canSkipPrevious(isAvailable: (PlaylistTrack) -> Boolean): Boolean =
+    previousAvailableIndex(isAvailable) != null
+
+internal fun JukeboxPlaylistState.canSkipNext(isAvailable: (PlaylistTrack) -> Boolean): Boolean =
+    nextAvailableIndex(isAvailable) != null
 
 internal fun shouldShowPlaylistControls(playlist: JukeboxPlaylistState): Boolean {
     return playlist.tracks.size > 1
@@ -347,14 +354,38 @@ internal fun shouldShowActivePlaylistControls(playlist: JukeboxPlaylistState): B
     return shouldShowPlaylistControls(playlist) && playlist.isActive()
 }
 
-internal fun shouldAdvancePlaylistOnAutocanonizerEnd(state: UiState): Boolean {
-    return state.playback.playMode == PlaybackMode.Autocanonizer &&
-        state.playlist.canSkipNext()
+// True when the neighbor in the direction of travel is unavailable only because the server did not answer.
+internal fun shouldProbeBeforePlaylistSkip(
+    state: UiState,
+    reachability: ServerReachabilityState,
+    forward: Boolean
+): Boolean {
+    val playlist = state.playlist
+    val neighbor = playlist.tracks.getOrNull(playlist.currentIndex + if (forward) 1 else -1) ?: return false
+    return playlist.isActive() && reachability.hasNetwork && reachability.serverResponded == false &&
+        !shouldBlockPlaybackChangeWhileLoading(state.playback) && !state.isPlaylistTrackAvailable(neighbor)
 }
 
-internal fun shouldAdvancePlaylistOnWubMachineEnd(state: UiState): Boolean {
-    return state.playback.playMode == PlaybackMode.WubMachine &&
-        state.playlist.canSkipNext()
+// What a skip saw before its probe; after the probe the skip runs only if none of it changed.
+internal data class PlaylistSkipOrigin(
+    val currentTrack: PlaylistTrack?,
+    val playMode: PlaybackMode,
+    val isRunning: Boolean
+)
+
+internal fun playlistSkipOrigin(state: UiState) = PlaylistSkipOrigin(
+    currentTrack = state.playlist.tracks.getOrNull(state.playlist.currentIndex),
+    playMode = state.playback.playMode,
+    isRunning = state.playback.isRunning
+)
+
+internal fun shouldSkipAfterProbe(origin: PlaylistSkipOrigin, state: UiState): Boolean =
+    origin == playlistSkipOrigin(state)
+
+// Autocanonizer and Wub Machine tracks end; jukebox playback never does.
+internal fun playlistIndexAfterTrackEnd(state: UiState, endedMode: PlaybackMode): Int? {
+    if (state.playback.playMode != endedMode) return null
+    return state.playlist.nextAvailableIndex(state::isPlaylistTrackAvailable)
 }
 
 /**
@@ -380,6 +411,9 @@ internal fun shouldShowSavedPlaylistButton(state: UiState): Boolean {
 internal fun shouldShowContinueListeningButton(state: UiState): Boolean {
     return isListenScreenIdle(state) && state.playlist.resumeTrack() != null
 }
+
+internal fun canContinueListening(state: UiState): Boolean =
+    state.playlist.resumeTrack()?.let(state::isPlaylistTrackAvailable) == true
 
 /**
  * Builds the stored form of [playlist], which only ever holds the current mode's tracks.

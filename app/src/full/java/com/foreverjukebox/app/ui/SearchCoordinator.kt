@@ -1,12 +1,22 @@
 package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.data.TOP_SONGS_LIMIT
+import java.io.File
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+@Serializable
+private data class SavedFeed(val server: String, val items: List<RemoteSongItem>)
+
+private val feedJson = Json { ignoreUnknownKeys = true }
 
 class SearchCoordinator(
     private val scope: CoroutineScope,
@@ -14,7 +24,9 @@ class SearchCoordinator(
     private val getState: () -> UiState,
     private val updateSearchState: ((SearchState) -> SearchState) -> Unit,
     private val setSearchQuery: (String) -> Unit,
-    private val logError: (String, Throwable) -> Unit
+    private val logError: (String, Throwable) -> Unit,
+    // The last answer of each feed is saved here, so the lists show with no server.
+    private val feedCacheDir: File? = null
 ) : RemoteSearchController {
     private enum class SongsFeed {
         Top,
@@ -209,6 +221,12 @@ class SearchCoordinator(
                     errorMessage = null
                 )
             }
+            if (feedItems(getState().search, feed).isEmpty()) {
+                val saved = readSavedFeed(feed, baseUrl)
+                if (saved.isNotEmpty() && isRequestCurrent(generation, baseUrl)) {
+                    updateSearchState { setFeedItems(it, feed, saved) }
+                }
+            }
             try {
                 val items = fetchSongs(feed, baseUrl)
                 if (!isRequestCurrent(generation, baseUrl)) {
@@ -222,6 +240,7 @@ class SearchCoordinator(
                         errorMessage = null
                     )
                 }
+                saveFeed(feed, baseUrl, items)
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (error: IOException) {
@@ -260,6 +279,32 @@ class SearchCoordinator(
             SongsFeed.Recent -> serverGateway.fetchRecentSongs(baseUrl, TOP_SONGS_LIMIT)
             SongsFeed.Trending -> serverGateway.fetchTrendingSongs(baseUrl)
         }
+    }
+
+    private fun savedFeedFile(feed: SongsFeed): File? =
+        feedCacheDir?.let { File(it, "feed-${feed.name.lowercase()}.json") }
+
+    private suspend fun readSavedFeed(feed: SongsFeed, baseUrl: String): List<RemoteSongItem> {
+        val file = savedFeedFile(feed) ?: return emptyList()
+        return withContext(Dispatchers.IO) {
+            runCatching { feedJson.decodeFromString<SavedFeed>(file.readText()) }.getOrNull()
+        }?.takeIf { it.server == normalizedBaseUrlForComparison(baseUrl) }?.items.orEmpty()
+    }
+
+    private suspend fun saveFeed(feed: SongsFeed, baseUrl: String, items: List<RemoteSongItem>) {
+        val file = savedFeedFile(feed) ?: return
+        withContext(Dispatchers.IO) {
+            runCatching {
+                file.parentFile?.mkdirs()
+                file.writeText(feedJson.encodeToString(SavedFeed(normalizedBaseUrlForComparison(baseUrl), items)))
+            }
+        }
+    }
+
+    private fun feedItems(search: SearchState, feed: SongsFeed): List<RemoteSongItem> = when (feed) {
+        SongsFeed.Top -> search.topSongs
+        SongsFeed.Recent -> search.recentSongs
+        SongsFeed.Trending -> search.trendingSongs
     }
 
     private fun setFeedLoading(search: SearchState, feed: SongsFeed, loading: Boolean): SearchState {

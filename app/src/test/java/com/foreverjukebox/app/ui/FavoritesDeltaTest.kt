@@ -3,6 +3,7 @@ package com.foreverjukebox.app.ui
 import com.foreverjukebox.app.data.FavoriteTrack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -99,6 +100,33 @@ class FavoritesDeltaTest {
         )
 
         assertEquals(listOf(OTHER_JOB_ID), merged.map { it.uniqueSongId })
+    }
+
+    @Test
+    fun pushesAnOfflineEditOntoWhatAnotherDeviceChanged() {
+        // Base: both ids. Offline this device added the third; another device removed the second.
+        val push = favoritesToPush(
+            base = listOf(favorite(), favorite(id = OTHER_JOB_ID)),
+            local = listOf(favorite(), favorite(id = OTHER_JOB_ID), favorite(id = THIRD_JOB_ID)),
+            server = listOf(favorite())
+        )
+
+        assertEquals(listOf(JOB_ID, THIRD_JOB_ID), push?.map { it.uniqueSongId })
+    }
+
+    @Test
+    fun pushesNothingWithoutABaseOrWithoutALocalChange() {
+        val list = listOf(favorite())
+
+        assertNull(favoritesToPush(base = null, local = list + favorite(id = OTHER_JOB_ID), server = list))
+        assertNull(favoritesToPush(base = list, local = list, server = list + favorite(id = OTHER_JOB_ID)))
+    }
+
+    @Test
+    fun pushesNothingWhenTheServerAlreadyHoldsTheEdit() {
+        val edited = listOf(favorite(), favorite(id = OTHER_JOB_ID))
+
+        assertNull(favoritesToPush(base = listOf(favorite()), local = edited, server = edited))
     }
 
     private fun favorite(

@@ -85,6 +85,10 @@
   "settings": {
    "term": "Paramètres",
    "evidence": "A=B=MT; Android FR system term."
+  },
+  "offline": {
+   "term": "hors connexion",
+   "evidence": "Both drafts; Android FR. MT 'Hors ligne' rejected."
   }
  },
  "units": {
@@ -1605,6 +1609,11 @@
   "full/strings_full.xml#favorites_title": {
    "t": "Favoris",
    "src": "a=b"
+  },
+  "full/strings_full.xml#offline_notice": {
+   "t": "Hors connexion. Seuls les morceaux en cache peuvent être lus.",
+   "src": "merged",
+   "why": "A=B with glossary track = morceau (drafts used 'titres', which collides with the 'Titre' field). 'être lu' as in faq_loading_analyze. MT 'Hors ligne' rejected for Android FR 'Hors connexion'."
   },
   "play/strings_faq_play.xml#faq_what_body": {
    "t": "Forever Jukebox est une modernisation open source de l'<a href=\"%1$s\">Infinite Jukebox</a> et de l'<a href=\"%2$s\">Autocanonizer</a> de Paul Lamere, entièrement reconstruite par <a href=\"%3$s\">Creighton Linza</a>. Cette édition privilégie la lecture locale, sur l'appareil, et génère une version en constante évolution des fichiers audio compatibles présents sur ton appareil.",

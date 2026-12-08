@@ -281,7 +281,7 @@ internal fun ColumnScope.CastListenScreen(
     onOpenPlaylist: () -> Unit,
     showSavedPlaylist: Boolean,
     resumeTitle: String?,
-    onContinueListening: () -> Unit,
+    onContinueListening: (() -> Unit)?,
     onSelectVisualization: (Int) -> Unit,
     onCancelAnalysis: () -> Unit,
     onRetryCastLoad: () -> Unit
@@ -403,14 +403,15 @@ internal fun ColumnScope.CastListenScreen(
 
 /**
  * Shortcuts back into the last session, offered while nothing is loaded: the saved playlist
- * picker and a direct resume of the last track. A null [resumeTitle] hides the resume pill.
+ * picker and a direct resume of the last track. A null [resumeTitle] hides the resume pill, and a
+ * null [onContinueListening] disables it.
  */
 @Composable
 internal fun ResumeShortcutsRow(
     showSavedPlaylist: Boolean,
     resumeTitle: String?,
     onOpenPlaylist: () -> Unit,
-    onContinueListening: () -> Unit
+    onContinueListening: (() -> Unit)?
 ) {
     if (!showSavedPlaylist && resumeTitle == null) return
     Row(
@@ -442,7 +443,8 @@ internal fun ResumeShortcutsRow(
         }
         if (resumeTitle != null) {
             Button(
-                onClick = onContinueListening,
+                onClick = { onContinueListening?.invoke() },
+                enabled = onContinueListening != null,
                 colors = pillButtonColors(),
                 border = pillButtonBorder(),
                 shape = PillShape,
@@ -495,7 +497,7 @@ private fun CastIdleContent(
     onOpenPlaylist: () -> Unit,
     showSavedPlaylist: Boolean,
     resumeTitle: String?,
-    onContinueListening: () -> Unit,
+    onContinueListening: (() -> Unit)?,
     onSelectVisualization: (Int) -> Unit
 ) {
     if (!hasCastTrack) {

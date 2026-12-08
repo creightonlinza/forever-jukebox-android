@@ -14,6 +14,7 @@ import com.foreverjukebox.app.data.TopSongItem
 import com.foreverjukebox.app.data.YoutubeSearchItem
 import java.io.File
 import java.io.InputStream
+import kotlin.coroutines.cancellation.CancellationException
 
 fun createServerGateway(): ServerGateway = FullServerGateway()
 
@@ -22,52 +23,80 @@ private class FullServerGateway(
 ) : ServerGateway {
     override val isAvailable: Boolean = true
 
+    override val reachability = ServerReachability()
+
+    private suspend fun <T> reportReachability(
+        baseUrl: String,
+        reportFailure: Boolean = true,
+        block: suspend () -> T
+    ): T = runCatching { block() }
+        .onSuccess { reachability.onServerResult(baseUrl, true) }
+        .onFailure { error ->
+            serverReachedBy(error)?.takeIf { it || reportFailure }?.let { reachability.onServerResult(baseUrl, it) }
+        }
+        .getOrThrow()
+
+    // A write makes one attempt, so its transport failure alone does not mark the server as down.
+    private suspend fun <T> reportWrite(baseUrl: String, block: suspend () -> T): T =
+        reportReachability(baseUrl, reportFailure = false, block)
+
     // Retry only idempotent read/download calls. Mutations must not be replayed after a
     // transient response failure unless the server provides idempotency guarantees.
-    private suspend fun <T> withReadRetry(block: suspend () -> T): T =
-        retryTransientRemoteLoad(block = block)
+    // Without a network the backoff cannot help, so a read makes one attempt.
+    private suspend fun <T> retryRead(block: suspend () -> T): T = retryTransientRemoteLoad(
+        maxAttempts = if (reachability.state.value.hasNetwork) REMOTE_LOAD_RETRY_MAX_ATTEMPTS else 1,
+        block = block
+    )
+
+    private suspend fun <T> withReadRetry(baseUrl: String, block: suspend () -> T): T =
+        reportReachability(baseUrl) { retryRead(block) }
+
+    override suspend fun probe(baseUrl: String) {
+        runCatching { reportReachability(baseUrl) { api.getAppConfig(baseUrl) } }
+            .onFailure { if (it is CancellationException) throw it }
+    }
 
     override suspend fun searchMusic(baseUrl: String, query: String): List<RemoteMusicSearchItem> =
-        withReadRetry { api.searchSpotify(baseUrl, query).map { it.toRemoteMusicSearchItem() } }
+        withReadRetry(baseUrl) { api.searchSpotify(baseUrl, query).map { it.toRemoteMusicSearchItem() } }
 
     override suspend fun searchVideos(
         baseUrl: String,
         query: String,
         duration: Double
     ): List<RemoteVideoSearchItem> =
-        withReadRetry { api.searchYoutube(baseUrl, query, duration).map { it.toRemoteVideoSearchItem() } }
+        withReadRetry(baseUrl) { api.searchYoutube(baseUrl, query, duration).map { it.toRemoteVideoSearchItem() } }
 
     override suspend fun fetchTopSongs(baseUrl: String, limit: Int): List<RemoteSongItem> =
-        withReadRetry { api.fetchTopSongs(baseUrl, limit).map { it.toRemoteSongItem() } }
+        withReadRetry(baseUrl) { api.fetchTopSongs(baseUrl, limit).map { it.toRemoteSongItem() } }
 
     override suspend fun fetchTrendingSongs(baseUrl: String): List<RemoteSongItem> =
-        withReadRetry { api.fetchTrendingSongs(baseUrl).map { it.toRemoteSongItem() } }
+        withReadRetry(baseUrl) { api.fetchTrendingSongs(baseUrl).map { it.toRemoteSongItem() } }
 
     override suspend fun fetchRecentSongs(baseUrl: String, limit: Int): List<RemoteSongItem> =
-        withReadRetry { api.fetchRecentSongs(baseUrl, limit).map { it.toRemoteSongItem() } }
+        withReadRetry(baseUrl) { api.fetchRecentSongs(baseUrl, limit).map { it.toRemoteSongItem() } }
 
     override suspend fun getAppConfig(baseUrl: String): ServerAppConfig =
-        withReadRetry { api.getAppConfig(baseUrl).toServerAppConfig() }
+        withReadRetry(baseUrl) { api.getAppConfig(baseUrl).toServerAppConfig() }
 
     override suspend fun getAnalysis(baseUrl: String, jobId: String): TrackAnalysisResult =
-        withReadRetry { api.getAnalysis(baseUrl, jobId).toTrackAnalysisResult() }
+        withReadRetry(baseUrl) { api.getAnalysis(baseUrl, jobId).toTrackAnalysisResult() }
 
     override suspend fun retryJob(baseUrl: String, jobId: String): TrackAnalysisResult =
-        api.retryJob(baseUrl, jobId).toTrackAnalysisResult()
+        reportWrite(baseUrl) { api.retryJob(baseUrl, jobId).toTrackAnalysisResult() }
 
     override suspend fun getJobBySource(
         baseUrl: String,
         sourceProvider: String,
         sourceId: String
     ): TrackAnalysisResult? =
-        withReadRetry { api.getJobBySource(baseUrl, sourceProvider, sourceId)?.toTrackAnalysisResult() }
+        withReadRetry(baseUrl) { api.getJobBySource(baseUrl, sourceProvider, sourceId)?.toTrackAnalysisResult() }
 
     override suspend fun getJobByTrack(
         baseUrl: String,
         title: String,
         artist: String
     ): TrackAnalysisResult? =
-        withReadRetry { api.getJobByTrack(baseUrl, title, artist)?.toTrackAnalysisResult() }
+        withReadRetry(baseUrl) { api.getJobByTrack(baseUrl, title, artist)?.toTrackAnalysisResult() }
 
     override suspend fun startVideoAnalysis(
         baseUrl: String,
@@ -75,7 +104,9 @@ private class FullServerGateway(
         title: String?,
         artist: String?
     ): TrackAnalysisStartResult =
-        api.startYoutubeAnalysis(baseUrl, videoId, title, artist).toTrackAnalysisStartResult()
+        reportWrite(baseUrl) {
+            api.startYoutubeAnalysis(baseUrl, videoId, title, artist).toTrackAnalysisStartResult()
+        }
 
     override suspend fun startUrlAnalysis(
         baseUrl: String,
@@ -83,7 +114,7 @@ private class FullServerGateway(
         title: String?,
         artist: String?
     ): TrackAnalysisResult =
-        api.startUrlAnalysis(baseUrl, url, title, artist).toTrackAnalysisResult()
+        reportWrite(baseUrl) { api.startUrlAnalysis(baseUrl, url, title, artist).toTrackAnalysisResult() }
 
     override suspend fun uploadTrack(
         baseUrl: String,
@@ -93,22 +124,24 @@ private class FullServerGateway(
         onBytesWritten: ((Long) -> Unit)?,
         streamProvider: () -> InputStream
     ): TrackAnalysisResult =
-        api.uploadTrack(baseUrl, fileName, sizeBytes, contentType, onBytesWritten, streamProvider)
-            .toTrackAnalysisResult()
+        reportWrite(baseUrl) {
+            api.uploadTrack(baseUrl, fileName, sizeBytes, contentType, onBytesWritten, streamProvider)
+                .toTrackAnalysisResult()
+        }
 
     override suspend fun postPlay(baseUrl: String, jobId: String) {
-        api.postPlay(baseUrl, jobId)
+        reportWrite(baseUrl) { api.postPlay(baseUrl, jobId) }
     }
 
     override suspend fun fetchAudioToFile(baseUrl: String, jobId: String, target: File): File =
-        withReadRetry { api.fetchAudioToFile(baseUrl, jobId, target) }
+        withReadRetry(baseUrl) { api.fetchAudioToFile(baseUrl, jobId, target) }
 
     override suspend fun deleteJob(baseUrl: String, jobId: String, adminKey: String?) {
-        api.deleteJob(baseUrl, jobId, adminKey)
+        reportWrite(baseUrl) { api.deleteJob(baseUrl, jobId, adminKey) }
     }
 
     override suspend fun reportTrack(baseUrl: String, jobId: String, reason: TrackReportReason) {
-        api.reportTrack(baseUrl, jobId, reason.value)
+        reportWrite(baseUrl) { api.reportTrack(baseUrl, jobId, reason.value) }
     }
 
     override suspend fun createFavoritesSync(
@@ -116,7 +149,9 @@ private class FullServerGateway(
         favorites: List<FavoriteTrack>,
         maxFavorites: Int
     ): FavoritesSyncResult =
-        api.createFavoritesSync(baseUrl, favorites, maxFavorites).toFavoritesSyncResult()
+        reportWrite(baseUrl) {
+            api.createFavoritesSync(baseUrl, favorites, maxFavorites).toFavoritesSyncResult()
+        }
 
     override suspend fun updateFavoritesSync(
         baseUrl: String,
@@ -124,13 +159,15 @@ private class FullServerGateway(
         favorites: List<FavoriteTrack>,
         maxFavorites: Int
     ): FavoritesSyncResult =
-        api.updateFavoritesSync(baseUrl, code, favorites, maxFavorites).toFavoritesSyncResult()
+        reportWrite(baseUrl) {
+            api.updateFavoritesSync(baseUrl, code, favorites, maxFavorites).toFavoritesSyncResult()
+        }
 
     override suspend fun fetchFavoritesSync(baseUrl: String, code: String): List<FavoriteTrack> =
-        withReadRetry { api.fetchFavoritesSync(baseUrl, code) }
+        withReadRetry(baseUrl) { api.fetchFavoritesSync(baseUrl, code) }
 
     override suspend fun fetchLatestRelease(owner: String, repo: String): ReleaseInfo? =
-        withReadRetry { api.fetchLatestGitHubRelease(owner, repo).toReleaseInfo() }
+        retryRead { api.fetchLatestGitHubRelease(owner, repo).toReleaseInfo() }
 }
 
 private fun SpotifySearchItem.toRemoteMusicSearchItem(): RemoteMusicSearchItem {

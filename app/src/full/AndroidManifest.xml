@@ -5,6 +5,8 @@
       play flavor is local-only (SERVER_MODE_AVAILABLE=false) and ships without
       App Links or share targets.
     -->
+    <!-- Default-network callbacks feed the server reachability state. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application>
         <activity
             android:name=".MainActivity"
