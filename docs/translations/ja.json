@@ -648,6 +648,10 @@
    "t": "強制アンカージャンプを強調表示",
    "src": "a"
   },
+  "main/strings_dialogs.xml#tuning_highlight_upcoming_jump": {
+   "t": "次のジャンプを強調表示",
+   "src": "a=b"
+  },
   "main/strings_dialogs.xml#tuning_any_distance": {
    "t": "制限なし",
    "src": "a",

@@ -378,6 +378,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
             initialMaxProb = tuning.maxProb,
             initialRamp = tuning.ramp,
             initialHighlightAnchorBranch = tuning.highlightAnchorBranch,
+            initialHighlightUpcomingJump = tuning.highlightUpcomingJump,
             initialJustBackwards = tuning.justBackwards,
             initialMinJumpDistancePercent = tuning.minJumpDistancePercent,
             initialRemoveSequential = tuning.removeSequential,

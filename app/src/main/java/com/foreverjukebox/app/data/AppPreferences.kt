@@ -146,6 +146,7 @@ class AppPreferences(private val context: Context) {
         private val KEY_CANONIZER_FINISH = booleanPreferencesKey("canonizer_finish_out_song")
         private val KEY_WUB_MACHINE_LOOP = booleanPreferencesKey("wub_machine_loop")
         private val KEY_HIGHLIGHT_ANCHOR_BRANCH = booleanPreferencesKey("highlight_anchor_branch")
+        private val KEY_HIGHLIGHT_UPCOMING_JUMP = booleanPreferencesKey("highlight_upcoming_jump")
         private val KEY_LOADING_AUDIO_FEEDBACK = booleanPreferencesKey("loading_audio_feedback")
         private val KEY_CAST_DEBUG_OVERLAY = booleanPreferencesKey("cast_debug_overlay")
         private val KEY_SAVED_PLAYLIST = stringPreferencesKey("saved_playlist")
@@ -219,6 +220,10 @@ class AppPreferences(private val context: Context) {
 
     val highlightAnchorBranch: Flow<Boolean> = context.dataStore.data.map { prefs ->
         prefs[KEY_HIGHLIGHT_ANCHOR_BRANCH] ?: false
+    }
+
+    val highlightUpcomingJump: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_HIGHLIGHT_UPCOMING_JUMP] ?: true
     }
 
     val loadingAudioFeedback: Flow<Boolean> = context.dataStore.data.map { prefs ->
@@ -334,6 +339,12 @@ class AppPreferences(private val context: Context) {
     suspend fun setHighlightAnchorBranch(enabled: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[KEY_HIGHLIGHT_ANCHOR_BRANCH] = enabled
+        }
+    }
+
+    suspend fun setHighlightUpcomingJump(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_HIGHLIGHT_UPCOMING_JUMP] = enabled
         }
     }
 

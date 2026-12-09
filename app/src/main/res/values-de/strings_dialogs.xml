@@ -57,6 +57,7 @@
     <string name="tuning_only_reverse">Nur rückwärtsgerichtete Sprungpfade erlauben</string>
     <string name="tuning_remove_sequential">Sequenzielle Sprungpfade entfernen</string>
     <string name="tuning_highlight_anchor">Erzwungenen Anker-Sprungpfad hervorheben</string>
+    <string name="tuning_highlight_upcoming_jump">Kommenden Sprung hervorheben</string>
     <string name="tuning_any_distance">Keine</string>
     <string name="tuning_percent_of_track">&gt;%1$d\u00A0%% des Songs</string>
     <string name="tuning_audio_mode_unsupported">Von diesem Cast-Gerät nicht unterstützt</string>

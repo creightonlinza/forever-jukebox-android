@@ -57,6 +57,7 @@
     <string name="tuning_only_reverse">逆方向の分岐のみ許可</string>
     <string name="tuning_remove_sequential">連続する分岐を除外</string>
     <string name="tuning_highlight_anchor">強制アンカージャンプを強調表示</string>
+    <string name="tuning_highlight_upcoming_jump">次のジャンプを強調表示</string>
     <string name="tuning_any_distance">制限なし</string>
     <string name="tuning_percent_of_track">曲の%1$d%%超</string>
     <string name="tuning_audio_mode_unsupported">このレシーバーでは非対応</string>

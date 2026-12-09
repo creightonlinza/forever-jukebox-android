@@ -14,6 +14,7 @@ import com.foreverjukebox.app.data.ThemeMode
 import com.foreverjukebox.app.data.canonicalTrackId
 import com.foreverjukebox.app.data.parseTrackId
 import com.foreverjukebox.app.engine.AnchorParam
+import com.foreverjukebox.app.engine.UpcomingJump
 import com.foreverjukebox.app.engine.VisualizationData
 import com.foreverjukebox.app.net.CleartextPolicy
 import com.foreverjukebox.app.net.FeedbackClient
@@ -350,6 +351,7 @@ data class PlaybackState(
     val canonizerTileColorOverrides: Map<Int, String> = emptyMap(),
     val lastJumpFromIndex: Int? = null,
     val jumpLine: JumpLine? = null,
+    val upcomingJump: UpcomingJump? = null,
     val lastJobId: String? = null,
     val lastYouTubeId: String? = null,
     // Content URI of the currently loaded local track. Non-null marks the track as a Local-mode cast
@@ -430,6 +432,7 @@ data class TuningState(
     val maxProb: Int = 50,
     val ramp: Int = 10,
     val highlightAnchorBranch: Boolean = false,
+    val highlightUpcomingJump: Boolean = true,
     val justBackwards: Boolean = false,
     val minJumpDistancePercent: Int = 0,
     val removeSequential: Boolean = false,
@@ -939,7 +942,10 @@ fun stateAfterModeChangeReset(
         search = SearchState(),
         playback = PlaybackState(spectrumEnabled = current.playback.spectrumEnabled),
         playlist = JukeboxPlaylistState(),
-        tuning = TuningState(highlightAnchorBranch = current.tuning.highlightAnchorBranch)
+        tuning = TuningState(
+            highlightAnchorBranch = current.tuning.highlightAnchorBranch,
+            highlightUpcomingJump = current.tuning.highlightUpcomingJump
+        )
     )
 }
 

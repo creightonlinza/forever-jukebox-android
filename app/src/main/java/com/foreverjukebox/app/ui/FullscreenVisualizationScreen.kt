@@ -269,6 +269,7 @@ private fun FullscreenVisualizationContent(
                 beatTiles = beatTilesForVisualization(playback.activeVizIndex),
                 beatVisits = playback.beatVisits,
                 highlightAnchorBranch = tuning.highlightAnchorBranch,
+                upcomingJump = visibleUpcomingJump(playback, tuning),
                 onSelectBeat = onSelectBeat,
                 modifier = jukeboxModifier
             )

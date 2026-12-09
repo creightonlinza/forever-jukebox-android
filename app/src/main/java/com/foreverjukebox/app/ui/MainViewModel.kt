@@ -797,6 +797,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
+            preferences.highlightUpcomingJump.collect { enabled ->
+                _state.update { it.copy(tuning = it.tuning.copy(highlightUpcomingJump = enabled)) }
+            }
+        }
+        viewModelScope.launch {
             preferences.loadingAudioFeedback.collect { enabled ->
                 _state.update { it.copy(loadingAudioFeedbackEnabled = enabled) }
             }
@@ -867,7 +872,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         currentBeatIndex = currentBeatIndex,
                         beatVisits = engineState.beatVisits,
                         lastJumpFromIndex = lastJumpFrom,
-                        jumpLine = jumpLine
+                        jumpLine = jumpLine,
+                        upcomingJump = engineState.upcomingJump
                     )
                 )
             }
@@ -4300,6 +4306,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         maxProb: Double,
         ramp: Double,
         highlightAnchorBranch: Boolean,
+        highlightUpcomingJump: Boolean,
         justBackwards: Boolean,
         minJumpDistancePercent: Int,
         removeSequentialBranches: Boolean,
@@ -4367,6 +4374,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 maxProb = maxProb,
                 ramp = ramp,
                 highlightAnchorBranch = highlightAnchorBranch,
+                highlightUpcomingJump = highlightUpcomingJump,
                 justBackwards = justBackwards,
                 minJumpDistancePercent = minJumpDistancePercent,
                 removeSequentialBranches = removeSequentialBranches,
@@ -4392,7 +4400,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     minJumpDistancePercent = minJumpDistancePercent,
                     removeSequentialBranches = removeSequentialBranches,
                     randomBranchDeltaPercentScale = RANDOM_BRANCH_DELTA_PERCENT_SCALE
-                )
+                ).copy(highlightUpcomingJump = highlightUpcomingJump)
             )
             if (audioSettingsChanged && !currentPlayback.isCasting &&
                 (currentPlayback.isRunning || currentPlayback.isPaused)

@@ -226,6 +226,7 @@ class TuningCoordinator(
         maxProb: Double,
         ramp: Double,
         highlightAnchorBranch: Boolean,
+        highlightUpcomingJump: Boolean,
         justBackwards: Boolean,
         minJumpDistancePercent: Int,
         removeSequentialBranches: Boolean,
@@ -233,6 +234,9 @@ class TuningCoordinator(
         audioModeWireValue: String = audioMode.wireValue,
         audioModeIntensity: Int = AudioModeIntensity.DEFAULT
     ) {
+        // A display preference of this device, so casting neither sends nor mirrors it.
+        updateState { it.copy(tuning = it.tuning.copy(highlightUpcomingJump = highlightUpcomingJump)) }
+        preferences.setHighlightUpcomingJump(highlightUpcomingJump)
         if (getState().playback.isCasting) {
             applyCastTuning(
                 threshold = threshold,
@@ -399,6 +403,7 @@ class TuningCoordinator(
 
     private suspend fun resetLocalTuningDefaults() {
         val preservedHighlight = getState().tuning.highlightAnchorBranch
+        val preservedUpcomingHighlight = getState().tuning.highlightUpcomingJump
         val vizData = withContext(Dispatchers.Default) {
             engine.clearDeletedEdges()
             engine.updateConfig(DEFAULT_JUKEBOX_CONFIG)
@@ -408,7 +413,10 @@ class TuningCoordinator(
         updateState {
             it.copy(
                 playback = it.playback.copy(vizData = vizData),
-                tuning = TuningState(highlightAnchorBranch = preservedHighlight)
+                tuning = TuningState(
+                    highlightAnchorBranch = preservedHighlight,
+                    highlightUpcomingJump = preservedUpcomingHighlight
+                )
             )
         }
         playbackCoordinator.syncTuningState()

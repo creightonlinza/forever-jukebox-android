@@ -57,6 +57,7 @@
     <string name="tuning_only_reverse">Permitir apenas ramificações para trás</string>
     <string name="tuning_remove_sequential">Remover ramificações sequenciais</string>
     <string name="tuning_highlight_anchor">Destacar salto de âncora forçado</string>
+    <string name="tuning_highlight_upcoming_jump">Destacar o próximo salto</string>
     <string name="tuning_any_distance">Qualquer distância</string>
     <string name="tuning_percent_of_track">&gt;%1$d%% da faixa</string>
     <string name="tuning_audio_mode_unsupported">Não compatível com este receptor</string>

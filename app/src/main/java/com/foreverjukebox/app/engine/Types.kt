@@ -161,7 +161,14 @@ data class JukeboxState(
     val currentThreshold: Int,
     val lastBranchPoint: Int,
     val curRandomBranchChance: Double,
-    val beatVisits: List<Int> = emptyList()
+    val beatVisits: List<Int> = emptyList(),
+    val upcomingJump: UpcomingJump? = null
+)
+
+/** A branch jump the engine will take: the edge source and destination beats. */
+data class UpcomingJump(
+    val fromIndex: Int,
+    val toIndex: Int
 )
 
 data class JumpEvent(

@@ -9,6 +9,7 @@ import com.foreverjukebox.app.data.canonicalTrackId
 import com.foreverjukebox.app.data.favoriteSourceTypeFromProvider
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.engine.JukeboxState
+import com.foreverjukebox.app.engine.UpcomingJump
 import com.foreverjukebox.app.visualization.JumpLine
 
 enum class FavoriteToggleResult {
@@ -67,7 +68,7 @@ internal fun tuningParamsForCurrentTrack(
 
 // Whether a branch tuning reset would change anything. Listed field by field rather than derived
 // from the saved-params string, so a future non-tuning param can never count as tuning.
-// highlightAnchorBranch is a sticky preference that a reset keeps, so it never counts.
+// The jump highlights are sticky preferences that a reset keeps, so they never count.
 internal fun hasNonDefaultBranchTuning(
     tuning: TuningState,
     hasDeletedBranches: Boolean,
@@ -234,6 +235,10 @@ internal fun playbackTransportContentDescription(playback: PlaybackState): Int {
         else -> R.string.playback_play
     }
 }
+
+// The jump the visualization lights ahead: on-device playback with the highlight on.
+internal fun visibleUpcomingJump(playback: PlaybackState, tuning: TuningState): UpcomingJump? =
+    playback.upcomingJump.takeIf { tuning.highlightUpcomingJump && playback.isRunning && !playback.isCasting }
 
 internal fun jumpLineForEngineState(engineState: JukeboxState, startedAt: Long): JumpLine? {
     val jumpFrom = engineState.lastJumpFromIndex ?: return null
