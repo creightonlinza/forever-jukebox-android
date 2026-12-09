@@ -242,6 +242,24 @@ private fun createGalaxyPositioner(): Positioner = { data, width, height ->
     }
 }
 
+private fun createSpiralPositioner(): Positioner = { data, width, height ->
+    val count = data.beats.size
+    val cx = width / 2f
+    val cy = height / 2f
+    val maxRadius = min(width, height) * 0.42f
+    val minRadius = min(width, height) * 0.08f
+    val turns = 3
+    (0 until count).map { i ->
+        val t = i.toDouble() / count
+        val angle = t * Math.PI * 2 * turns - Math.PI / 2
+        val radius = minRadius + (maxRadius - minRadius) * t
+        VizPoint(
+            x = (cx + cos(angle) * radius).toFloat(),
+            y = (cy + sin(angle) * radius).toFloat()
+        )
+    }
+}
+
 val visualizationLayouts: List<VisualizationLayout> = listOf(
     VisualizationLayout(
         id = "Arc",
@@ -274,7 +292,8 @@ val visualizationLayouts: List<VisualizationLayout> = listOf(
         label = R.string.viz_wave,
         positioner = createWavePositioner(),
         preferWideAspect = true
-    )
+    ),
+    VisualizationLayout(id = "Spiral", label = R.string.viz_spiral, positioner = createSpiralPositioner())
 )
 
 val positioners: List<Positioner> = visualizationLayouts.map { it.positioner }

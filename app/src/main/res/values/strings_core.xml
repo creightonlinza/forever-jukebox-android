@@ -12,6 +12,7 @@
     <string name="viz_grid" translatable="false">Grid</string>
     <string name="viz_infinite" translatable="false">Infinite</string>
     <string name="viz_wave" translatable="false">Wave</string>
+    <string name="viz_spiral" translatable="false">Spiral</string>
 
     <string name="common_untitled">Untitled</string>
     <!-- Audio mode option: no effect applied. -->
