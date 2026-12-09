@@ -55,10 +55,6 @@ enum class PlaybackMode(@param:StringRes val label: Int) {
     WubMachine(R.string.playback_wub_machine)
 }
 
-/** Order of the play-mode menus, matching the web app's select. */
-val playModeMenuOrder: List<PlaybackMode> =
-    listOf(PlaybackMode.Jukebox, PlaybackMode.Autocanonizer, PlaybackMode.WubMachine)
-
 // Jukebox is the implicit default and maps to null so untagged/legacy tracks fall
 // back to jukebox on the way back in; the other modes are persisted explicitly.
 fun PlaybackMode.toFavoritePlayModeOrNull(): FavoritePlayMode? = when (this) {

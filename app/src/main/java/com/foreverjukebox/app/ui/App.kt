@@ -199,7 +199,6 @@ private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth
                         state = state,
                         onClose = viewModel::closeFullscreenVisualization,
                         onTogglePlayback = viewModel::togglePlayback,
-                        onSetPlaybackMode = viewModel::selectPlaybackMode,
                         onSetVisualization = viewModel::setActiveVisualization,
                         onSelectBeat = viewModel::selectBeat,
                         onSelectWubMachinePosition = viewModel::selectWubMachinePosition,

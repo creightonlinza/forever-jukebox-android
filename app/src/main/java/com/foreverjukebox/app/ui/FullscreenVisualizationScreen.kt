@@ -26,24 +26,19 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,7 +67,6 @@ internal fun FullscreenVisualizationScreen(
     state: UiState,
     onClose: () -> Unit,
     onTogglePlayback: () -> Unit,
-    onSetPlaybackMode: (PlaybackMode) -> Unit,
     onSetVisualization: (Int) -> Unit,
     onSelectBeat: (Int) -> Unit,
     onSelectWubMachinePosition: (Double) -> Unit,
@@ -87,8 +81,6 @@ internal fun FullscreenVisualizationScreen(
     val tuning = state.tuning
     val inJukebox = playback.playMode == PlaybackMode.Jukebox
     val vizLabels = visualizationLabels.map { stringResource(it) }
-    var showVizMenu by remember(playback.activeVizIndex) { mutableStateOf(false) }
-    var showModeMenu by remember(playback.playMode) { mutableStateOf(false) }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -123,13 +115,6 @@ internal fun FullscreenVisualizationScreen(
             onSelectWubMachinePosition = onSelectWubMachinePosition
         )
 
-        FullscreenModeMenu(
-            playMode = playback.playMode,
-            expanded = showModeMenu,
-            onExpandedChange = { showModeMenu = it },
-            onSetPlaybackMode = onSetPlaybackMode
-        )
-
         if (playback.playMode == PlaybackMode.WubMachine) {
             VisualizationCheckboxControl(
                 checked = playback.wubMachine.loop,
@@ -143,12 +128,18 @@ internal fun FullscreenVisualizationScreen(
         }
 
         if (inJukebox) {
-            FullscreenVisualizationMenu(
-                activeVizIndex = playback.activeVizIndex,
-                vizLabels = vizLabels,
-                expanded = showVizMenu,
-                onExpandedChange = { showVizMenu = it },
-                onSetVisualization = onSetVisualization
+            PillMenuButton(
+                label = vizLabels.getOrNull(playback.activeVizIndex)
+                    ?: stringResource(R.string.playback_select_visualization),
+                options = vizLabels,
+                onSelect = onSetVisualization,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .windowInsetsPadding(WindowInsets.systemBars)
+                    .padding(18.dp),
+                height = 36.dp,
+                contentPadding = ButtonDefaults.ContentPadding,
+                textStyle = MaterialTheme.typography.labelLarge
             )
         }
 
@@ -257,98 +248,6 @@ private fun FullscreenVisualizationContent(
                 onSelectBeat = onSelectBeat,
                 modifier = jukeboxModifier
             )
-        }
-    }
-}
-
-@Composable
-private fun BoxWithConstraintsScope.FullscreenModeMenu(
-    playMode: PlaybackMode,
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    onSetPlaybackMode: (PlaybackMode) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .align(Alignment.TopStart)
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .padding(18.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box {
-            OutlinedButton(
-                onClick = { onExpandedChange(true) },
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                modifier = Modifier.height(36.dp)
-            ) {
-                Text(stringResource(playMode.label))
-                Icon(
-                    imageVector = Icons.Filled.ArrowDropDown,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { onExpandedChange(false) }
-            ) {
-                playModeMenuOrder.forEach { mode ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(mode.label)) },
-                        onClick = {
-                            onSetPlaybackMode(mode)
-                            onExpandedChange(false)
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BoxWithConstraintsScope.FullscreenVisualizationMenu(
-    activeVizIndex: Int,
-    vizLabels: List<String>,
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    onSetVisualization: (Int) -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .align(Alignment.TopEnd)
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .padding(18.dp)
-    ) {
-        OutlinedButton(
-            onClick = { onExpandedChange(true) },
-            colors = pillOutlinedButtonColors(),
-            border = pillButtonBorder(),
-            shape = PillShape,
-            modifier = Modifier.height(36.dp)
-        ) {
-            Text(vizLabels.getOrNull(activeVizIndex) ?: stringResource(R.string.playback_select_visualization))
-            Icon(
-                imageVector = Icons.Filled.ArrowDropDown,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { onExpandedChange(false) }
-        ) {
-            vizLabels.forEachIndexed { index, label ->
-                DropdownMenuItem(
-                    text = { Text(label) },
-                    onClick = {
-                        onSetVisualization(index)
-                        onExpandedChange(false)
-                    }
-                )
-            }
         }
     }
 }

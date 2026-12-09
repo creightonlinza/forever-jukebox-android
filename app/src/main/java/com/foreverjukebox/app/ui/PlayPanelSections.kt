@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.PlayArrow
@@ -40,11 +39,8 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -81,8 +77,7 @@ import com.foreverjukebox.app.visualization.prefersWideAspectForVisualization
 private val SmallSquareVisualSize = DpSize(SmallButtonHeight, SmallButtonHeight)
 private val SmallPillVisualSize = DpSize(Dp.Unspecified, SmallButtonHeight)
 
-// Track title/artist and listen-time data live in the persistent playback
-// bar; this row is action icons only.
+// Action icons, plus the mode menu on the local screen; track data lives in the playback bar.
 @Composable
 private fun PlaybackHeaderRow(
     playback: PlaybackState,
@@ -101,15 +96,18 @@ private fun PlaybackHeaderRow(
     onReportCurrentTrack: () -> Unit,
     onShare: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onOpenExport: () -> Unit
+    onOpenExport: () -> Unit,
+    onSetPlaybackMode: ((PlaybackMode) -> Unit)? = null
 ) {
     val themeTokens = LocalThemeTokens.current
     Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Spacer(modifier = Modifier.weight(1f, fill = true))
+        Box(modifier = Modifier.weight(1f)) {
+            if (onSetPlaybackMode != null) PlaybackModeMenu(playback.playMode, onSetPlaybackMode)
+        }
         if (showControls) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -297,7 +295,6 @@ internal fun ColumnScope.CastListenScreen(
     val showReportTrackAction =
         shouldShowReportTrackAction(appMode, playback, adminKey, allowTrackReports)
     val themeTokens = LocalThemeTokens.current
-    var showVizMenu by remember(playback.activeVizIndex) { mutableStateOf(false) }
     val castDeviceName = playback.castDeviceName ?: stringResource(R.string.cast_device_fallback)
     val castLabel = stringResource(R.string.cast_connected_to, castDeviceName)
 
@@ -386,8 +383,6 @@ internal fun ColumnScope.CastListenScreen(
                         showPlaylistControls = showPlaylistControls,
                         playback = playback,
                         vizLabels = vizLabels,
-                        showVizMenu = showVizMenu,
-                        onShowVizMenu = { showVizMenu = it },
                         playlist = playlist,
                         onOpenPlaylist = onOpenPlaylist,
                         showSavedPlaylist = showSavedPlaylist,
@@ -491,8 +486,6 @@ private fun CastIdleContent(
     showPlaylistControls: Boolean,
     playback: PlaybackState,
     vizLabels: List<String>,
-    showVizMenu: Boolean,
-    onShowVizMenu: (Boolean) -> Unit,
     playlist: JukeboxPlaylistState,
     onOpenPlaylist: () -> Unit,
     showSavedPlaylist: Boolean,
@@ -526,41 +519,12 @@ private fun CastIdleContent(
                 // Measured after the picker, so a long label wraps and the picker stays whole.
                 modifier = Modifier.weight(1f, fill = false)
             )
-            Box {
-                OutlinedButton(
-                    onClick = { onShowVizMenu(true) },
-                    colors = pillOutlinedButtonColors(),
-                    border = pillButtonBorder(),
-                    shape = PillShape,
-                    contentPadding = SmallButtonPadding,
-                    modifier = Modifier.height(SmallButtonHeight)
-                ) {
-                    Text(
-                        text = vizLabels.getOrNull(playback.activeVizIndex)
-                            ?: stringResource(R.string.playback_select_visualization),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ArrowDropDown,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                DropdownMenu(
-                    expanded = showVizMenu,
-                    onDismissRequest = { onShowVizMenu(false) }
-                ) {
-                    vizLabels.forEachIndexed { index, label ->
-                        DropdownMenuItem(
-                            text = { Text(label) },
-                            onClick = {
-                                onSelectVisualization(index)
-                                onShowVizMenu(false)
-                            }
-                        )
-                    }
-                }
-            }
+            PillMenuButton(
+                label = vizLabels.getOrNull(playback.activeVizIndex)
+                    ?: stringResource(R.string.playback_select_visualization),
+                options = vizLabels,
+                onSelect = onSelectVisualization
+            )
         }
     }
     // Transport moved to the persistent playback bar; only the
@@ -645,7 +609,8 @@ internal fun ColumnScope.LocalListenScreen(
                 onReportCurrentTrack = onReportCurrentTrack,
                 onShare = onShare,
                 onToggleFavorite = onToggleFavorite,
-                onOpenExport = onOpenExport
+                onOpenExport = onOpenExport,
+                onSetPlaybackMode = onSetPlaybackMode
             )
         }
         LocalVisualizationPanel(
@@ -653,7 +618,6 @@ internal fun ColumnScope.LocalListenScreen(
             tuning = tuning,
             jumpLine = jumpLine,
             vizLabels = vizLabels,
-            onSetPlaybackMode = onSetPlaybackMode,
             onSetVisualization = onSetVisualization,
             onSetCanonizerFinishOutSong = onSetCanonizerFinishOutSong,
             onSetWubMachineLoop = onSetWubMachineLoop,
@@ -678,7 +642,6 @@ private fun ColumnScope.LocalVisualizationPanel(
     tuning: TuningState,
     jumpLine: JumpLine?,
     vizLabels: List<String>,
-    onSetPlaybackMode: (PlaybackMode) -> Unit,
     onSetVisualization: (Int) -> Unit,
     onSetCanonizerFinishOutSong: (Boolean) -> Unit,
     onSetWubMachineLoop: (Boolean) -> Unit,
@@ -690,8 +653,6 @@ private fun ColumnScope.LocalVisualizationPanel(
 ) {
     val density = LocalDensity.current
     var vizContainerSize by remember { mutableStateOf(IntSize.Zero) }
-    var showVizMenu by remember { mutableStateOf(false) }
-    var showModeMenu by remember { mutableStateOf(false) }
     val themeTokens = LocalThemeTokens.current
     val edgeRouting = edgeRoutingForVisualization(playback.activeVizIndex)
     val isLandscapeVizContainer = vizContainerSize.width > vizContainerSize.height
@@ -733,16 +694,8 @@ private fun ColumnScope.LocalVisualizationPanel(
             onSelectWubMachinePosition = onSelectWubMachinePosition
         )
 
-        LocalPlaybackModeMenu(
-            playMode = playback.playMode,
-            showModeMenu = showModeMenu,
-            onShowModeMenu = { showModeMenu = it },
-            onSetPlaybackMode = onSetPlaybackMode
-        )
         LocalVisualizationTopEndControls(
             playback = playback,
-            showVizMenu = showVizMenu,
-            onShowVizMenu = { showVizMenu = it },
             vizLabels = vizLabels,
             onSetVisualization = onSetVisualization,
             onSetCanonizerFinishOutSong = onSetCanonizerFinishOutSong,
@@ -810,64 +763,20 @@ private fun LocalVisualizationContent(
     }
 }
 
+// Takes stable parameters only, so the header row's recomposition on each beat skips it.
 @Composable
-private fun BoxScope.LocalPlaybackModeMenu(
-    playMode: PlaybackMode,
-    showModeMenu: Boolean,
-    onShowModeMenu: (Boolean) -> Unit,
-    onSetPlaybackMode: (PlaybackMode) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .align(Alignment.TopStart)
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box {
-            OutlinedButton(
-                onClick = { onShowModeMenu(true) },
-                colors = pillOutlinedButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier
-                    .height(SmallButtonHeight)
-                    .onboardingTarget(OnboardingTarget.PlaybackMode, SmallPillVisualSize)
-            ) {
-                Text(
-                    text = stringResource(playMode.label),
-                    style = MaterialTheme.typography.labelSmall
-                )
-                Icon(
-                    imageVector = Icons.Filled.ArrowDropDown,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            DropdownMenu(
-                expanded = showModeMenu,
-                onDismissRequest = { onShowModeMenu(false) }
-            ) {
-                playModeMenuOrder.forEach { mode ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(mode.label)) },
-                        onClick = {
-                            onSetPlaybackMode(mode)
-                            onShowModeMenu(false)
-                        }
-                    )
-                }
-            }
-        }
-    }
+private fun PlaybackModeMenu(playMode: PlaybackMode, onSetPlaybackMode: (PlaybackMode) -> Unit) {
+    PillMenuButton(
+        label = stringResource(playMode.label),
+        options = PlaybackMode.entries.map { stringResource(it.label) },
+        onSelect = { onSetPlaybackMode(PlaybackMode.entries[it]) },
+        buttonModifier = Modifier.onboardingTarget(OnboardingTarget.PlaybackMode, SmallPillVisualSize)
+    )
 }
 
 @Composable
 private fun BoxScope.LocalVisualizationTopEndControls(
     playback: PlaybackState,
-    showVizMenu: Boolean,
-    onShowVizMenu: (Boolean) -> Unit,
     vizLabels: List<String>,
     onSetVisualization: (Int) -> Unit,
     onSetCanonizerFinishOutSong: (Boolean) -> Unit,
@@ -898,46 +807,15 @@ private fun BoxScope.LocalVisualizationTopEndControls(
         }
         PlaybackMode.Jukebox -> Unit
     }
-    Box(
+    PillMenuButton(
+        label = vizLabels.getOrNull(playback.activeVizIndex) ?: stringResource(R.string.playback_select_visualization),
+        options = vizLabels,
+        onSelect = onSetVisualization,
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .padding(8.dp)
-    ) {
-        OutlinedButton(
-            onClick = { onShowVizMenu(true) },
-            colors = pillOutlinedButtonColors(),
-            border = pillButtonBorder(),
-            shape = PillShape,
-            contentPadding = SmallButtonPadding,
-            modifier = Modifier
-                .height(SmallButtonHeight)
-                .onboardingTarget(OnboardingTarget.VisualizationPicker, SmallPillVisualSize)
-        ) {
-            Text(
-                vizLabels.getOrNull(playback.activeVizIndex) ?: stringResource(R.string.playback_select_visualization),
-                style = MaterialTheme.typography.labelSmall
-            )
-            Icon(
-                imageVector = Icons.Filled.ArrowDropDown,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        DropdownMenu(
-            expanded = showVizMenu,
-            onDismissRequest = { onShowVizMenu(false) }
-        ) {
-            vizLabels.forEachIndexed { index, label ->
-                DropdownMenuItem(
-                    text = { Text(label) },
-                    onClick = {
-                        onSetVisualization(index)
-                        onShowVizMenu(false)
-                    }
-                )
-            }
-        }
-    }
+            .padding(8.dp),
+        buttonModifier = Modifier.onboardingTarget(OnboardingTarget.VisualizationPicker, SmallPillVisualSize)
+    )
 }
 
 // Transport lives in the persistent playback bar; the viz overlay keeps only
@@ -1013,12 +891,7 @@ internal fun VisualizationCheckboxControl(
     modifier: Modifier = Modifier
 ) {
     val themeTokens = LocalThemeTokens.current
-    // At most half the overlay width, so a long label wraps before it reaches the mode picker on the left.
-    Row(
-        modifier = modifier.fillMaxWidth(0.5f),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         SquareIconButton(
             onClick = onToggle,
             modifier = Modifier.size(SmallButtonHeight)
