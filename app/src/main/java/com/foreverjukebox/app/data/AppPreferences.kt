@@ -1,6 +1,8 @@
 package com.foreverjukebox.app.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -32,6 +34,15 @@ val DefaultThemeMode = ThemeMode.Dark
 /** Resolves a stored theme name; a missing or unknown value gives [DefaultThemeMode]. */
 fun themeModeFromStored(raw: String?): ThemeMode =
     ThemeMode.entries.firstOrNull { it.name == raw } ?: DefaultThemeMode
+
+private val KEY_SPECTRUM_ENABLED = booleanPreferencesKey("spectrum_enabled")
+
+/** Spectrum bars behind the jukebox viz; off when unset, as on the web app. */
+internal fun readSpectrumEnabled(prefs: Preferences): Boolean = prefs[KEY_SPECTRUM_ENABLED] ?: false
+
+internal fun writeSpectrumEnabled(prefs: MutablePreferences, enabled: Boolean) {
+    prefs[KEY_SPECTRUM_ENABLED] = enabled
+}
 
 @Serializable
 enum class SavedPlaylistTrackType {
@@ -218,6 +229,8 @@ class AppPreferences(private val context: Context) {
         prefs[KEY_CAST_DEBUG_OVERLAY] ?: false
     }
 
+    val spectrumEnabled: Flow<Boolean> = context.dataStore.data.map(::readSpectrumEnabled)
+
     val savedPlaylist: Flow<SavedPlaylist> = context.dataStore.data.map { prefs ->
         decodeSavedPlaylist(prefs[KEY_SAVED_PLAYLIST], json)
     }
@@ -334,6 +347,10 @@ class AppPreferences(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs[KEY_CAST_DEBUG_OVERLAY] = enabled
         }
+    }
+
+    suspend fun setSpectrumEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs -> writeSpectrumEnabled(prefs, enabled) }
     }
 
     suspend fun setSavedPlaylist(playlist: SavedPlaylist) {

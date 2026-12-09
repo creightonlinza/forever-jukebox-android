@@ -203,6 +203,8 @@ private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth
                         onSelectBeat = viewModel::selectBeat,
                         onSelectWubMachinePosition = viewModel::selectWubMachinePosition,
                         onSetWubMachineLoop = viewModel::setWubMachineLoop,
+                        onSetSpectrumEnabled = viewModel::setSpectrumEnabled,
+                        spectrumTap = viewModel.spectrumTap,
                         onSkipPrevious = viewModel::skipToPreviousPlaylistTrack,
                         onSkipNext = viewModel::skipToNextPlaylistTrack
                     )

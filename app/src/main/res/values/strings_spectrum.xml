@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Toggle that shows frequency bars behind the jukebox visualization. -->
+    <string name="playback_spectrum_bars">Spectrum bars</string>
+</resources>

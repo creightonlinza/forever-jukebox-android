@@ -304,6 +304,9 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                 onSetVisualization = viewModel::setActiveVisualization,
                 onSetCanonizerFinishOutSong = viewModel::setCanonizerFinishOutSong,
                 onSetWubMachineLoop = viewModel::setWubMachineLoop,
+                onSetSpectrumEnabled = viewModel::setSpectrumEnabled,
+                // The fullscreen screen draws its own strip over this one.
+                spectrumTap = viewModel.spectrumTap.takeUnless { state.fullscreenVisualizationVisible },
                 onSelectBeat = viewModel::selectBeat,
                 onSelectWubMachinePosition = viewModel::selectWubMachinePosition,
                 playlist = state.playlist,

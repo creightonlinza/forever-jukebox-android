@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.foreverjukebox.app.audio.SpectrumTap
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.ui.onboarding.OnboardingTarget
 import com.foreverjukebox.app.ui.onboarding.onboardingTarget
@@ -67,6 +68,8 @@ import com.foreverjukebox.app.visualization.AutocanonizerVisualization
 import com.foreverjukebox.app.visualization.EdgeRouting
 import com.foreverjukebox.app.visualization.JukeboxVisualization
 import com.foreverjukebox.app.visualization.JumpLine
+import com.foreverjukebox.app.visualization.SpectrumStrip
+import com.foreverjukebox.app.visualization.SpectrumToggle
 import com.foreverjukebox.app.visualization.WubMachineVisualization
 import com.foreverjukebox.app.visualization.beatTilesForVisualization
 import com.foreverjukebox.app.visualization.edgeRoutingForVisualization
@@ -568,6 +571,8 @@ internal fun ColumnScope.LocalListenScreen(
     onSetVisualization: (Int) -> Unit,
     onSetCanonizerFinishOutSong: (Boolean) -> Unit,
     onSetWubMachineLoop: (Boolean) -> Unit,
+    onSetSpectrumEnabled: (Boolean) -> Unit,
+    spectrumTap: SpectrumTap?,
     onSelectBeat: (Int) -> Unit,
     onSelectWubMachinePosition: (Double) -> Unit,
     playlist: JukeboxPlaylistState,
@@ -621,6 +626,8 @@ internal fun ColumnScope.LocalListenScreen(
             onSetVisualization = onSetVisualization,
             onSetCanonizerFinishOutSong = onSetCanonizerFinishOutSong,
             onSetWubMachineLoop = onSetWubMachineLoop,
+            onSetSpectrumEnabled = onSetSpectrumEnabled,
+            spectrumTap = spectrumTap,
             onSelectBeat = onSelectBeat,
             onSelectWubMachinePosition = onSelectWubMachinePosition,
             playlist = playlist,
@@ -645,6 +652,8 @@ private fun ColumnScope.LocalVisualizationPanel(
     onSetVisualization: (Int) -> Unit,
     onSetCanonizerFinishOutSong: (Boolean) -> Unit,
     onSetWubMachineLoop: (Boolean) -> Unit,
+    onSetSpectrumEnabled: (Boolean) -> Unit,
+    spectrumTap: SpectrumTap?,
     onSelectBeat: (Int) -> Unit,
     onSelectWubMachinePosition: (Double) -> Unit,
     playlist: JukeboxPlaylistState,
@@ -690,6 +699,7 @@ private fun ColumnScope.LocalVisualizationPanel(
             vizSide = vizSide,
             edgeRouting = edgeRouting,
             modifier = jukeboxModifier,
+            spectrumTap = spectrumTap,
             onSelectBeat = onSelectBeat,
             onSelectWubMachinePosition = onSelectWubMachinePosition
         )
@@ -699,7 +709,8 @@ private fun ColumnScope.LocalVisualizationPanel(
             vizLabels = vizLabels,
             onSetVisualization = onSetVisualization,
             onSetCanonizerFinishOutSong = onSetCanonizerFinishOutSong,
-            onSetWubMachineLoop = onSetWubMachineLoop
+            onSetWubMachineLoop = onSetWubMachineLoop,
+            onSetSpectrumEnabled = onSetSpectrumEnabled
         )
         LocalVisualizationBottomControls(
             playlist = playlist,
@@ -717,6 +728,7 @@ private fun LocalVisualizationContent(
     vizSide: Dp,
     edgeRouting: EdgeRouting,
     modifier: Modifier,
+    spectrumTap: SpectrumTap?,
     onSelectBeat: (Int) -> Unit,
     onSelectWubMachinePosition: (Double) -> Unit
 ) {
@@ -748,6 +760,12 @@ private fun LocalVisualizationContent(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
+        SpectrumStrip(
+            tap = spectrumTap,
+            enabled = playback.spectrumEnabled,
+            playing = playback.isRunning,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
         JukeboxVisualization(
             data = playback.vizData,
             currentIndex = playback.currentBeatIndex,
@@ -780,7 +798,8 @@ private fun BoxScope.LocalVisualizationTopEndControls(
     vizLabels: List<String>,
     onSetVisualization: (Int) -> Unit,
     onSetCanonizerFinishOutSong: (Boolean) -> Unit,
-    onSetWubMachineLoop: (Boolean) -> Unit
+    onSetWubMachineLoop: (Boolean) -> Unit,
+    onSetSpectrumEnabled: (Boolean) -> Unit
 ) {
     when (playback.playMode) {
         PlaybackMode.Autocanonizer -> {
@@ -807,15 +826,20 @@ private fun BoxScope.LocalVisualizationTopEndControls(
         }
         PlaybackMode.Jukebox -> Unit
     }
-    PillMenuButton(
-        label = vizLabels.getOrNull(playback.activeVizIndex) ?: stringResource(R.string.playback_select_visualization),
-        options = vizLabels,
-        onSelect = onSetVisualization,
+    Row(
         modifier = Modifier
             .align(Alignment.TopEnd)
             .padding(8.dp),
-        buttonModifier = Modifier.onboardingTarget(OnboardingTarget.VisualizationPicker, SmallPillVisualSize)
-    )
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        PillMenuButton(
+            label = vizLabels.getOrNull(playback.activeVizIndex) ?: stringResource(R.string.playback_select_visualization),
+            options = vizLabels,
+            onSelect = onSetVisualization,
+            buttonModifier = Modifier.onboardingTarget(OnboardingTarget.VisualizationPicker, SmallPillVisualSize)
+        )
+        SpectrumToggle(checked = playback.spectrumEnabled, onCheckedChange = onSetSpectrumEnabled)
+    }
 }
 
 // Transport lives in the persistent playback bar; the viz overlay keeps only

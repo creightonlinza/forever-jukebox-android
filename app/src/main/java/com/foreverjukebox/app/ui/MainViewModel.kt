@@ -38,6 +38,7 @@ import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.data.sourceProviderFromRaw
 import com.foreverjukebox.app.audio.LoadingAudioFeedbackController
 import com.foreverjukebox.app.audio.SoundPoolLoadingAudioFeedbackPlayer
+import com.foreverjukebox.app.audio.SpectrumTap
 import com.foreverjukebox.app.audio.SwingBeat
 import com.foreverjukebox.app.wubmachine.DubstepAnalysis
 import com.foreverjukebox.app.wubmachine.DubstepSampleLibrary
@@ -325,6 +326,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         it.attachOwner(controllerOwnerToken)
     }
     private val engine = controller.engine
+    val spectrumTap: SpectrumTap = controller.player
     private val json = Json { ignoreUnknownKeys = true }
     private val localAnalysisService = LocalAnalysisService.create(application)
     private val loadingAudioFeedbackController = LoadingAudioFeedbackController(
@@ -778,6 +780,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            preferences.spectrumEnabled.collect { enabled ->
+                _state.update { it.copy(playback = it.playback.copy(spectrumEnabled = enabled)) }
             }
         }
         viewModelScope.launch {
@@ -1407,7 +1414,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 favoritesSyncLoading = false,
                 listenFavoriteToggleInFlight = false,
                 search = SearchState(),
-                playback = PlaybackState(),
+                playback = PlaybackState(spectrumEnabled = current.playback.spectrumEnabled),
                 playlist = JukeboxPlaylistState()
             )
         }
@@ -3426,6 +3433,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             preferences.setWubMachineLoop(enabled)
+        }
+    }
+
+    fun setSpectrumEnabled(enabled: Boolean) {
+        _state.update { it.copy(playback = it.playback.copy(spectrumEnabled = enabled)) }
+        viewModelScope.launch {
+            preferences.setSpectrumEnabled(enabled)
         }
     }
 

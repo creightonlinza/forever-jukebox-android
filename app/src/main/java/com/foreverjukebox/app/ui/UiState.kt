@@ -343,6 +343,7 @@ data class PlaybackState(
     val autocanonizerData: AutocanonizerData? = null,
     val autocanonizer: AutocanonizerUiState = AutocanonizerUiState(),
     val activeVizIndex: Int = defaultVisualizationIndex,
+    val spectrumEnabled: Boolean = false,
     val currentBeatIndex: Int = -1,
     val beatVisits: List<Int> = emptyList(),
     val canonizerOtherIndex: Int? = null,
@@ -936,7 +937,7 @@ fun stateAfterModeChangeReset(
         topSongsTab = TopSongsTab.TopSongs,
         searchPanelTab = SearchPanelTab.Search,
         search = SearchState(),
-        playback = PlaybackState(),
+        playback = PlaybackState(spectrumEnabled = current.playback.spectrumEnabled),
         playlist = JukeboxPlaylistState(),
         tuning = TuningState(highlightAnchorBranch = current.tuning.highlightAnchorBranch)
     )

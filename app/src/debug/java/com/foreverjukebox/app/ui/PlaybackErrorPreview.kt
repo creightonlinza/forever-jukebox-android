@@ -57,6 +57,8 @@ private fun PlaybackFailedWithLoadedVizPreview() {
                 onSetVisualization = {},
                 onSetCanonizerFinishOutSong = {},
                 onSetWubMachineLoop = {},
+                onSetSpectrumEnabled = {},
+                spectrumTap = null,
                 onSelectBeat = {},
                 onSelectWubMachinePosition = {},
                 playlist = JukeboxPlaylistState(),

@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -49,6 +50,10 @@ constexpr int32_t kCathedralTapCount = 64;
 constexpr int32_t kCowbellSampleCount = 19;
 constexpr float kLimiterAttackSeconds = 0.001f;
 constexpr float kLimiterReleaseSeconds = 0.250f;
+// Mono ring of rendered output for the spectrum tap; a read takes at most half of it.
+constexpr int64_t kSpectrumTapFrames = 4096;
+constexpr int64_t kSpectrumTapMask = kSpectrumTapFrames - 1;
+constexpr int32_t kSpectrumTapMaxRead = static_cast<int32_t>(kSpectrumTapFrames / 2);
 
 enum class AudioMode {
     Off = 0,
@@ -691,6 +696,27 @@ public:
         mDuckingTargetVolume.store(active ? kDuckedVolume : kNormalDuckingVolume);
     }
 
+    void setSpectrumTapEnabled(bool enabled) {
+        if (enabled) {
+            mSpectrumTapEnabledAt.store(mSpectrumTapWritten.load(std::memory_order_acquire));
+        }
+        mSpectrumTapEnabled.store(enabled, std::memory_order_release);
+    }
+
+    // Copies the latest [frames] tapped mono frames, oldest first; false until that many
+    // frames have played since the tap was enabled.
+    bool readSpectrumTap(float* out, int32_t frames) const {
+        if (frames <= 0 || frames > kSpectrumTapMaxRead) return false;
+        const int64_t written = mSpectrumTapWritten.load(std::memory_order_acquire);
+        if (written - mSpectrumTapEnabledAt.load() < frames) return false;
+        const int64_t start = written - frames;
+        for (int32_t i = 0; i < frames; i += 1) {
+            out[i] = mSpectrumTap[static_cast<size_t>((start + i) & kSpectrumTapMask)]
+                         .load(std::memory_order_relaxed);
+        }
+        return true;
+    }
+
     void setJukeboxAudioMode(int32_t mode, int32_t intensity) {
         const int32_t sanitizedMode = sanitizeAudioModeCode(mode);
         mAudioModeAndIntensity.store(
@@ -965,6 +991,9 @@ public:
 
         currentFrame = renderFrames(output, currentFrame, numFrames);
         audioFrame += numFrames;
+        if (mSpectrumTapEnabled.load(std::memory_order_acquire)) {
+            writeSpectrumTap(output, numFrames);
+        }
 
         mReadFrame.store(currentFrame);
         mAudioFrame.store(audioFrame);
@@ -1195,6 +1224,23 @@ private:
             advanceDspFrame(settings);
         }
         return sourceFrame;
+    }
+
+    // Audio thread: downmixes the callback's final output into the spectrum ring.
+    void writeSpectrumTap(const int16_t* output, int32_t frames) {
+        const int32_t channels = std::max(1, mChannelCount);
+        const float scale = 1.0f / (32768.0f * static_cast<float>(channels));
+        int64_t written = mSpectrumTapWritten.load(std::memory_order_relaxed);
+        for (int32_t frame = 0; frame < frames; frame += 1) {
+            int32_t sum = 0;
+            for (int32_t channel = 0; channel < channels; channel += 1) {
+                sum += output[frame * channels + channel];
+            }
+            mSpectrumTap[static_cast<size_t>(written & kSpectrumTapMask)].store(
+                static_cast<float>(sum) * scale, std::memory_order_relaxed);
+            written += 1;
+        }
+        mSpectrumTapWritten.store(written, std::memory_order_release);
     }
 
     void prepareCowbellHitsForFrame(double sourceFrame) {
@@ -1464,6 +1510,10 @@ private:
     float mLimiterAttackCoeff = 0.0f;
     float mLimiterReleaseCoeff = 0.0f;
     std::vector<float> mMixScratch;
+    std::atomic<bool> mSpectrumTapEnabled{false};
+    std::atomic<int64_t> mSpectrumTapWritten{0};
+    std::atomic<int64_t> mSpectrumTapEnabledAt{0};
+    std::array<std::atomic<float>, kSpectrumTapFrames> mSpectrumTap{};
 };
 
 OboePlayer* toPlayer(jlong handle) {
@@ -1700,6 +1750,26 @@ Java_com_foreverjukebox_app_audio_BufferedAudioPlayer_nativeSetDucking(
     JNIEnv*, jobject, jlong handle, jboolean active) {
     auto* player = toPlayer(handle);
     if (player) player->setDucking(active == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_foreverjukebox_app_audio_BufferedAudioPlayer_nativeSetSpectrumTapEnabled(
+    JNIEnv*, jobject, jlong handle, jboolean enabled) {
+    auto* player = toPlayer(handle);
+    if (player) player->setSpectrumTapEnabled(enabled == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_foreverjukebox_app_audio_BufferedAudioPlayer_nativeReadSpectrumTap(
+    JNIEnv* env, jobject, jlong handle, jfloatArray out) {
+    auto* player = toPlayer(handle);
+    if (!player || !out) return JNI_FALSE;
+    const jsize length = env->GetArrayLength(out);
+    auto* data = static_cast<jfloat*>(env->GetPrimitiveArrayCritical(out, nullptr));
+    if (!data) return JNI_FALSE;
+    const bool read = player->readSpectrumTap(data, static_cast<int32_t>(length));
+    env->ReleasePrimitiveArrayCritical(out, data, read ? 0 : JNI_ABORT);
+    return read ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT void JNICALL
