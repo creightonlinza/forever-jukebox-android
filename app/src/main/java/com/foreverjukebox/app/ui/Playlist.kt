@@ -7,7 +7,7 @@ import com.foreverjukebox.app.data.SavedPlaylistTrack
 import com.foreverjukebox.app.data.SavedPlaylistTrackType
 import com.foreverjukebox.app.data.canonicalTrackId
 
-internal const val MAX_PLAYLIST_TRACKS = 10
+internal const val MAX_PLAYLIST_TRACKS = 25
 
 // Stored lastIndex of a playlist whose resume point was removed.
 internal const val SAVED_PLAYLIST_NO_RESUME = -1
