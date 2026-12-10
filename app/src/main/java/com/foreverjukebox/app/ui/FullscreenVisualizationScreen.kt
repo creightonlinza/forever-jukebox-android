@@ -38,11 +38,16 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -65,6 +70,9 @@ import com.foreverjukebox.app.visualization.prefersWideAspectForVisualization
 import androidx.compose.ui.res.stringResource
 import com.foreverjukebox.app.visualization.visualizationLabels
 
+private val BottomBarHorizontalPadding = 18.dp
+private val BottomBarVerticalPadding = 16.dp
+
 @Composable
 internal fun FullscreenVisualizationScreen(
     state: UiState,
@@ -86,6 +94,8 @@ internal fun FullscreenVisualizationScreen(
     val tuning = state.tuning
     val inJukebox = playback.playMode == PlaybackMode.Jukebox
     val vizLabels = visualizationLabels.map { stringResource(it) }
+    var bottomBarHeightPx by remember { mutableIntStateOf(0) }
+    val bottomBarHeight = with(LocalDensity.current) { bottomBarHeightPx.toDp() }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -110,13 +120,26 @@ internal fun FullscreenVisualizationScreen(
             Modifier.size(squareSize)
         }
 
+        if (inJukebox) {
+            SpectrumStrip(
+                tap = spectrumTap,
+                enabled = playback.spectrumEnabled,
+                playing = playback.isRunning,
+                // Directly above the bottom bar, at the bar's width.
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.systemBars)
+                    .padding(horizontal = BottomBarHorizontalPadding)
+                    .padding(bottom = BottomBarVerticalPadding + bottomBarHeight)
+            )
+        }
+
         FullscreenVisualizationContent(
             playback = playback,
             tuning = tuning,
             edgeRouting = edgeRouting,
             modifier = Modifier.size(squareSize),
             jukeboxModifier = jukeboxModifier,
-            spectrumTap = spectrumTap,
             onSelectBeat = onSelectBeat,
             onSelectWubMachinePosition = onSelectWubMachinePosition
         )
@@ -165,7 +188,8 @@ internal fun FullscreenVisualizationScreen(
             onTogglePlayback = onTogglePlayback,
             onSkipPrevious = onSkipPrevious,
             onSkipNext = onSkipNext,
-            onClose = onClose
+            onClose = onClose,
+            onBarHeightPxChanged = { bottomBarHeightPx = it }
         )
     }
 }
@@ -230,7 +254,6 @@ private fun FullscreenVisualizationContent(
     edgeRouting: EdgeRouting,
     modifier: Modifier,
     jukeboxModifier: Modifier,
-    spectrumTap: SpectrumTap,
     onSelectBeat: (Int) -> Unit,
     onSelectWubMachinePosition: (Double) -> Unit
 ) {
@@ -238,14 +261,6 @@ private fun FullscreenVisualizationContent(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        if (playback.playMode == PlaybackMode.Jukebox) {
-            SpectrumStrip(
-                tap = spectrumTap,
-                enabled = playback.spectrumEnabled,
-                playing = playback.isRunning,
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
-        }
         when (playback.playMode) {
             PlaybackMode.Autocanonizer -> AutocanonizerVisualization(
                 data = playback.autocanonizerData,
@@ -285,18 +300,20 @@ private fun BoxWithConstraintsScope.FullscreenBottomControls(
     onTogglePlayback: () -> Unit,
     onSkipPrevious: () -> Unit,
     onSkipNext: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    onBarHeightPxChanged: (Int) -> Unit
 ) {
     Box(
         modifier = Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.systemBars)
-            .padding(horizontal = 18.dp, vertical = 16.dp)
+            .padding(horizontal = BottomBarHorizontalPadding, vertical = BottomBarVerticalPadding)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .onSizeChanged { onBarHeightPxChanged(it.height) }
                 .clip(SurfaceShape)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
