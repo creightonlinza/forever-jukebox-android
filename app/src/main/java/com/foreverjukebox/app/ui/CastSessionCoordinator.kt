@@ -41,12 +41,7 @@ internal fun capturePreservedCastTrack(
     if (!shouldAutoCast) {
         return null
     }
-    // Engine tuning and the audio mode only apply to jukebox tracks; an autocanonizer track
-    // is handed off to the receiver as a jukebox track with default tuning. The state field
-    // holds the user's jukebox audio-mode selection even during autocanonizer, so it must
-    // not reach the receiver from a non-jukebox session.
-    val tuningParams = engineTuningParams?.takeIf { playback.playMode == PlaybackMode.Jukebox }
-    val audioMode = castHandoffAudioMode(playback)
+    // Every play mode sends the live engine tuning and audio mode, as a jukebox-mode connect does.
     val localSourceUri = playback.localSourceUri
     if (localSourceUri != null) {
         val cacheKey = playback.lastJobId
@@ -58,8 +53,8 @@ internal fun capturePreservedCastTrack(
             sourceUri = localSourceUri,
             title = playback.trackTitle,
             artist = playback.trackArtist,
-            audioMode = audioMode,
-            tuningParams = tuningParams,
+            audioMode = playback.jukeboxAudioMode,
+            tuningParams = engineTuningParams,
             audioModeIntensity = playback.jukeboxAudioModeIntensity
         )
     }
@@ -69,18 +64,15 @@ internal fun capturePreservedCastTrack(
         youtubeId = playback.lastYouTubeId,
         title = playback.trackTitle,
         artist = playback.trackArtist,
-        audioMode = audioMode,
-        tuningParams = tuningParams,
+        audioMode = playback.jukeboxAudioMode,
+        tuningParams = engineTuningParams,
         audioModeIntensity = playback.jukeboxAudioModeIntensity
     )
 }
 
-private fun castHandoffAudioMode(playback: PlaybackState): JukeboxAudioMode {
-    return if (playback.playMode == PlaybackMode.Jukebox) {
-        playback.jukeboxAudioMode
-    } else {
-        JukeboxAudioMode.Off
-    }
+/** A running local analysis hands its own track to the receiver until the device has loaded it. */
+internal fun localAnalysisOwnsCastHandoff(state: UiState, localAnalysisRunning: Boolean): Boolean {
+    return state.appMode == AppMode.Local && localAnalysisRunning && !state.playback.analysisLoaded
 }
 
 internal sealed interface PendingCastSelection {
@@ -119,7 +111,7 @@ internal fun capturePendingCastSelection(
                 youtubeId = youtubeId,
                 title = playback.trackTitle,
                 artist = playback.trackArtist,
-                audioMode = castHandoffAudioMode(playback),
+                audioMode = playback.jukeboxAudioMode,
                 tuningParams = pendingTuningParams,
                 audioModeIntensity = playback.jukeboxAudioModeIntensity
             )
@@ -220,10 +212,9 @@ internal class CastSessionCoordinator(
             playback = playback,
             engineTuningParams = playbackCoordinator.buildTuningParamsString()
         )
-        // A running local analysis owns the loading screen it is driving and hands its own
-        // artifact to the receiver on completion, so it is left alone.
-        val localAnalysisRunning = state.appMode == AppMode.Local && isLocalAnalysisRunning()
-        val pendingSelection = if (preservedTrack == null && !localAnalysisRunning) {
+        // A local analysis that owns the handoff keeps the loading screen it is driving.
+        val localAnalysisOwnsHandoff = localAnalysisOwnsCastHandoff(state, isLocalAnalysisRunning())
+        val pendingSelection = if (preservedTrack == null && !localAnalysisOwnsHandoff) {
             capturePendingCastSelection(
                 playback = playback,
                 pendingTuningParams = playbackCoordinator.getPendingTuningParams()
@@ -241,7 +232,7 @@ internal class CastSessionCoordinator(
         }
         castPlaybackCoordinator.resetStatusListener()
         cancelServerTrackLoad()
-        if (localAnalysisRunning) {
+        if (localAnalysisOwnsHandoff) {
             syncCastNotification()
         } else {
             playbackCoordinator.resetForNewTrack()

@@ -1,9 +1,11 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.data.AppMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CastSessionCoordinatorPolicyTest {
@@ -62,53 +64,49 @@ class CastSessionCoordinatorPolicyTest {
     }
 
     @Test
-    fun capturePreservedCastTrackCarriesEngineTuningForJukeboxTracks() {
-        val preserved = capturePreservedCastTrack(
-            playback = PlaybackState(
-                audioLoaded = true,
-                analysisLoaded = true,
-                lastJobId = "job123",
-                playMode = PlaybackMode.Jukebox
-            ),
-            engineTuningParams = "jb=1&thresh=45"
-        )
+    fun capturePreservedCastTrackPassesTheEngineTuningThroughInEveryPlayMode() {
+        val engineTuning = "jb=1&thresh=45&am=nightcore&ai=130"
+        for (mode in PlaybackMode.entries) {
+            for (localSourceUri in listOf(null, "content://audio/1")) {
+                val preserved = capturePreservedCastTrack(
+                    playback = PlaybackState(
+                        audioLoaded = true,
+                        analysisLoaded = true,
+                        lastJobId = if (localSourceUri == null) "job123" else "local-0123456789abcdef",
+                        localSourceUri = localSourceUri,
+                        playMode = mode,
+                        jukeboxAudioMode = JukeboxAudioMode.Nightcore,
+                        jukeboxAudioModeIntensity = 130
+                    ),
+                    engineTuningParams = engineTuning
+                )
 
-        assertEquals("jb=1&thresh=45", preserved?.tuningParams)
+                assertEquals("$mode $localSourceUri", engineTuning, preserved?.tuningParams)
+            }
+        }
     }
 
     @Test
-    fun capturePreservedCastTrackDropsEngineTuningForAutocanonizerTracks() {
-        val preserved = capturePreservedCastTrack(
-            playback = PlaybackState(
-                audioLoaded = true,
-                analysisLoaded = true,
-                lastJobId = "job123",
-                playMode = PlaybackMode.Autocanonizer
-            ),
-            engineTuningParams = "jb=1&thresh=45"
-        )
-
-        assertNotNull(preserved)
-        assertNull(preserved?.tuningParams)
-    }
-
-    @Test
-    fun capturePreservedCastTrackDropsRetainedAudioModeForAutocanonizerTracks() {
-        val preserved = capturePreservedCastTrack(
-            playback = PlaybackState(
-                audioLoaded = true,
-                analysisLoaded = true,
-                lastJobId = "job123",
-                playMode = PlaybackMode.Autocanonizer,
-                jukeboxAudioMode = JukeboxAudioMode.Cowbell
+    fun capturePreservedCastTrackKeepsTheAudioModeOutsideJukeboxMode() {
+        for (mode in listOf(PlaybackMode.Autocanonizer, PlaybackMode.WubMachine)) {
+            val preserved = capturePreservedCastTrack(
+                playback = PlaybackState(
+                    audioLoaded = true,
+                    analysisLoaded = true,
+                    lastJobId = "job123",
+                    playMode = mode,
+                    jukeboxAudioMode = JukeboxAudioMode.Vaporwave,
+                    jukeboxAudioModeIntensity = 70
+                )
             )
-        )
 
-        assertEquals(JukeboxAudioMode.Off, preserved?.audioMode)
+            assertEquals(JukeboxAudioMode.Vaporwave, preserved?.audioMode)
+            assertEquals(70, preserved?.audioModeIntensity)
+        }
     }
 
     @Test
-    fun capturePendingCastSelectionDropsRetainedAudioModeForAutocanonizerTracks() {
+    fun capturePendingCastSelectionKeepsTheAudioModeOutsideJukeboxMode() {
         val pending = capturePendingCastSelection(
             playback = PlaybackState(
                 analysisInFlight = true,
@@ -119,7 +117,30 @@ class CastSessionCoordinatorPolicyTest {
         )
 
         val byJobId = pending as PendingCastSelection.ByJobId
-        assertEquals(JukeboxAudioMode.Off, byJobId.track.audioMode)
+        assertEquals(JukeboxAudioMode.Cowbell, byJobId.track.audioMode)
+    }
+
+    @Test
+    fun localAnalysisOwnsCastHandoffUntilTheDeviceHasLoadedTheTrack() {
+        fun owns(appMode: AppMode, running: Boolean, analysisLoaded: Boolean) = localAnalysisOwnsCastHandoff(
+            UiState(appMode = appMode, playback = PlaybackState(analysisLoaded = analysisLoaded)),
+            localAnalysisRunning = running
+        )
+
+        assertTrue(owns(AppMode.Local, running = true, analysisLoaded = false))
+        assertFalse(owns(AppMode.Local, running = true, analysisLoaded = true))
+        assertFalse(owns(AppMode.Local, running = false, analysisLoaded = false))
+        assertFalse(owns(AppMode.Server, running = true, analysisLoaded = false))
+    }
+
+    @Test
+    fun shouldHandOffAfterEngineLoadOnlyForASessionThatStartedDuringItAndCanLoad() {
+        assertTrue(shouldHandOffAfterEngineLoad(castingAtStart = false, castingNow = true) { true })
+        // A session gone before its disconnect callback: the device load completes.
+        assertFalse(shouldHandOffAfterEngineLoad(castingAtStart = false, castingNow = true) { false })
+        // Casting before the load: the local fallback load after a failed handoff completes.
+        assertFalse(shouldHandOffAfterEngineLoad(castingAtStart = true, castingNow = true) { true })
+        assertFalse(shouldHandOffAfterEngineLoad(castingAtStart = false, castingNow = false) { true })
     }
 
     @Test

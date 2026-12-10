@@ -98,6 +98,13 @@ internal data class ResolvedLoadedTrackMeta(
     val durationSeconds: Double?
 )
 
+/** Only a cast session that started during the engine load, and can take a LOAD, stops the device load. */
+internal fun shouldHandOffAfterEngineLoad(
+    castingAtStart: Boolean,
+    castingNow: Boolean,
+    canHandOffToCast: () -> Boolean
+): Boolean = !castingAtStart && castingNow && canHandOffToCast()
+
 internal fun resolveLoadedTrackMeta(
     backendTrackMeta: TrackMetaJson?,
     currentPlayback: PlaybackState
@@ -798,7 +805,10 @@ class PlaybackCoordinator(
         serverTrackCacheIndex.onTrackRemoved(jobId)
     }
 
-    suspend fun applyAnalysisResult(response: TrackAnalysisResult): Boolean {
+    suspend fun applyAnalysisResult(
+        response: TrackAnalysisResult,
+        canHandOffToCast: () -> Boolean = { false }
+    ): Boolean {
         val responseJobId = canonicalJobId(response.id)
         if (response.id != null && (responseJobId == null || !isActiveJobId(responseJobId))) {
             return false
@@ -809,14 +819,18 @@ class PlaybackCoordinator(
         val rootObj = result.jsonObject
         val trackElement = rootObj["track"] ?: rootObj["analysis"]?.jsonObject?.get("track")
         val trackMeta = trackElement?.let { json.decodeFromJsonElement(TrackMetaJson.serializer(), it) }
+        val tuningParams = pendingTuningParams
+        val castingAtStart = getState().playback.isCasting
         val (vizData, autocanonizerData) = withContext(Dispatchers.Default) {
             engine.loadAnalysis(result)
-            applyPendingTuningParams()
+            applyTuningParams(tuningParams)
             controller.setCowbellSectionStartBeatIndices(engine.getSectionStartBeatIndices())
             val viz = engine.getVisualizationData()
             val canonizer = controller.autocanonizer.setAnalysis(result, trackMeta?.duration)
             viz to canonizer
         }
+        // False leaves the loaded engine to the caller, which hands the track to the cast session.
+        if (shouldHandOffAfterEngineLoad(castingAtStart, getState().playback.isCasting, canHandOffToCast)) return false
         syncTuningState()
         val currentPlayback = getState().playback
         val loadedTrackMeta = resolveLoadedTrackMeta(trackMeta, currentPlayback)
@@ -860,6 +874,9 @@ class PlaybackCoordinator(
                 )
             )
         }
+        // Cleared in the same main-thread step as the write above: a cast connect reads the pick's
+        // tuning from pendingTuningParams until the load is marked done, and from the engine after.
+        pendingTuningParams = null
         syncPlaybackServiceSession()
         val jobId = responseJobId ?: canonicalJobId(lastJobId)
         if (jobId != null) {
@@ -1341,9 +1358,7 @@ class PlaybackCoordinator(
         return graph.allEdges.filter { it.deleted }.map { it.id }
     }
 
-    private fun applyPendingTuningParams() {
-        val raw = pendingTuningParams
-        pendingTuningParams = null
+    private fun applyTuningParams(raw: String?) {
         val parsed = parseTuningParams(raw) ?: return
         val graph = engine.getGraphState()
         if (graph != null && parsed.deletedEdgeIds.isNotEmpty()) {

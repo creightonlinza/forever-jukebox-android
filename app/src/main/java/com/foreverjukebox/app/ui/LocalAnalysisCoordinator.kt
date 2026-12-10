@@ -241,13 +241,15 @@ class LocalAnalysisCoordinator(
     }
 
     private suspend fun applyLocalAnalysisArtifact(artifact: LocalAnalysisArtifact) {
+        // Read once up front: from the last cast check below to the engine load nothing suspends.
+        val savedTuning = localAnalysisService.readSavedTuning(artifact.localId)
         updateState {
             it.copy(
                 localSelectedFileName = artifact.title ?: it.localSelectedFileName,
                 localAnalysisJsonPath = artifact.analysisJsonFile.absolutePath
             )
         }
-        if (castLocalArtifact(artifact)) {
+        if (castLocalArtifact(artifact, savedTuning)) {
             return
         }
         playbackCoordinator.setAudioLoading(true)
@@ -269,7 +271,7 @@ class LocalAnalysisCoordinator(
         }
         // The decode runs long enough for a Cast session to start partway through it; the
         // decoded track belongs to the device, so it is dropped in favor of the handoff.
-        if (castLocalArtifact(artifact)) {
+        if (castLocalArtifact(artifact, savedTuning)) {
             return
         }
         updateState {
@@ -286,15 +288,20 @@ class LocalAnalysisCoordinator(
                 )
             )
         }
-        val savedTuning = localAnalysisService.readSavedTuning(artifact.localId)
         playbackCoordinator.setPendingTuningParams(savedTuning)
-        playbackCoordinator.applyAnalysisResult(
+        val applied = playbackCoordinator.applyAnalysisResult(
             TrackAnalysisResult(
                 status = "complete",
                 legacyVideoId = artifact.localId,
                 result = artifact.analysisJson
-            )
+            ),
+            canHandOffToCast = castPlaybackCoordinator::hasLoadableSession
         )
+        // A connect during the engine load leaves the track to this job; the engine is idle here.
+        if (!applied && getState().playback.isCasting) {
+            playbackCoordinator.resetForNewTrack()
+            castLocalArtifact(artifact, savedTuning)
+        }
         refreshLocalCachedTracks()
     }
 
@@ -302,13 +309,12 @@ class LocalAnalysisCoordinator(
      * Sends a finished analysis to the relay instead of loading it into the device player when a
      * Cast device is connected in Local mode. Returns true when the artifact was handed off.
      */
-    private suspend fun castLocalArtifact(artifact: LocalAnalysisArtifact): Boolean {
+    private fun castLocalArtifact(artifact: LocalAnalysisArtifact, savedTuning: String?): Boolean {
         val current = getState()
         if (current.appMode != AppMode.Local || !current.playback.isCasting) {
             return false
         }
         val cacheKey = artifact.localId.removePrefix(LOCAL_TRACK_ID_PREFIX)
-        val savedTuning = localAnalysisService.readSavedTuning(artifact.localId)
         val handedOff = castPlaybackCoordinator.castLocalTrack(
             cacheKey = cacheKey,
             sourceUri = artifact.sourceUri,
@@ -317,9 +323,8 @@ class LocalAnalysisCoordinator(
             tuningParams = savedTuning
         )
         if (!handedOff) {
-            // The session dropped (or casting became unavailable) between the state
-            // check and the handoff; the caller loads the track on the device instead
-            // of discarding the finished analysis.
+            // The session dropped (or casting became unavailable) between the state check and
+            // the handoff; a caller that has not loaded the engine loads the track on the device.
             return false
         }
         // The cast transfer state does not cover the device decode's loading flag, and the

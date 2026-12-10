@@ -42,6 +42,9 @@ class CastPlaybackCoordinator(
         if (getState().castEnabled) castController.endSession()
     }
 
+    /** Whether a LOAD can go out now: casting is enabled and a session exists. */
+    fun hasLoadableSession(): Boolean = getState().castEnabled && castController.getSession() != null
+
     /** Drops the last cast request so a stale track can't be retried after a disconnect. */
     fun clearPendingCastRequest() {
         castLoadJob?.cancel()
