@@ -267,8 +267,8 @@ class LocalAnalysisCoordinator(
                     }
                 }
             }
-            controller.engine.refreshAnchorJump()
         }
+        controller.engineGate.run { controller.engine.refreshAnchorJump() }
         // The decode runs long enough for a Cast session to start partway through it; the
         // decoded track belongs to the device, so it is dropped in favor of the handoff.
         if (castLocalArtifact(artifact, savedTuning)) {

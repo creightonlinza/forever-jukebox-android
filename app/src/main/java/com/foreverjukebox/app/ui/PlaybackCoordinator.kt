@@ -7,6 +7,7 @@ import android.os.SystemClock
 import com.foreverjukebox.app.AppLog
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.audio.LoadingAudioFeedbackController
+import com.foreverjukebox.app.autocanonizer.AutocanonizerData
 import com.foreverjukebox.app.data.HttpStatusException
 import com.foreverjukebox.app.data.SOURCE_PROVIDER_YOUTUBE
 import com.foreverjukebox.app.data.canonicalJobId
@@ -104,6 +105,15 @@ internal fun shouldHandOffAfterEngineLoad(
     castingNow: Boolean,
     canHandOffToCast: () -> Boolean
 ): Boolean = !castingAtStart && castingNow && canHandOffToCast()
+
+/** Everything the device load needs from the engine, read inside the gated work. */
+private class LoadedEngine(
+    val vizData: VisualizationData?,
+    val autocanonizerData: AutocanonizerData?,
+    val sectionStartBeatIndices: List<Int>,
+    val tuning: TuningState,
+    val beatVisits: List<Int>
+)
 
 internal fun resolveLoadedTrackMeta(
     backendTrackMeta: TrackMetaJson?,
@@ -269,12 +279,7 @@ class PlaybackCoordinator(
         audioModeIntensity: Int
     ): String? {
         return TuningParamsCodec.buildSavedTuningParams(
-            tuning = engineTuningState(
-                config = engine.getConfig(),
-                computedThreshold = engine.getGraphState()?.computedThreshold,
-                deletedEdgeIds = getDeletedEdgeIds(),
-                anchor = engine.getAnchorParam()
-            ),
+            tuning = readEngineTuning(),
             audioModeWireValue = audioModeWireValue,
             audioModeIntensity = audioModeIntensity
         )
@@ -733,8 +738,8 @@ class PlaybackCoordinator(
                             }
                         }
                     }
-                    engine.refreshAnchorJump()
                 }
+                controller.engineGate.run { engine.refreshAnchorJump() }
                 transientDecodeFailureJobId = null
                 transientDecodeFailureError = null
                 return true
@@ -819,19 +824,26 @@ class PlaybackCoordinator(
         val rootObj = result.jsonObject
         val trackElement = rootObj["track"] ?: rootObj["analysis"]?.jsonObject?.get("track")
         val trackMeta = trackElement?.let { json.decodeFromJsonElement(TrackMetaJson.serializer(), it) }
-        val tuningParams = pendingTuningParams
+        val tuningParams = parseTuningParams(pendingTuningParams)
         val castingAtStart = getState().playback.isCasting
-        val (vizData, autocanonizerData) = withContext(Dispatchers.Default) {
+        // Null when a reset came in during the load; the reset has cleared the engine by then.
+        val loaded = controller.engineGate.run {
             engine.loadAnalysis(result)
-            applyTuningParams(tuningParams)
-            controller.setCowbellSectionStartBeatIndices(engine.getSectionStartBeatIndices())
-            val viz = engine.getVisualizationData()
-            val canonizer = controller.autocanonizer.setAnalysis(result, trackMeta?.duration)
-            viz to canonizer
-        }
+            applyEngineTuning(tuningParams)
+            LoadedEngine(
+                vizData = engine.getVisualizationData(),
+                autocanonizerData = controller.autocanonizer.setAnalysis(result, trackMeta?.duration),
+                sectionStartBeatIndices = engine.getSectionStartBeatIndices(),
+                tuning = readEngineTuning(),
+                beatVisits = engine.getBeatVisits()
+            )
+        } ?: return false
+        val autocanonizerData = loaded.autocanonizerData
+        controller.setCowbellSectionStartBeatIndices(loaded.sectionStartBeatIndices)
+        applyTuningAudioMode(tuningParams)
         // False leaves the loaded engine to the caller, which hands the track to the cast session.
         if (shouldHandOffAfterEngineLoad(castingAtStart, getState().playback.isCasting, canHandOffToCast)) return false
-        syncTuningState()
+        syncTuningState(loaded.tuning)
         val currentPlayback = getState().playback
         val loadedTrackMeta = resolveLoadedTrackMeta(trackMeta, currentPlayback)
         val responseSourceProvider = sourceProviderFromRaw(response.sourceProvider)
@@ -846,8 +858,8 @@ class PlaybackCoordinator(
             it.copy(
                 playback = it.playback.copy(
                     analysisLoaded = true,
-                    vizData = vizData,
-                    beatVisits = engine.getBeatVisits(),
+                    vizData = loaded.vizData,
+                    beatVisits = loaded.beatVisits,
                     autocanonizerData = autocanonizerData,
                     hasDisplayTitle = !loadedTrackMeta.title.isNullOrBlank(),
                     trackDurationSeconds = loadedTrackMeta.durationSeconds,
@@ -901,18 +913,21 @@ class PlaybackCoordinator(
     }
 
     fun resetForNewTrack(stopPlaybackService: Boolean = true) {
-        engine.clearAnalysis()
+        controller.autocanonizer.stop()
+        controller.engineGate.reset {
+            engine.clearAnalysis()
+            controller.autocanonizer.reset()
+            engine.updateConfig(DEFAULT_JUKEBOX_CONFIG)
+        }
         pendingTuningParams = null
         audioLoadInFlight = false
         // Each load flow gets a fresh chance at the codec — see hasRecentTransientDecodeFailure.
         transientDecodeFailureJobId = null
         transientDecodeFailureError = null
-        controller.autocanonizer.reset()
         controller.wubMachine.clear()
         controller.stopExternalPlayback()
         controller.setJukeboxAudioMode(JukeboxAudioMode.Off)
         controller.setCowbellSectionStartBeatIndices(emptyList())
-        engine.updateConfig(DEFAULT_JUKEBOX_CONFIG)
         controller.stopPlayback()
         controller.resetTimers()
         controller.setTrackMeta(null, null)
@@ -949,7 +964,8 @@ class PlaybackCoordinator(
         pollJob = null
         backgroundAudioLoadJob?.cancel()
         backgroundAudioLoadJob = null
-        syncTuningState()
+        // The engine values the reset leaves; a deferred reset has not applied them to the engine yet.
+        syncTuningState(engineTuningState(config = DEFAULT_JUKEBOX_CONFIG, computedThreshold = null))
     }
 
     fun refreshCacheSize() {
@@ -1114,14 +1130,17 @@ class PlaybackCoordinator(
         }
     }
 
-    fun syncTuningState() {
-        // Read through the same conversion the capture path uses, so a tuning string built
-        // from this state and one built from the engine describe the engine identically.
-        val engineTuning = engineTuningState(
-            config = engine.getConfig(),
-            computedThreshold = engine.getGraphState()?.computedThreshold,
-            anchor = engine.getAnchorParam()
-        )
+    // Read through the same conversion the capture path uses, so a tuning string built
+    // from this state and one built from the engine describe the engine identically.
+    fun readEngineTuning(): TuningState = engineTuningState(
+        config = engine.getConfig(),
+        computedThreshold = engine.getGraphState()?.computedThreshold,
+        deletedEdgeIds = getDeletedEdgeIds(),
+        anchor = engine.getAnchorParam()
+    )
+
+    /** Mirrors [engineTuning] (from [readEngineTuning] inside gated work, or known reset values) into state. */
+    fun syncTuningState(engineTuning: TuningState) {
         updateState { state ->
             // The receiver owns tuning while casting and reports all of it with every status.
             // The local engine is not the one playing, so none of its values may be written over
@@ -1358,8 +1377,8 @@ class PlaybackCoordinator(
         return graph.allEdges.filter { it.deleted }.map { it.id }
     }
 
-    private fun applyTuningParams(raw: String?) {
-        val parsed = parseTuningParams(raw) ?: return
+    private fun applyEngineTuning(parsed: ResolvedTuningParams?) {
+        if (parsed == null) return
         val graph = engine.getGraphState()
         if (graph != null && parsed.deletedEdgeIds.isNotEmpty()) {
             val edgeById = graph.allEdges.associateBy { it.id }
@@ -1378,19 +1397,21 @@ class PlaybackCoordinator(
         }
         // A branch id or a custom pair that does not fit this track is ignored, as on the web.
         engine.applyAnchorParam(parsed.anchor)
-        if (parsed.audioMode != null) {
-            // State records the selection either way, but the shared player is armed only
-            // while jukebox owns playback; a later switch to jukebox re-arms it from state.
-            if (getState().playback.playMode == PlaybackMode.Jukebox) {
-                controller.setJukeboxAudioMode(parsed.audioMode, parsed.audioModeIntensity)
-            }
-            updatePlaybackState {
-                it.copy(
-                    jukeboxAudioMode = parsed.audioMode,
-                    jukeboxAudioModeIntensity = parsed.audioModeIntensity,
-                    hasDisplayTitle = !it.trackTitle.isNullOrBlank()
-                )
-            }
+    }
+
+    private fun applyTuningAudioMode(parsed: ResolvedTuningParams?) {
+        val audioMode = parsed?.audioMode ?: return
+        // State records the selection either way, but the shared player is armed only
+        // while jukebox owns playback; a later switch to jukebox re-arms it from state.
+        if (getState().playback.playMode == PlaybackMode.Jukebox) {
+            controller.setJukeboxAudioMode(audioMode, parsed.audioModeIntensity)
+        }
+        updatePlaybackState {
+            it.copy(
+                jukeboxAudioMode = audioMode,
+                jukeboxAudioModeIntensity = parsed.audioModeIntensity,
+                hasDisplayTitle = !it.trackTitle.isNullOrBlank()
+            )
         }
     }
 

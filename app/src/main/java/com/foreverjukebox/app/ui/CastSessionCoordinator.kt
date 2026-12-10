@@ -208,9 +208,11 @@ internal class CastSessionCoordinator(
 
         // Snapshot engine tuning here: resetForNewTrack below restores the default config,
         // and the preserved track should keep playing on the receiver with its tuning.
+        // Read only for a loaded track: before that, an engine load can be changing the engine off main.
+        val engineTuningParams = if (playback.analysisLoaded) playbackCoordinator.buildTuningParamsString() else null
         val preservedTrack = capturePreservedCastTrack(
             playback = playback,
-            engineTuningParams = playbackCoordinator.buildTuningParamsString()
+            engineTuningParams = engineTuningParams
         )
         // A local analysis that owns the handoff keeps the loading screen it is driving.
         val localAnalysisOwnsHandoff = localAnalysisOwnsCastHandoff(state, isLocalAnalysisRunning())

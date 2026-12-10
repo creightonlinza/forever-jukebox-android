@@ -49,6 +49,8 @@ sealed interface PlaybackStartResult {
 class PlaybackController {
     val player = BufferedAudioPlayer()
     val engine = JukeboxEngine(player, JukeboxEngineOptions(randomMode = RandomMode.Random))
+    // Off-main engine work and the track resets that clear the engine go through it; playback calls on main do not.
+    val engineGate = EngineLoadGate()
     private val autocanonizerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val autocanonizerPlayer = BufferedAutocanonizerPlayer(player)
     val autocanonizer = AutocanonizerController(autocanonizerPlayer, autocanonizerScope)
@@ -462,7 +464,7 @@ class PlaybackController {
         cowbellOverlay.cancelScheduledHits()
         autocanonizer.release()
         wubMachine.release()
-        engine.reset()
+        engineGate.reset(engine::reset)
         setJukeboxAudioMode(JukeboxAudioMode.Off)
         cowbellOverlay.setSectionStartBeatIndices(emptyList())
         setTrackMeta(null, null)

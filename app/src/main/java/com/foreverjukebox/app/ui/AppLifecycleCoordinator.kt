@@ -48,7 +48,6 @@ class AppLifecycleCoordinator(
         cancelServerTrackLoad()
         localAnalysisCoordinator.cancelLocalAnalysisInternal(showCancelledMessage = false)
         playbackCoordinator.resetForNewTrack()
-        controller.engine.clearAnalysis()
         controller.player.clear()
         controller.setTrackMeta(null, null)
         updateState(::stateAfterPrepareForExit)

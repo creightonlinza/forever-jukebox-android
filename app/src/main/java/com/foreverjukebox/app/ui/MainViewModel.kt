@@ -488,6 +488,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
     private val tuningCoordinator = TuningCoordinator(
         engine = engine,
+        engineGate = controller.engineGate,
         preferences = preferences,
         playbackCoordinator = playbackCoordinator,
         castPlaybackCoordinator = castPlaybackCoordinator,
@@ -1376,7 +1377,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         castPlaybackCoordinator.resetStatusListener()
         playbackCoordinator.resetForNewTrack()
-        engine.clearAnalysis()
         controller.player.clear()
         controller.setTrackMeta(null, null)
 
@@ -1403,7 +1403,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         castPlaybackCoordinator.resetStatusListener()
         playbackCoordinator.resetForNewTrack()
         playbackCoordinator.clearCache()
-        engine.clearAnalysis()
         controller.player.clear()
         controller.setTrackMeta(null, null)
 
@@ -4386,7 +4385,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 lastCowbellBeatsPlayed = -1
                 controller.setJukeboxAudioMode(requestedAudioMode, requestedIntensity)
             }
-            tuningCoordinator.applyTuning(
+            // False after a track reset during the apply: nothing is logged or applied, also when the old track's tuning was saved.
+            val applied = tuningCoordinator.applyTuning(
                 threshold = threshold,
                 minProb = minProb,
                 maxProb = maxProb,
@@ -4400,6 +4400,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 audioModeWireValue = requestedAudioModeWireValue,
                 audioModeIntensity = requestedIntensity
             )
+            if (!applied) return@launch
             // Logged after the apply so a failed apply reports nothing. Casting reports the
             // same events: the phone is the only controller, and the cast status sync keeps
             // state.tuning matching the receiver, so the diff below stays authoritative.
