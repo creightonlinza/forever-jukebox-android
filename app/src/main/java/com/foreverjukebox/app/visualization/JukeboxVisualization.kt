@@ -24,6 +24,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.foreverjukebox.app.engine.Edge
+import com.foreverjukebox.app.engine.UpcomingJump
 import com.foreverjukebox.app.engine.VisualizationData
 import com.foreverjukebox.app.ui.LocalThemeTokens
 import kotlin.math.abs
@@ -32,6 +33,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 private const val EDGE_SAMPLE_LIMIT = 300
 private const val EDGE_AVOID_RADIUS = 6f
@@ -41,7 +43,32 @@ private val TILE_DOT_RADIUS = 2.dp
 private val TILE_MARKER_MIN_WIDTH = 3.dp
 private val TILE_SELECT_MARGIN = 8.dp
 
+// The upcoming jump arc lights up over this many beats and grows to this multiple of the base width.
+private const val APPROACH_BEATS = 12
+private const val APPROACH_SWING = 3.5f
+private const val APPROACH_REDRAW_MS = 50L
+
 class JumpLine(val from: Int, val to: Int, val startedAt: Long)
+
+// Eased 0..1 brightness of the upcoming jump arc, 1 when the jump is due.
+internal fun approachLevel(beatsAway: Double): Float {
+    val closeness = 1.0 - (beatsAway / APPROACH_BEATS).coerceIn(0.0, 1.0)
+    return (closeness * closeness).toFloat()
+}
+
+// Fraction of the current beat played; a beat with no length counts as played through.
+internal fun beatPhase(elapsedMs: Long, durationSeconds: Double): Double =
+    if (durationSeconds > 0.0) (elapsedMs / 1000.0 / durationSeconds).coerceIn(0.0, 1.0) else 1.0
+
+// Glow level of the arc out of beat `fromIndex`; 0 once playback is at or past it.
+internal fun upcomingJumpGlowLevel(fromIndex: Int, currentIndex: Int, phase: Double): Float =
+    if (fromIndex <= currentIndex) 0f else approachLevel(fromIndex - currentIndex - phase)
+
+// The glow's strokes from widest to core, as (alpha, width) pairs.
+internal fun upcomingJumpGlowStrokes(level: Float): List<Pair<Float, Float>> {
+    val width = 1f + (APPROACH_SWING - 1f) * level
+    return listOf(0.12f * level to width * 4f, 0.3f * level to width * 2f, sqrt(level) to width)
+}
 
 @Composable
 fun JukeboxVisualization(
@@ -54,7 +81,8 @@ fun JukeboxVisualization(
     edgeRouting: EdgeRouting = EdgeRouting.Auto,
     highlightAnchorBranch: Boolean = false,
     beatTiles: Boolean = false,
-    beatVisits: List<Int> = emptyList()
+    beatVisits: List<Int> = emptyList(),
+    upcomingJump: UpcomingJump? = null
 ) {
     var layoutSize by remember { mutableStateOf(IntSize.Zero) }
 
@@ -68,6 +96,12 @@ fun JukeboxVisualization(
 
     val center = Offset(layoutSize.width / 2f, layoutSize.height / 2f)
     val themeTokens = LocalThemeTokens.current
+    // Keyed by list identity: data-class equals on edges recurses through the beat links.
+    val upcomingEdge = remember(upcomingJump, data?.edges?.let(System::identityHashCode)) {
+        upcomingJump?.let { jump ->
+            data?.edges?.firstOrNull { it.src.which == jump.fromIndex && it.dest.which == jump.toIndex }
+        }
+    }
 
     Box(
         modifier = modifier
@@ -115,6 +149,8 @@ fun JukeboxVisualization(
         OverlayLayer(
             positions = positions,
             currentIndex = currentIndex,
+            currentBeatDuration = data?.beats?.getOrNull(currentIndex)?.duration ?: 0.0,
+            upcomingEdge = upcomingEdge,
             jumpLine = jumpLine,
             center = center,
             beatHighlight = themeTokens.beatHighlight,
@@ -198,6 +234,8 @@ private fun TileLayer(
 private fun OverlayLayer(
     positions: List<VizPoint>,
     currentIndex: Int,
+    currentBeatDuration: Double,
+    upcomingEdge: Edge?,
     jumpLine: JumpLine?,
     center: Offset,
     beatHighlight: Color,
@@ -205,6 +243,19 @@ private fun OverlayLayer(
     edgeRouting: EdgeRouting
 ) {
     var nowState by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    val beatStartedAt = remember(currentIndex) { SystemClock.elapsedRealtime() }
+
+    // Brightens the glow through the beat, then rests until the next beat or jump.
+    val upcomingFrom = upcomingEdge?.src?.which
+    LaunchedEffect(currentIndex, upcomingFrom) {
+        val from = upcomingFrom ?: return@LaunchedEffect
+        if (upcomingJumpGlowLevel(from, currentIndex, phase = 1.0) <= 0f) return@LaunchedEffect
+        while (true) {
+            nowState = SystemClock.elapsedRealtime()
+            if (beatPhase(nowState - beatStartedAt, currentBeatDuration) >= 1.0) break
+            kotlinx.coroutines.delay(APPROACH_REDRAW_MS)
+        }
+    }
 
     LaunchedEffect(jumpLine) {
         if (jumpLine == null) return@LaunchedEffect
@@ -216,6 +267,17 @@ private fun OverlayLayer(
 
     Canvas(modifier = Modifier.fillMaxSize()) {
         if (positions.isEmpty()) return@Canvas
+
+        if (currentIndex >= 0 && upcomingEdge != null && !upcomingEdge.deleted) {
+            val phase = beatPhase(nowState - beatStartedAt, currentBeatDuration)
+            val level = upcomingJumpGlowLevel(upcomingEdge.src.which, currentIndex, phase)
+            if (level > 0f) {
+                for ((alpha, width) in upcomingJumpGlowStrokes(level)) {
+                    val color = beatHighlight.copy(alpha = alpha)
+                    drawEdge(upcomingEdge, positions, center, color, width, edgeRouting, StrokeCap.Round)
+                }
+            }
+        }
 
         if (currentIndex >= 0 && currentIndex < positions.size) {
             if (beatTiles) {
@@ -298,7 +360,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawEdge(
     center: Offset,
     color: Color,
     strokeWidth: Float,
-    edgeRouting: EdgeRouting
+    edgeRouting: EdgeRouting,
+    cap: StrokeCap = Stroke.DefaultCap
 ) {
     val from = positions.getOrNull(edge.src.which) ?: return
     val to = positions.getOrNull(edge.dest.which) ?: return
@@ -317,9 +380,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawEdge(
             moveTo(from.x, from.y)
             quadraticTo(cx, cy, to.x, to.y)
         }
-        drawPath(path, color = color, style = Stroke(width = strokeWidth))
+        drawPath(path, color = color, style = Stroke(width = strokeWidth, cap = cap))
     } else {
-        drawLine(color, Offset(from.x, from.y), Offset(to.x, to.y), strokeWidth = strokeWidth)
+        drawLine(color, Offset(from.x, from.y), Offset(to.x, to.y), strokeWidth = strokeWidth, cap = cap)
     }
 }
 

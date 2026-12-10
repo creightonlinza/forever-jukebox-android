@@ -645,6 +645,15 @@
    "t": "Destacar salto de âncora forçado",
    "src": "b"
   },
+  "main/strings_dialogs.xml#tuning_highlight_upcoming_jump": {
+   "t": "Destacar o próximo salto",
+   "src": "a=b"
+  },
+  "main/strings_spectrum.xml#playback_spectrum_bars": {
+   "t": "Barras de espectro",
+   "src": "own",
+   "flag": "Single draft, no second candidate; confirm the term for the frequency bars toggle."
+  },
   "main/strings_dialogs.xml#tuning_any_distance": {
    "t": "Qualquer distância",
    "src": "a=b"

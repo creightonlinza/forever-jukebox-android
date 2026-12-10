@@ -14,6 +14,7 @@ import com.foreverjukebox.app.data.ThemeMode
 import com.foreverjukebox.app.data.canonicalTrackId
 import com.foreverjukebox.app.data.parseTrackId
 import com.foreverjukebox.app.engine.AnchorParam
+import com.foreverjukebox.app.engine.UpcomingJump
 import com.foreverjukebox.app.engine.VisualizationData
 import com.foreverjukebox.app.net.CleartextPolicy
 import com.foreverjukebox.app.net.FeedbackClient
@@ -343,12 +344,14 @@ data class PlaybackState(
     val autocanonizerData: AutocanonizerData? = null,
     val autocanonizer: AutocanonizerUiState = AutocanonizerUiState(),
     val activeVizIndex: Int = defaultVisualizationIndex,
+    val spectrumEnabled: Boolean = false,
     val currentBeatIndex: Int = -1,
     val beatVisits: List<Int> = emptyList(),
     val canonizerOtherIndex: Int? = null,
     val canonizerTileColorOverrides: Map<Int, String> = emptyMap(),
     val lastJumpFromIndex: Int? = null,
     val jumpLine: JumpLine? = null,
+    val upcomingJump: UpcomingJump? = null,
     val lastJobId: String? = null,
     val lastYouTubeId: String? = null,
     // Content URI of the currently loaded local track. Non-null marks the track as a Local-mode cast
@@ -429,6 +432,7 @@ data class TuningState(
     val maxProb: Int = 50,
     val ramp: Int = 10,
     val highlightAnchorBranch: Boolean = false,
+    val highlightUpcomingJump: Boolean = true,
     val justBackwards: Boolean = false,
     val minJumpDistancePercent: Int = 0,
     val removeSequential: Boolean = false,
@@ -936,9 +940,15 @@ fun stateAfterModeChangeReset(
         topSongsTab = TopSongsTab.TopSongs,
         searchPanelTab = SearchPanelTab.Search,
         search = SearchState(),
-        playback = PlaybackState(),
+        playback = PlaybackState(
+            activeVizIndex = current.playback.activeVizIndex,
+            spectrumEnabled = current.playback.spectrumEnabled
+        ),
         playlist = JukeboxPlaylistState(),
-        tuning = TuningState(highlightAnchorBranch = current.tuning.highlightAnchorBranch)
+        tuning = TuningState(
+            highlightAnchorBranch = current.tuning.highlightAnchorBranch,
+            highlightUpcomingJump = current.tuning.highlightUpcomingJump
+        )
     )
 }
 

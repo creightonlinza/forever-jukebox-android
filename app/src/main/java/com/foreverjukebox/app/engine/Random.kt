@@ -25,6 +25,22 @@ fun createRng(mode: RandomMode, seed: Int? = null): () -> Double {
     }
 }
 
+/** Lets callers read upcoming draws without consuming them; next() yields the wrapped sequence unchanged. */
+class PeekableRng(private val rng: () -> Double) {
+    private val buffer = ArrayDeque<Double>()
+
+    @Synchronized
+    fun next(): Double = buffer.removeFirstOrNull() ?: rng()
+
+    @Synchronized
+    fun peek(offset: Int): Double {
+        while (buffer.size <= offset) {
+            buffer.addLast(rng())
+        }
+        return buffer[offset]
+    }
+}
+
 private const val DEFAULT_SEED = 123456789
 private const val MIX_CONSTANT = 0x6d2b79f5
 private const val MASK_32 = 0xffffffffL

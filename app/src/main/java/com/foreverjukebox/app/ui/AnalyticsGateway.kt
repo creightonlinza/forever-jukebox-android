@@ -108,7 +108,7 @@ fun analyticsThemeValue(mode: ThemeMode): String = when (mode) {
  * tuning dialog presents them. The three probability fields collapse into a single
  * `branch_probability` because the web app treats them as one conceptual control.
  *
- * Only the seven user-facing controls are compared — never the whole TuningState, whose
+ * Only the eight user-facing controls are compared — never the whole TuningState, whose
  * computedThreshold/deletedEdgeIds/anchor fields are receiver- and engine-derived.
  */
 fun analyticsChangedTuneControls(previous: TuningState, next: TuningState): List<String> =
@@ -126,4 +126,5 @@ fun analyticsChangedTuneControls(previous: TuningState, next: TuningState): List
         if (previous.justBackwards != next.justBackwards) add("just_backwards")
         if (previous.removeSequential != next.removeSequential) add("sequential")
         if (previous.highlightAnchorBranch != next.highlightAnchorBranch) add("anchor_highlight")
+        if (previous.highlightUpcomingJump != next.highlightUpcomingJump) add("upcoming_jump_highlight")
     }

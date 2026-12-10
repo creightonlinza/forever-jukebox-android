@@ -41,6 +41,10 @@ class TuningAnalyticsTest {
             listOf("anchor_highlight"),
             analyticsChangedTuneControls(previous, previous.copy(highlightAnchorBranch = true))
         )
+        assertEquals(
+            listOf("upcoming_jump_highlight"),
+            analyticsChangedTuneControls(previous, previous.copy(highlightUpcomingJump = false))
+        )
     }
 
     @Test

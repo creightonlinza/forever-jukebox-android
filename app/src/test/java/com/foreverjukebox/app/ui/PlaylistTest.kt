@@ -91,6 +91,18 @@ class PlaylistTest {
     }
 
     @Test
+    fun replaceCurrentTrackWithNoKnownTuningKeyKeepsTheEntryTuning() {
+        val current = track("B", tuningParams = "jb=1")
+        val playlist = JukeboxPlaylistState(tracks = listOf(track("A"), current), currentIndex = 1)
+
+        assertEquals(current, playlist.replaceCurrentTrackWith(track("B", tuningParams = "ah=1")).currentTrack())
+        assertEquals(
+            "am=instrumental",
+            playlist.replaceCurrentTrackWith(track("B", tuningParams = "am=instrumental")).currentTrack()?.tuningParams
+        )
+    }
+
+    @Test
     fun replaceCurrentTrackWithDuplicateAfterCurrentMergesIntoCurrentSlot() {
         val first = track("A")
         val current = track("B")
@@ -944,6 +956,25 @@ class PlaylistTest {
         assertEquals(playlist.tracks[0], updated.tracks[0])
         assertEquals(playlist.tracks[2], updated.tracks[2])
         assertEquals(1, updated.currentIndex)
+    }
+
+    @Test
+    fun currentPlaylistServerTrackTuningParamsReadsOnlyTheLoadedEntry() {
+        val jobId = "a3f3c0dc73c6476c9db95c227f9206f2"
+        val playlist = JukeboxPlaylistState(
+            tracks = listOf(track("other", tuningParams = "jb=1"), track(jobId, tuningParams = "am=swing")),
+            currentIndex = 1
+        )
+        val loaded = UiState(
+            appMode = AppMode.Server,
+            playback = PlaybackState(lastJobId = jobId, audioLoaded = true, analysisLoaded = true),
+            playlist = playlist
+        )
+
+        assertEquals("am=swing", currentPlaylistServerTrackTuningParams(loaded))
+        assertNull(currentPlaylistServerTrackTuningParams(loaded.copy(playlist = playlist.copy(currentIndex = 0))))
+        assertNull(currentPlaylistServerTrackTuningParams(loaded.copy(playlist = playlist.deactivate())))
+        assertNull(currentPlaylistServerTrackTuningParams(loaded.copy(appMode = AppMode.Local)))
     }
 
     @Test

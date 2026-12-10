@@ -92,6 +92,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
         playback.castTotalBeats,
         playback.castAudioModeWireValue,
         playback.castAudioModeIntensity,
+        playback.castSupportedAudioModes,
         playback.jukeboxAudioMode,
         playback.jukeboxAudioModeIntensity
     ) {
@@ -276,6 +277,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                 resumeTitle = resumeTitle,
                 onContinueListening = onContinueListening,
                 onSelectVisualization = viewModel::setActiveVisualization,
+                onSetSpectrumEnabled = viewModel::setSpectrumEnabled,
                 onCancelAnalysis = viewModel::cancelLocalAnalysis,
                 onRetryCastLoad = viewModel::retryCastLoad
             )
@@ -304,6 +306,9 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                 onSetVisualization = viewModel::setActiveVisualization,
                 onSetCanonizerFinishOutSong = viewModel::setCanonizerFinishOutSong,
                 onSetWubMachineLoop = viewModel::setWubMachineLoop,
+                onSetSpectrumEnabled = viewModel::setSpectrumEnabled,
+                // The fullscreen screen draws its own strip over this one.
+                spectrumTap = viewModel.spectrumTap.takeUnless { state.fullscreenVisualizationVisible },
                 onSelectBeat = viewModel::selectBeat,
                 onSelectWubMachinePosition = viewModel::selectWubMachinePosition,
                 playlist = state.playlist,
@@ -375,6 +380,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
             initialMaxProb = tuning.maxProb,
             initialRamp = tuning.ramp,
             initialHighlightAnchorBranch = tuning.highlightAnchorBranch,
+            initialHighlightUpcomingJump = tuning.highlightUpcomingJump,
             initialJustBackwards = tuning.justBackwards,
             initialMinJumpDistancePercent = tuning.minJumpDistancePercent,
             initialRemoveSequential = tuning.removeSequential,

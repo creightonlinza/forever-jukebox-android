@@ -7,7 +7,7 @@ import com.foreverjukebox.app.data.SavedPlaylistTrack
 import com.foreverjukebox.app.data.SavedPlaylistTrackType
 import com.foreverjukebox.app.data.canonicalTrackId
 
-internal const val MAX_PLAYLIST_TRACKS = 10
+internal const val MAX_PLAYLIST_TRACKS = 25
 
 // Stored lastIndex of a playlist whose resume point was removed.
 internal const val SAVED_PLAYLIST_NO_RESUME = -1
@@ -218,6 +218,17 @@ internal fun JukeboxPlaylistState.withCurrentTrackSettings(
         playMode = playMode
     )
     return copy(tracks = nextTracks)
+}
+
+/** The tuning [withCurrentTrackSettings] saved on the current entry, when it is the loaded server track. */
+internal fun currentPlaylistServerTrackTuningParams(state: UiState): String? {
+    if (!state.playlist.isActive()) return null
+    val identity = loadedPlaylistTrackIdentityOrNull(state)
+        ?.takeIf { it.type == PlaylistTrackType.Server }
+        ?: return null
+    return state.playlist.currentTrack()
+        ?.takeIf { it.playlistKey == playlistKeyOf(identity.type, identity.id) }
+        ?.tuningParams
 }
 
 internal fun JukeboxPlaylistState.selectTrackAt(index: Int): JukeboxPlaylistState {
@@ -554,7 +565,8 @@ private fun PlaylistTrack.withMetadataFrom(incoming: PlaylistTrack): PlaylistTra
     return copy(
         title = incoming.title.takeIfNotBlank() ?: title,
         artist = incoming.artist.takeIfNotBlank() ?: artist,
-        tuningParams = incoming.tuningParams?.takeIf { it.isNotBlank() } ?: tuningParams,
+        // A string with no known tuning key is no tuning, so the entry keeps its own.
+        tuningParams = incoming.tuningParams?.takeIf(TuningParamsCodec::hasKnownKey) ?: tuningParams,
         playMode = incoming.playMode ?: playMode
     )
 }

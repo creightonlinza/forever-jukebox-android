@@ -99,7 +99,7 @@ internal fun chosenThresholdOrAuto(
 /**
  * The Tuning tab's controls in the units TuningState stores, with the threshold already resolved
  * through [chosenThresholdOrAuto]. Compared against the form as it opened to tell whether the user
- * has edited anything; highlightAnchorBranch is a sticky preference and is left out.
+ * has edited anything; the jump highlights are sticky preferences and are left out.
  */
 internal data class BranchTuningForm(
     val threshold: Int?,
@@ -178,6 +178,7 @@ fun TuningDialog(
     initialMaxProb: Int,
     initialRamp: Int,
     initialHighlightAnchorBranch: Boolean,
+    initialHighlightUpcomingJump: Boolean,
     initialJustBackwards: Boolean,
     initialMinJumpDistancePercent: Int,
     initialRemoveSequential: Boolean,
@@ -195,6 +196,7 @@ fun TuningDialog(
         maxProb: Double,
         ramp: Double,
         highlightAnchorBranch: Boolean,
+        highlightUpcomingJump: Boolean,
         justBackwards: Boolean,
         minJumpDistancePercent: Int,
         removeSequentialBranches: Boolean,
@@ -223,6 +225,9 @@ fun TuningDialog(
     var ramp by rememberSaveable(initialRamp) { mutableFloatStateOf(initialRamp.toFloat()) }
     var highlightAnchorBranch by rememberSaveable(initialHighlightAnchorBranch) {
         mutableStateOf(initialHighlightAnchorBranch)
+    }
+    var highlightUpcomingJump by rememberSaveable(initialHighlightUpcomingJump) {
+        mutableStateOf(initialHighlightUpcomingJump)
     }
     var justBackwards by rememberSaveable(initialJustBackwards) { mutableStateOf(initialJustBackwards) }
     var minJumpIndex by rememberSaveable(initialMinJumpDistancePercent) {
@@ -328,7 +333,9 @@ fun TuningDialog(
                             removeSequential = removeSequential,
                             onRemoveSequentialChange = { removeSequential = it },
                             highlightAnchorBranch = highlightAnchorBranch,
-                            onHighlightAnchorBranchChange = { highlightAnchorBranch = it }
+                            onHighlightAnchorBranchChange = { highlightAnchorBranch = it },
+                            highlightUpcomingJump = highlightUpcomingJump,
+                            onHighlightUpcomingJumpChange = { highlightUpcomingJump = it }
                         )
                         TuningDialogTab.AudioMode -> AudioModeTabContent(
                             audioModeOptions = audioModeOptions,
@@ -385,6 +392,7 @@ fun TuningDialog(
                                     probRange.endInclusive / 100.0,
                                     ramp / 500.0,
                                     highlightAnchorBranch,
+                                    highlightUpcomingJump,
                                     justBackwards,
                                     selectedMinJumpDistancePercent,
                                     removeSequential,
@@ -417,7 +425,9 @@ private fun TuningTabContent(
     removeSequential: Boolean,
     onRemoveSequentialChange: (Boolean) -> Unit,
     highlightAnchorBranch: Boolean,
-    onHighlightAnchorBranchChange: (Boolean) -> Unit
+    onHighlightAnchorBranchChange: (Boolean) -> Unit,
+    highlightUpcomingJump: Boolean,
+    onHighlightUpcomingJumpChange: (Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -479,6 +489,11 @@ private fun TuningTabContent(
             label = stringResource(R.string.tuning_highlight_anchor),
             checked = highlightAnchorBranch,
             onCheckedChange = onHighlightAnchorBranchChange
+        )
+        LabeledSwitchRow(
+            label = stringResource(R.string.tuning_highlight_upcoming_jump),
+            checked = highlightUpcomingJump,
+            onCheckedChange = onHighlightUpcomingJumpChange
         )
     }
 }

@@ -140,9 +140,6 @@ internal fun buildCastTuningUpdate(
     if (currentTuning.branchProbabilityFields() != nextTuning.branchProbabilityFields()) {
         params.add("bp=${nextTuning.minProb},${nextTuning.maxProb},${nextTuning.ramp}")
     }
-    if (currentTuning.highlightAnchorBranch != nextTuning.highlightAnchorBranch) {
-        params.add(TuningParamsCodec.buildHighlightParam(nextTuning.highlightAnchorBranch))
-    }
     val currentCastAudioMode = currentAudioModeWireValue.trim()
     val nextCastAudioMode = audioModeWireValue.trim()
     val nextMode = JukeboxAudioMode.fromWireValue(nextCastAudioMode)
@@ -160,6 +157,44 @@ internal fun buildCastTuningUpdate(
     }
     val castParams = params.joinToString("&").ifBlank { null }
     return CastTuningUpdate(nextTuning = nextTuning, castParams = castParams)
+}
+
+/** The display options a Tuning Apply changes; a null option is unchanged. */
+internal data class DisplayOptionsChange(val upcomingJump: Boolean?, val anchorHighlight: Boolean?) {
+    val isEmpty: Boolean get() = upcomingJump == null && anchorHighlight == null
+}
+
+internal fun displayOptionsChange(
+    current: TuningState,
+    highlightUpcomingJump: Boolean,
+    highlightAnchorBranch: Boolean
+) = DisplayOptionsChange(
+    upcomingJump = highlightUpcomingJump.takeIf { it != current.highlightUpcomingJump },
+    anchorHighlight = highlightAnchorBranch.takeIf { it != current.highlightAnchorBranch }
+)
+
+internal data class SavedAudioMode(val wireValue: String, val intensity: Int)
+
+/**
+ * The audio mode ([wireValue]) a cast commit saves. The receiver plays no phone-only mode (swing,
+ * eight_bit), so when it reports off and off is saved, a saved mode outside a known
+ * [receiverAudioModes] list is kept. A receiver mode turned off is saved as off.
+ */
+internal fun castCommitAudioMode(
+    wireValue: String,
+    intensity: Int,
+    savedParams: String?,
+    receiverAudioModes: List<AudioModeOption>,
+    receiverWireValue: String = wireValue
+): SavedAudioMode {
+    val receiverValue = SavedAudioMode(wireValue, intensity)
+    if (!isAudioModeOff(wireValue) || !isAudioModeOff(receiverWireValue) || receiverAudioModes.isEmpty()) {
+        return receiverValue
+    }
+    val saved = TuningParamsCodec.parse(savedParams) ?: return receiverValue
+    val savedMode = saved.audioMode?.takeIf { it != JukeboxAudioMode.Off } ?: return receiverValue
+    if (receiverAudioModes.any { it.wireValue == savedMode.wireValue }) return receiverValue
+    return SavedAudioMode(savedMode.wireValue, saved.audioModeIntensity)
 }
 
 /**
@@ -203,6 +238,7 @@ class TuningCoordinator(
     private val updateState: ((UiState) -> UiState) -> Unit,
     private val randomBranchDeltaPercentScale: Double,
     private val persistLocalTrackTuning: suspend (localId: String, params: String?) -> Unit,
+    private val readSavedTuningParams: suspend () -> String?,
     private val onTuningCommitted: (params: String?) -> Unit
 ) {
     private fun currentLocalTrackId(): String? = localTrackTuningId(getState())
@@ -226,6 +262,7 @@ class TuningCoordinator(
         maxProb: Double,
         ramp: Double,
         highlightAnchorBranch: Boolean,
+        highlightUpcomingJump: Boolean,
         justBackwards: Boolean,
         minJumpDistancePercent: Int,
         removeSequentialBranches: Boolean,
@@ -233,7 +270,21 @@ class TuningCoordinator(
         audioModeWireValue: String = audioMode.wireValue,
         audioModeIntensity: Int = AudioModeIntensity.DEFAULT
     ) {
+        // A change is saved; while casting it also goes to the receiver. An unchanged value can be the receiver's.
+        val displayChange = displayOptionsChange(getState().tuning, highlightUpcomingJump, highlightAnchorBranch)
+        updateState { it.copy(tuning = it.tuning.copy(highlightUpcomingJump = highlightUpcomingJump)) }
+        displayChange.upcomingJump?.let { preferences.setHighlightUpcomingJump(it) }
         if (getState().playback.isCasting) {
+            displayChange.anchorHighlight?.let { enabled ->
+                updateState { it.copy(tuning = it.tuning.copy(highlightAnchorBranch = enabled)) }
+                preferences.setHighlightAnchorBranch(enabled)
+            }
+            if (!displayChange.isEmpty) {
+                castPlaybackCoordinator.sendCastVizOptions(
+                    upcomingJump = displayChange.upcomingJump,
+                    anchorHighlight = displayChange.anchorHighlight
+                )
+            }
             applyCastTuning(
                 threshold = threshold,
                 minProb = minProb,
@@ -316,17 +367,23 @@ class TuningCoordinator(
             audioModeWireValue = audioModeWireValue,
             audioModeIntensity = audioModeIntensity
         )
-        preferences.setHighlightAnchorBranch(highlightAnchorBranch)
         if (castUpdate.castParams != null) {
             castPlaybackCoordinator.sendCastTuningParams(castUpdate.castParams)
         }
         // Mirror applyLocalTuning's auto-save: cast tuning edits never reach the local
         // engine, so without this they would vanish on disconnect.
+        val savedAudioMode = castCommitAudioMode(
+            wireValue = audioModeWireValue,
+            intensity = audioModeIntensity,
+            savedParams = readSavedTuningParams(),
+            receiverAudioModes = currentState.playback.castSupportedAudioModes,
+            receiverWireValue = currentState.playback.castAudioModeWireValue
+        )
         commitTuningParams(
             TuningParamsCodec.buildSavedTuningParams(
                 tuning = castUpdate.nextTuning,
-                audioModeWireValue = audioModeWireValue,
-                audioModeIntensity = audioModeIntensity
+                audioModeWireValue = savedAudioMode.wireValue,
+                audioModeIntensity = savedAudioMode.intensity
             )
         )
         castPlaybackCoordinator.requestCastStatus()
@@ -387,11 +444,17 @@ class TuningCoordinator(
         )
         // Mirror resetLocalTuningDefaults: the branch portion of the auto-saved tuning is
         // discarded, but the audio mode survives a branch-only reset.
+        val savedAudioMode = castCommitAudioMode(
+            wireValue = currentState.playback.castAudioModeWireValue,
+            intensity = currentState.playback.castAudioModeIntensity,
+            savedParams = readSavedTuningParams(),
+            receiverAudioModes = currentState.playback.castSupportedAudioModes
+        )
         commitTuningParams(
             TuningParamsCodec.buildSavedTuningParams(
                 tuning = TuningState(),
-                audioModeWireValue = currentState.playback.castAudioModeWireValue,
-                audioModeIntensity = currentState.playback.castAudioModeIntensity
+                audioModeWireValue = savedAudioMode.wireValue,
+                audioModeIntensity = savedAudioMode.intensity
             )
         )
         castPlaybackCoordinator.requestCastStatus()
@@ -399,6 +462,7 @@ class TuningCoordinator(
 
     private suspend fun resetLocalTuningDefaults() {
         val preservedHighlight = getState().tuning.highlightAnchorBranch
+        val preservedUpcomingHighlight = getState().tuning.highlightUpcomingJump
         val vizData = withContext(Dispatchers.Default) {
             engine.clearDeletedEdges()
             engine.updateConfig(DEFAULT_JUKEBOX_CONFIG)
@@ -408,7 +472,10 @@ class TuningCoordinator(
         updateState {
             it.copy(
                 playback = it.playback.copy(vizData = vizData),
-                tuning = TuningState(highlightAnchorBranch = preservedHighlight)
+                tuning = TuningState(
+                    highlightAnchorBranch = preservedHighlight,
+                    highlightUpcomingJump = preservedUpcomingHighlight
+                )
             )
         }
         playbackCoordinator.syncTuningState()

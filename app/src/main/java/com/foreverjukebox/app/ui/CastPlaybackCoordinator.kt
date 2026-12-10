@@ -9,6 +9,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
+/** Mirrored tuning while a cast LOAD is in flight: defaults plus the LOAD's params, display flags kept. */
+internal fun tuningForCastLoad(current: TuningState, loadTuning: ParsedTuningParams?): TuningState =
+    TuningParamsCodec.mergeIntoState(TuningState(), loadTuning).copy(
+        deletedEdgeIds = loadTuning?.deletedEdgeIds.orEmpty(),
+        highlightAnchorBranch = current.highlightAnchorBranch,
+        highlightUpcomingJump = current.highlightUpcomingJump
+    )
+
 class CastPlaybackCoordinator(
     private val castController: CastController,
     private val getState: () -> UiState,
@@ -90,8 +98,9 @@ class CastPlaybackCoordinator(
         ensureCastStatusListener(session)
         val resolvedCastTuningParams = TuningParamsCodec.buildCastLoadPayload(
             raw = tuningParams,
-            highlightAnchorBranch = currentState.tuning.highlightAnchorBranch
+            receiverAudioModes = currentState.playback.castSupportedAudioModes.map { it.wireValue }
         )
+        val loadTuning = TuningParamsCodec.parse(resolvedCastTuningParams)
         val normalizedJobId = jobId.trim()
         if (normalizedJobId.isBlank()) {
             return
@@ -109,8 +118,8 @@ class CastPlaybackCoordinator(
                     castTotalBeats = null,
                     castTotalBranches = null,
                     jukeboxAudioMode = JukeboxAudioMode.Off,
-                    castAudioModeWireValue = JukeboxAudioMode.Off.wireValue,
-                    castSupportedAudioModes = emptyList(),
+                    castAudioModeWireValue = loadTuning?.audioMode?.wireValue ?: JukeboxAudioMode.Off.wireValue,
+                    castAudioModeIntensity = loadTuning?.audioModeIntensity ?: AudioModeIntensity.DEFAULT,
                     lastYouTubeId = resolvedYoutubeId,
                     lastTrackCreatedAtEpochMs = null,
                     castPlaybackState = "loading",
@@ -128,7 +137,8 @@ class CastPlaybackCoordinator(
                     isPaused = false,
                     listenTime = "00:00:00",
                     beatsPlayed = 0
-                )
+                ),
+                tuning = tuningForCastLoad(it.tuning, loadTuning)
             )
         }
         onSyncCastNotification()
@@ -141,7 +151,7 @@ class CastPlaybackCoordinator(
                     title = title,
                     artist = artist,
                     tuningParams = resolvedCastTuningParams,
-                    vizIndex = currentState.playback.activeVizIndex,
+                    vizOptions = castLoadVizOptions(getState()),
                     debug = castDebugFlag()
                 )
                 CastRelayClient.PullResult.Forbidden -> postCastError(CAST_PULL_FORBIDDEN_MESSAGE)
@@ -190,9 +200,9 @@ class CastPlaybackCoordinator(
         val currentState = getState()
         val resolvedCastTuningParams = TuningParamsCodec.buildCastLoadPayload(
             raw = tuningParams,
-            highlightAnchorBranch = currentState.tuning.highlightAnchorBranch
+            receiverAudioModes = currentState.playback.castSupportedAudioModes.map { it.wireValue }
         )
-        val vizIndex = currentState.playback.activeVizIndex
+        val loadTuning = TuningParamsCodec.parse(resolvedCastTuningParams)
         lastCastRequest = CastLoadRequest.Local(fingerprint, sourceUri, title, artist, tuningParams)
         updateState {
             it.copy(
@@ -205,8 +215,8 @@ class CastPlaybackCoordinator(
                     castTotalBeats = null,
                     castTotalBranches = null,
                     jukeboxAudioMode = JukeboxAudioMode.Off,
-                    castAudioModeWireValue = JukeboxAudioMode.Off.wireValue,
-                    castSupportedAudioModes = emptyList(),
+                    castAudioModeWireValue = loadTuning?.audioMode?.wireValue ?: JukeboxAudioMode.Off.wireValue,
+                    castAudioModeIntensity = loadTuning?.audioModeIntensity ?: AudioModeIntensity.DEFAULT,
                     // The relay receiver reports the bare fingerprint in the status jobId field.
                     lastJobId = fingerprint,
                     lastYouTubeId = null,
@@ -227,13 +237,14 @@ class CastPlaybackCoordinator(
                     isPaused = false,
                     listenTime = "00:00:00",
                     beatsPlayed = 0
-                )
+                ),
+                tuning = tuningForCastLoad(it.tuning, loadTuning)
             )
         }
         onSyncCastNotification()
         castLoadJob?.cancel()
         castLoadJob = scope.launch {
-            performLocalUpload(session, fingerprint, sourceUri, title, artist, resolvedCastTuningParams, vizIndex)
+            performLocalUpload(session, fingerprint, sourceUri, title, artist, resolvedCastTuningParams)
         }
         return true
     }
@@ -244,8 +255,7 @@ class CastPlaybackCoordinator(
         sourceUri: String,
         title: String?,
         artist: String?,
-        castTuningParams: String?,
-        vizIndex: Int?
+        castTuningParams: String?
     ) {
         var lastReportedPercent = -1
         val source = try {
@@ -298,7 +308,8 @@ class CastPlaybackCoordinator(
                     title = title,
                     artist = artist,
                     tuningParams = castTuningParams,
-                    vizIndex = vizIndex,
+                    // Read at send time: a display option can change during the upload.
+                    vizOptions = castLoadVizOptions(getState()),
                     debug = castDebugFlag()
                 )
             }
@@ -409,6 +420,21 @@ class CastPlaybackCoordinator(
             return
         }
         val sent = castController.sendVisualizationIndex(CAST_COMMAND_NAMESPACE, index)
+        if (!sent) {
+            onCastUnavailable()
+        }
+    }
+
+    fun sendCastVizOptions(
+        spectrum: Boolean? = null,
+        upcomingJump: Boolean? = null,
+        anchorHighlight: Boolean? = null
+    ) {
+        if (!getState().castEnabled) {
+            onCastUnavailable()
+            return
+        }
+        val sent = castController.sendVizOptions(CAST_COMMAND_NAMESPACE, spectrum, upcomingJump, anchorHighlight)
         if (!sent) {
             onCastUnavailable()
         }

@@ -6,7 +6,62 @@ import com.google.android.gms.cast.MediaLoadRequestData
 import com.google.android.gms.cast.MediaMetadata
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.json.JSONObject
+
+/** LOAD customData; `vizIndex`, `tuningParams` and `debug` are absent unless set. */
+internal fun buildCastLoadCustomData(
+    fingerprint: String,
+    tuningParams: String?,
+    vizIndex: Int?,
+    spectrum: Boolean,
+    upcomingJump: Boolean,
+    anchorHighlight: Boolean,
+    debug: Boolean
+): String = buildJsonObject {
+    put("fingerprint", fingerprint)
+    if (!tuningParams.isNullOrBlank()) {
+        put("tuningParams", tuningParams)
+    }
+    if (vizIndex != null) {
+        put("vizIndex", vizIndex)
+    }
+    put("spectrum", spectrum)
+    put("upcomingJump", upcomingJump)
+    put("anchorHighlight", anchorHighlight)
+    // The receiver checks `debug === true`.
+    if (debug) {
+        put("debug", true)
+    }
+}.toString()
+
+/** The display options a LOAD carries. */
+data class CastLoadVizOptions(
+    val vizIndex: Int,
+    val spectrum: Boolean,
+    val upcomingJump: Boolean,
+    val anchorHighlight: Boolean
+)
+
+internal fun castLoadVizOptions(state: UiState) = CastLoadVizOptions(
+    vizIndex = state.playback.activeVizIndex,
+    spectrum = state.playback.spectrumEnabled,
+    upcomingJump = state.tuning.highlightUpcomingJump,
+    anchorHighlight = state.tuning.highlightAnchorBranch
+)
+
+/** A `setVizOptions` command; a null option is left out, so the receiver keeps its value. */
+internal fun buildSetVizOptionsMessage(
+    spectrum: Boolean?,
+    upcomingJump: Boolean?,
+    anchorHighlight: Boolean? = null
+): String = buildJsonObject {
+    put("type", "setVizOptions")
+    spectrum?.let { put("spectrum", it) }
+    upcomingJump?.let { put("upcomingJump", it) }
+    anchorHighlight?.let { put("anchorHighlight", it) }
+}.toString()
 
 class CastController(private val application: Application) {
     private var statusListenerSession: CastSession? = null
@@ -86,6 +141,18 @@ class CastController(private val application: Application) {
         }.isSuccess
     }
 
+    fun sendVizOptions(
+        namespace: String,
+        spectrum: Boolean?,
+        upcomingJump: Boolean?,
+        anchorHighlight: Boolean?
+    ): Boolean {
+        val session = getSession() ?: return false
+        return runCatching {
+            session.sendMessage(namespace, buildSetVizOptionsMessage(spectrum, upcomingJump, anchorHighlight))
+        }.isSuccess
+    }
+
     /**
      * LOAD a relay track by its id (Local cacheKey or Server jobId — the relay receiver treats both
      * identically). Sending the same [fingerprint] again is a tuning/viz update, not a reload.
@@ -96,22 +163,20 @@ class CastController(private val application: Application) {
         title: String?,
         artist: String?,
         tuningParams: String?,
-        vizIndex: Int?,
+        vizOptions: CastLoadVizOptions,
         debug: Boolean
     ) {
-        val customData = JSONObject().apply {
-            put("fingerprint", fingerprint)
-            if (!tuningParams.isNullOrBlank()) {
-                put("tuningParams", tuningParams)
-            }
-            if (vizIndex != null) {
-                put("vizIndex", vizIndex)
-            }
-            // The key is absent unless set; the receiver checks `debug === true`.
-            if (debug) {
-                put("debug", true)
-            }
-        }
+        val customData = JSONObject(
+            buildCastLoadCustomData(
+                fingerprint,
+                tuningParams,
+                vizOptions.vizIndex,
+                vizOptions.spectrum,
+                vizOptions.upcomingJump,
+                vizOptions.anchorHighlight,
+                debug
+            )
+        )
         val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK).apply {
             title?.let { putString(MediaMetadata.KEY_TITLE, it) }
             artist?.let { putString(MediaMetadata.KEY_ARTIST, it) }

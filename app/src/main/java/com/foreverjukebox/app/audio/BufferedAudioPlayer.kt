@@ -19,7 +19,7 @@ import java.nio.ByteOrder
  * [renderOffline] to produce PCM for export while sharing the same native
  * DSP pipeline as live playback.
  */
-class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer {
+class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer, SpectrumTap {
     private var sampleRate = 44100
     private var channelCount = 2
     // Guards the native handle across release and clone: cloneAudioFrom reads
@@ -31,6 +31,7 @@ class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer 
     private var jukeboxAudioMode = JukeboxAudioMode.Off
     private var jukeboxAudioModeIntensity = AudioModeIntensity.DEFAULT
     private var duckingActive = false
+    private var spectrumTapHolders = 0
     private var cowbellSamplesLoaded = false
     private val cowbellSampleIndexByName = NativeCowbellOverlayController.requiredSampleNames()
         .withIndex()
@@ -112,6 +113,31 @@ class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer 
     }
 
     fun getJukeboxAudioMode(): JukeboxAudioMode = jukeboxAudioMode
+
+    // The tap calls hold the handle lock: a track load releases the native player off the main thread.
+    override fun acquireSpectrumTap() {
+        synchronized(nativeHandleLock) {
+            spectrumTapHolders += 1
+            if (spectrumTapHolders == 1) updateSpectrumTap()
+        }
+    }
+
+    override fun releaseSpectrumTap() {
+        synchronized(nativeHandleLock) {
+            spectrumTapHolders -= 1
+            if (spectrumTapHolders == 0) updateSpectrumTap()
+        }
+    }
+
+    override fun readSpectrumTap(out: FloatArray): Boolean {
+        return synchronized(nativeHandleLock) {
+            nativeHandle != 0L && nativeReadSpectrumTap(nativeHandle, out)
+        }
+    }
+
+    private fun updateSpectrumTap() {
+        if (nativeHandle != 0L) nativeSetSpectrumTapEnabled(nativeHandle, spectrumTapHolders > 0)
+    }
 
     override fun getPlaybackRate(): Double {
         if (nativeHandle == 0L) {
@@ -402,7 +428,7 @@ class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer 
         return nativeHandle != 0L && nativeHasAudio(nativeHandle) && durationSeconds != null
     }
 
-    fun getSampleRate(): Int = sampleRate
+    override fun getSampleRate(): Int = sampleRate
 
     fun getChannelCount(): Int = channelCount
 
@@ -488,6 +514,7 @@ class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer 
                 jukeboxAudioModeIntensity
             )
             nativeSetDucking(nativeHandle, duckingActive)
+            synchronized(nativeHandleLock) { updateSpectrumTap() }
         }
     }
 
@@ -572,6 +599,8 @@ class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer 
     private external fun nativeHasAudio(handle: Long): Boolean
     private external fun nativeSetGain(handle: Long, gain: Float)
     private external fun nativeSetDucking(handle: Long, active: Boolean)
+    private external fun nativeSetSpectrumTapEnabled(handle: Long, enabled: Boolean)
+    private external fun nativeReadSpectrumTap(handle: Long, out: FloatArray): Boolean
     private external fun nativeSetJukeboxAudioMode(handle: Long, mode: Int, intensity: Int)
     private external fun nativeGetPlaybackRate(handle: Long): Double
     private external fun nativeCloneAudioFrom(handle: Long, sourceHandle: Long): Boolean

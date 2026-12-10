@@ -8,7 +8,6 @@ import com.foreverjukebox.app.engine.formatAnchorParam
 import com.foreverjukebox.app.engine.parseAnchorParam
 import com.foreverjukebox.app.engine.parsePinnedThreshold
 import java.net.URLDecoder
-import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
 internal val ALLOWED_BRANCH_LENGTHS = setOf(5, 10, 20, 30)
@@ -18,7 +17,6 @@ data class ParsedTuningParams(
     val minProbPercent: Int?,
     val maxProbPercent: Int?,
     val rampPercent: Int?,
-    val highlightAnchorBranch: Boolean?,
     val justBackwards: Boolean?,
     val minJumpDistancePercent: Int?,
     val removeSequentialBranches: Boolean?,
@@ -29,14 +27,18 @@ data class ParsedTuningParams(
 )
 
 object TuningParamsCodec {
-    private val knownKeys = setOf("jb", "bl", "lg", "sq", "thresh", "bp", "d", "ab", "ah", "am", "ai")
+    private val knownKeys = setOf("jb", "bl", "lg", "sq", "thresh", "bp", "d", "ab", "am", "ai")
+
+    fun hasKnownKey(raw: String?): Boolean =
+        !raw.isNullOrBlank() && parseQuery(raw).keys.any { it in knownKeys }
 
     fun parse(raw: String?): ParsedTuningParams? {
         if (raw.isNullOrBlank()) {
             return null
         }
-        val params = parseQuery(raw)
-        if (params.keys.none { it in knownKeys }) {
+        // An unknown key is ignored, so a string reads the same as it does without that key.
+        val params = parseQuery(raw).filterKeys { it in knownKeys }
+        if (params.isEmpty()) {
             return null
         }
         val audioMode = JukeboxAudioMode.fromWireValue(params.firstValue("am"))
@@ -79,7 +81,6 @@ object TuningParamsCodec {
             minProbPercent = minProbPercent,
             maxProbPercent = maxProbPercent,
             rampPercent = rampPercent,
-            highlightAnchorBranch = parseStandardBoolean(params.firstValue("ah")),
             justBackwards = parseStandardBoolean(params.firstValue("jb")),
             minJumpDistancePercent = minJumpDistancePercent,
             removeSequentialBranches = parseRemoveSequential(params.firstValue("sq")),
@@ -90,9 +91,13 @@ object TuningParamsCodec {
         )
     }
 
+    /**
+     * The LOAD `tuningParams`. An unknown key is left out, and a mode outside a non-empty
+     * [receiverAudioModes] is left out with its `ai`.
+     */
     fun buildCastLoadPayload(
         raw: String?,
-        highlightAnchorBranch: Boolean
+        receiverAudioModes: Collection<String> = emptyList()
     ): String? {
         val params = if (raw.isNullOrBlank()) {
             linkedMapOf()
@@ -100,7 +105,8 @@ object TuningParamsCodec {
             parseQuery(raw)
         }
         val sanitized = linkedMapOf<String, String>()
-        val hasHighlightParam = params.containsKey("ah")
+        val payloadAudioMode = JukeboxAudioMode.fromWireValue(params.firstValue("am"))
+            ?.takeIf { receiverAudioModes.isEmpty() || it.wireValue in receiverAudioModes }
         val branchLength = params.firstValue("bl")
             ?.toIntOrNull()
             ?.takeIf { it == 0 || it in ALLOWED_BRANCH_LENGTHS }
@@ -125,9 +131,6 @@ object TuningParamsCodec {
                         branchLengthHandled = true
                     }
                 }
-                "ah" -> if (parseStandardBoolean(value) != null) {
-                    sanitized[name] = if (highlightAnchorBranch) "1" else "0"
-                }
                 "sq" -> parseRemoveSequential(value)?.let {
                     sanitized[name] = if (it) "0" else "1"
                 }
@@ -140,20 +143,16 @@ object TuningParamsCodec {
                     sanitized[name] = it
                 }
                 "ab" -> parseAnchorParam(value)?.let { sanitized[name] = formatAnchorParam(it) }
-                "am" -> JukeboxAudioMode.fromWireValue(value)?.let {
+                "am" -> payloadAudioMode?.let {
                     sanitized[name] = it.wireValue
                 }
-                "ai" -> {
-                    val payloadAudioMode = JukeboxAudioMode.fromWireValue(params.firstValue("am"))
+                "ai" -> if (payloadAudioMode != null) {
                     val intensity = AudioModeIntensity.parse(value, payloadAudioMode)
                     if (intensity != AudioModeIntensity.DEFAULT) {
                         sanitized[name] = intensity.toString()
                     }
                 }
             }
-        }
-        if (highlightAnchorBranch || hasHighlightParam) {
-            sanitized["ah"] = if (highlightAnchorBranch) "1" else "0"
         }
         return sanitized.entries.joinToString("&") { (key, value) -> "$key=$value" }.ifBlank { null }
     }
@@ -163,8 +162,7 @@ object TuningParamsCodec {
      * track's auto-saved tuning), built from live [TuningState] instead of the local engine —
      * the source of truth while casting, where the engine is reset on connect and never sees
      * cast tuning edits. Mirrors the engine capture format: only non-default values are
-     * emitted and a fully default state yields null. `ah` is never emitted (persisted tuning
-     * strips it).
+     * emitted and a fully default state yields null.
      */
     fun buildSavedTuningParams(
         tuning: TuningState,
@@ -216,8 +214,7 @@ object TuningParamsCodec {
      * app as well as from here, so key order, legacy spellings (`lg`, `jb=true`, `am=off`), and
      * explicitly written defaults all have to read as a match against a locally built string.
      *
-     * Deleted branches (`d`) are excluded, and `ah` never survives the builder because persisted
-     * tuning does not carry it.
+     * Deleted branches (`d`) are excluded.
      */
     fun savedTuningParamsEquivalent(left: String?, right: String?): Boolean {
         return canonicalSavedTuningParams(left) == canonicalSavedTuningParams(right)
@@ -246,10 +243,6 @@ object TuningParamsCodec {
         )
     }
 
-    fun buildHighlightParam(enabled: Boolean): String {
-        return "ah=${if (enabled) 1 else 0}"
-    }
-
     fun buildAudioModeParam(audioMode: JukeboxAudioMode): String {
         return "am=${audioMode.wireValue}"
     }
@@ -260,21 +253,6 @@ object TuningParamsCodec {
             return null
         }
         return "am=$normalized"
-    }
-
-    fun stripHighlightAnchorParam(raw: String?): String? {
-        if (raw.isNullOrBlank()) {
-            return null
-        }
-        val sanitized = linkedMapOf<String, String>()
-        for ((name, values) in parseQuery(raw)) {
-            if (name == "ah") {
-                continue
-            }
-            val value = values.firstOrNull() ?: continue
-            sanitized[name] = value
-        }
-        return encodeQuery(sanitized).ifBlank { null }
     }
 
     fun mergeIntoState(
@@ -289,7 +267,6 @@ object TuningParamsCodec {
             minProb = parsed.minProbPercent ?: base.minProb,
             maxProb = parsed.maxProbPercent ?: base.maxProb,
             ramp = parsed.rampPercent ?: base.ramp,
-            highlightAnchorBranch = parsed.highlightAnchorBranch ?: base.highlightAnchorBranch,
             justBackwards = parsed.justBackwards ?: base.justBackwards,
             minJumpDistancePercent =
                 parsed.minJumpDistancePercent ?: base.minJumpDistancePercent,
@@ -316,14 +293,17 @@ object TuningParamsCodec {
         }
     }
 
+    // A malformed field stays empty, so the receiver applies the valid ones as the web app does.
     private fun sanitizeTriplet(raw: String): String? {
         val values = raw.split(",")
         if (values.size != 3) {
             return null
         }
-        return values
-            .map { it.toIntOrNull()?.coerceIn(0, 100) ?: return null }
-            .joinToString(",")
+        val fields = values.map { it.toIntOrNull()?.coerceIn(0, 100) }
+        if (fields.all { it == null }) {
+            return null
+        }
+        return fields.joinToString(",") { it?.toString().orEmpty() }
     }
 
     private fun sanitizeIdList(raw: String): String? {
@@ -356,14 +336,6 @@ object TuningParamsCodec {
     private fun Map<String, List<String>>.firstValue(name: String): String? =
         this[name]?.firstOrNull()
 
-    private fun encodeQuery(params: Map<String, String>): String =
-        params.entries.joinToString("&") { (key, value) ->
-            "${encode(key)}=${encode(value)}"
-        }
-
     private fun decode(value: String): String =
         URLDecoder.decode(value, StandardCharsets.UTF_8.toString())
-
-    private fun encode(value: String): String =
-        URLEncoder.encode(value, StandardCharsets.UTF_8.toString())
 }

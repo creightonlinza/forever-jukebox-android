@@ -51,13 +51,16 @@ class JukeboxEngine(
     private var lastTickTime: Double? = null
     private var forceBranch = false
     private var pendingAdvance: PendingAdvance? = null
+    // The predicted branch jump beyond the pending advance.
+    private var upcomingJump: UpcomingJump? = null
     private val deletedEdgeKeys = mutableSetOf<String>()
     private var userAnchorEdgeId: Int? = null
     // The pinned edge when a tuning filter dropped it and the engine put it back.
     private var insertedUserAnchorEdge: Edge? = null
     // Lives only in its source beat's neighbors, never in allEdges, so deletion keys skip it.
     private var customAnchorEdge: Edge? = null
-    private val rng = createRng(options.randomMode, options.seed)
+    private val peekableRng = PeekableRng(createRng(options.randomMode, options.seed))
+    private val rng: () -> Double = peekableRng::next
     private val listeners = CopyOnWriteArraySet<(JukeboxState) -> Unit>()
     private val branchState = BranchState(0.0)
 
@@ -212,10 +215,22 @@ class JukeboxEngine(
 
     fun updateConfig(partial: JukeboxConfigUpdate) {
         config = config.applyUpdate(partial)
+        upcomingJump = null
     }
 
     fun updateConfig(partial: JukeboxConfig) {
         config = partial
+        upcomingJump = null
+    }
+
+    /** The next branch jump: fromIndex is the edge source; playback leaves from fromIndex - 1. */
+    fun getUpcomingJump(): UpcomingJump? {
+        val pending = pendingAdvance
+        val pendingFrom = pending?.jumpFromIndex
+        if (pending != null && pending.selectedBranch && pendingFrom != null) {
+            return UpcomingJump(fromIndex = pendingFrom, toIndex = pending.chosenIndex)
+        }
+        return upcomingJump
     }
 
     fun rebuildGraph() {
@@ -347,6 +362,9 @@ class JukeboxEngine(
     }
 
     fun setForceBranch(enabled: Boolean) {
+        if (enabled != forceBranch) {
+            upcomingJump = null
+        }
         forceBranch = enabled
     }
 
@@ -506,6 +524,7 @@ class JukeboxEngine(
             0
         }
         var shouldJump = false
+        var selectedBranch = false
         var jumpFromIndex: Int? = null
         var sourceBoundaryTime: Double? = null
         var selectedSeed: QuantumBase? = null
@@ -526,6 +545,7 @@ class JukeboxEngine(
                 seed.start
             }
             if (!wrappedToStart && !hasJumpScheduleLead(sourceBoundaryTime)) {
+                upcomingJump = null
                 return PendingAdvance(
                     boundaryAudioTime = boundaryAudioTime,
                     chosenIndex = fallbackIndex,
@@ -550,6 +570,8 @@ class JukeboxEngine(
             )
             curRandomBranchChance = branchState.curRandomBranchChance
             shouldJump = selection.second
+            // A branch out of beat 0 at the track end leaves from the last beat, not from beat -1.
+            selectedBranch = selection.second && !wrappedToStart
             chosenIndex = if (shouldJump) selection.first else wrappedIndex
             if (wrappedToStart) {
                 shouldJump = true
@@ -565,6 +587,7 @@ class JukeboxEngine(
         val targetTime = if (shouldJump) targetBeat.start else null
         if (scheduleJump && targetTime != null && sourceBoundaryTime != null) {
             if (!player.scheduleJump(targetTime, sourceBoundaryTime)) {
+                upcomingJump = null
                 selectedSeed?.let { seed ->
                     restoreRejectedBranchSelection(
                         seed = seed,
@@ -588,14 +611,51 @@ class JukeboxEngine(
                 )
             }
         }
+        upcomingJump = predictUpcomingJump(chosenIndex)
         return PendingAdvance(
             boundaryAudioTime = boundaryAudioTime,
             chosenIndex = chosenIndex,
             shouldJump = shouldJump,
             targetTime = targetTime,
             jumpFromIndex = jumpFromIndex,
-            sourceBoundaryTime = sourceBoundaryTime
+            sourceBoundaryTime = sourceBoundaryTime,
+            selectedBranch = selectedBranch
         )
+    }
+
+    // Replays the selection on copies over peeked draws; real beats, branch state and rng stream stay untouched.
+    // A graph rebuild on another thread can fail the copy mid-read, which only costs the glow for a beat.
+    private fun predictUpcomingJump(playingNext: Int): UpcomingJump? =
+        runCatching { predictUpcomingJumpOrThrow(playingNext) }.getOrNull()
+
+    private fun predictUpcomingJumpOrThrow(playingNext: Int): UpcomingJump? {
+        val currentGraph = graph ?: return null
+        if (forceBranch) return null
+        var offset = 0
+        val peekRng = { peekableRng.peek(offset++) }
+        val state = BranchState(
+            curRandomBranchChance = curRandomBranchChance,
+            lastDestBySource = branchState.lastDestBySource?.toMutableMap()
+        )
+        val userAnchor = getActiveUserAnchorSelection()
+        val end = minOf(beats.size, playingNext + 1 + JUMP_LOOKAHEAD_BEATS)
+        for (seedIndex in playingNext + 1 until end) {
+            val real = beats[seedIndex]
+            val seed = real.copy(neighbors = real.neighbors.toMutableList())
+            val selection = selectNextBeatIndex(
+                seed,
+                currentGraph,
+                config,
+                peekRng,
+                state,
+                forceBranch = false,
+                userAnchor = userAnchor
+            )
+            if (selection.second) {
+                return UpcomingJump(fromIndex = seedIndex, toIndex = selection.first)
+            }
+        }
+        return null
     }
 
     private fun restoreRejectedBranchSelection(
@@ -641,6 +701,7 @@ class JukeboxEngine(
     }
 
     private fun clearPendingAdvance(cancelScheduledJump: Boolean) {
+        upcomingJump = null
         if (cancelScheduledJump && pendingAdvance?.targetTime != null) {
             player.cancelScheduledJump()
         }
@@ -915,7 +976,8 @@ class JukeboxEngine(
             currentThreshold = currentGraph.currentThreshold,
             lastBranchPoint = currentGraph.lastBranchPoint,
             curRandomBranchChance = curRandomBranchChance,
-            beatVisits = beatVisits.snapshot()
+            beatVisits = beatVisits.snapshot(),
+            upcomingJump = getUpcomingJump()
         )
         listeners.forEach { it(state) }
     }
@@ -942,9 +1004,12 @@ private data class PendingAdvance(
     val shouldJump: Boolean,
     val targetTime: Double?,
     val jumpFromIndex: Int?,
-    val sourceBoundaryTime: Double?
+    val sourceBoundaryTime: Double?,
+    val selectedBranch: Boolean = false
 )
 
+// How far past the pending advance the engine looks for its next branch jump.
+internal const val JUMP_LOOKAHEAD_BEATS = 12
 private const val MIN_JUMP_SCHEDULE_LEAD_SECONDS = 0.08
 private const val SYNC_TOLERANCE_SECONDS = 0.075
 private const val BOUNDARY_TIE_TOLERANCE_SECONDS = 1e-6

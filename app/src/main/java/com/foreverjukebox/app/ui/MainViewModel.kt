@@ -38,6 +38,7 @@ import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.data.sourceProviderFromRaw
 import com.foreverjukebox.app.audio.LoadingAudioFeedbackController
 import com.foreverjukebox.app.audio.SoundPoolLoadingAudioFeedbackPlayer
+import com.foreverjukebox.app.audio.SpectrumTap
 import com.foreverjukebox.app.audio.SwingBeat
 import com.foreverjukebox.app.wubmachine.DubstepAnalysis
 import com.foreverjukebox.app.wubmachine.DubstepSampleLibrary
@@ -72,6 +73,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -325,6 +327,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         it.attachOwner(controllerOwnerToken)
     }
     private val engine = controller.engine
+    val spectrumTap: SpectrumTap = controller.player
     private val json = Json { ignoreUnknownKeys = true }
     private val localAnalysisService = LocalAnalysisService.create(application)
     private val loadingAudioFeedbackController = LoadingAudioFeedbackController(
@@ -492,6 +495,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         updateState = { updater -> _state.update(updater) },
         randomBranchDeltaPercentScale = RANDOM_BRANCH_DELTA_PERCENT_SCALE,
         persistLocalTrackTuning = { localId, params -> localAnalysisService.saveTuning(localId, params) },
+        readSavedTuningParams = {
+            val current = state.value
+            localTrackTuningId(current)?.let { localAnalysisService.readSavedTuning(it) }
+                ?: currentPlaylistServerTrackTuningParams(current)
+        },
         onTuningCommitted = ::captureActivePlaylistTrackSettings
     )
     private val castSessionCoordinator = CastSessionCoordinator(
@@ -723,7 +731,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            preferences.activeVizIndex.collect { index ->
+            preferences.activeVizIndex.savedOrCastMirrored().collect { index ->
                 val resolvedIndex = if (index in 0 until visualizationCount) {
                     index
                 } else {
@@ -781,12 +789,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            preferences.highlightAnchorBranch.collect { enabled ->
+            preferences.spectrumEnabled.savedOrCastMirrored().collect { enabled ->
+                _state.update { it.copy(playback = it.playback.copy(spectrumEnabled = enabled)) }
+            }
+        }
+        viewModelScope.launch {
+            preferences.highlightAnchorBranch.savedOrCastMirrored().collect { enabled ->
                 _state.update {
                     it.copy(
                         tuning = it.tuning.copy(highlightAnchorBranch = enabled)
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            preferences.highlightUpcomingJump.savedOrCastMirrored().collect { enabled ->
+                _state.update { it.copy(tuning = it.tuning.copy(highlightUpcomingJump = enabled)) }
             }
         }
         viewModelScope.launch {
@@ -860,7 +878,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         currentBeatIndex = currentBeatIndex,
                         beatVisits = engineState.beatVisits,
                         lastJumpFromIndex = lastJumpFrom,
-                        jumpLine = jumpLine
+                        jumpLine = jumpLine,
+                        upcomingJump = engineState.upcomingJump
                     )
                 )
             }
@@ -1407,7 +1426,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 favoritesSyncLoading = false,
                 listenFavoriteToggleInFlight = false,
                 search = SearchState(),
-                playback = PlaybackState(),
+                playback = PlaybackState(
+                    activeVizIndex = current.playback.activeVizIndex,
+                    spectrumEnabled = current.playback.spectrumEnabled
+                ),
                 playlist = JukeboxPlaylistState()
             )
         }
@@ -1606,7 +1628,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             title = playback.trackTitle,
             artist = playback.trackArtist,
             tuningParams = if (isServerTrack) {
-                capturedTuningParams(currentState)
+                capturedTuningParams(currentState, currentPlaylistServerTrackTuningParams(currentState))
             } else {
                 null
             },
@@ -1626,8 +1648,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Local-cached entries are skipped: their tuning lives in the per-track file that
      * [LocalAnalysisService] writes and reads back on open.
      */
-    private fun capturedTuningParams(state: UiState): String? {
-        return tuningParamsForCurrentTrack(state, playbackCoordinator::buildTuningParamsString)
+    private fun capturedTuningParams(state: UiState, savedParams: String? = null): String? {
+        return tuningParamsForCurrentTrack(state, savedParams, playbackCoordinator::buildTuningParamsString)
     }
 
     private fun captureActivePlaylistTrackSettings(tuningParams: String?) {
@@ -1745,7 +1767,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (hasFavoriteTuningDrift(currentState, existing)) {
                 // The stored id is kept: a favorite held under a legacy source id stays under it,
                 // so the sync reconciles this as an edit rather than a remove and an add.
-                val capturedTuning = capturedTuningParams(currentState)
+                val capturedTuning = capturedTuningParams(currentState, existing.tuningParams)
                 val capturedPlayMode = playback.playMode.toFavoritePlayModeOrNull()
                 favoritesController.updateFavorites(
                     // Every entry the track matches, the way the removal below clears every one of
@@ -1785,7 +1807,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     artist = artist,
                     duration = playback.trackDurationSeconds,
                     sourceType = if (playback.lastYouTubeId.isNullOrBlank()) null else FavoriteSourceType.Youtube,
-                    tuningParams = capturedTuningParams(currentState),
+                    tuningParams = capturedTuningParams(
+                        currentState,
+                        currentPlaylistServerTrackTuningParams(currentState)
+                    ),
                     playMode = playback.playMode.toFavoritePlayModeOrNull()
                 )
                 favoritesController.updateFavorites(
@@ -3429,6 +3454,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setSpectrumEnabled(enabled: Boolean) {
+        _state.update { it.copy(playback = it.playback.copy(spectrumEnabled = enabled)) }
+        viewModelScope.launch {
+            preferences.setSpectrumEnabled(enabled)
+        }
+        if (state.value.playback.isCasting) {
+            castPlaybackCoordinator.sendCastVizOptions(spectrum = enabled)
+        }
+    }
+
     private fun toggleCastPlayback(current: PlaybackState) {
         if (!state.value.castEnabled) {
             notifyCastUnavailable()
@@ -4163,6 +4198,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun <T> Flow<T>.savedOrCastMirrored(): Flow<T> =
+        savedOrCastMirrored(state.map { it.playback.isCasting })
+
     fun setActiveVisualization(index: Int) {
         if (index !in 0 until visualizationCount) {
             return
@@ -4286,6 +4324,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         maxProb: Double,
         ramp: Double,
         highlightAnchorBranch: Boolean,
+        highlightUpcomingJump: Boolean,
         justBackwards: Boolean,
         minJumpDistancePercent: Int,
         removeSequentialBranches: Boolean,
@@ -4353,6 +4392,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 maxProb = maxProb,
                 ramp = ramp,
                 highlightAnchorBranch = highlightAnchorBranch,
+                highlightUpcomingJump = highlightUpcomingJump,
                 justBackwards = justBackwards,
                 minJumpDistancePercent = minJumpDistancePercent,
                 removeSequentialBranches = removeSequentialBranches,
@@ -4378,7 +4418,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     minJumpDistancePercent = minJumpDistancePercent,
                     removeSequentialBranches = removeSequentialBranches,
                     randomBranchDeltaPercentScale = RANDOM_BRANCH_DELTA_PERCENT_SCALE
-                )
+                ).copy(highlightUpcomingJump = highlightUpcomingJump)
             )
             if (audioSettingsChanged && !currentPlayback.isCasting &&
                 (currentPlayback.isRunning || currentPlayback.isPaused)

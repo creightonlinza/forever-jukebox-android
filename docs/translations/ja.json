@@ -648,6 +648,15 @@
    "t": "強制アンカージャンプを強調表示",
    "src": "a"
   },
+  "main/strings_dialogs.xml#tuning_highlight_upcoming_jump": {
+   "t": "次のジャンプを強調表示",
+   "src": "a=b"
+  },
+  "main/strings_spectrum.xml#playback_spectrum_bars": {
+   "t": "スペクトラムバー",
+   "src": "own",
+   "flag": "Single draft, no second candidate; confirm the term for the frequency bars toggle."
+  },
   "main/strings_dialogs.xml#tuning_any_distance": {
    "t": "制限なし",
    "src": "a",

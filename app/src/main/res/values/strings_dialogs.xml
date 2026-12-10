@@ -86,6 +86,7 @@
     <string name="tuning_only_reverse">Allow only reverse branches</string>
     <string name="tuning_remove_sequential">Remove sequential branches</string>
     <string name="tuning_highlight_anchor">Highlight forced anchor jump</string>
+    <string name="tuning_highlight_upcoming_jump">Highlight the upcoming jump</string>
     <string name="tuning_any_distance">Any distance</string>
     <!-- %1$d: a percent of the track length (5 to 30). The > sign means "more than". -->
     <string name="tuning_percent_of_track">&gt;%1$d%% of track</string>

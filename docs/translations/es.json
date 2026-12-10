@@ -649,6 +649,14 @@
    "t": "Marcar salto de ancla forzado",
    "src": "web"
   },
+  "main/strings_dialogs.xml#tuning_highlight_upcoming_jump": {
+   "t": "Resaltar el próximo salto",
+   "src": "web"
+  },
+  "main/strings_spectrum.xml#playback_spectrum_bars": {
+   "t": "Barras de espectro",
+   "src": "web"
+  },
   "main/strings_dialogs.xml#tuning_any_distance": {
    "t": "Cualquier distancia",
    "src": "web"

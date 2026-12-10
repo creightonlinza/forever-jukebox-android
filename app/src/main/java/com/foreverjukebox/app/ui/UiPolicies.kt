@@ -9,6 +9,7 @@ import com.foreverjukebox.app.data.canonicalTrackId
 import com.foreverjukebox.app.data.favoriteSourceTypeFromProvider
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.engine.JukeboxState
+import com.foreverjukebox.app.engine.UpcomingJump
 import com.foreverjukebox.app.visualization.JumpLine
 
 enum class FavoriteToggleResult {
@@ -47,8 +48,10 @@ internal fun shouldBlockListenFavoriteToggle(state: UiState): Boolean {
 // receiver-reported tuning state while casting (cast connect resets the local engine and
 // cast tuning edits never reach it). Favorites, playlist entries, and share URLs must
 // capture from whichever source is live, or tuning captured during a cast session is stale.
+// While casting, a phone-only mode in [savedParams] is kept, as a cast commit keeps it.
 internal fun tuningParamsForCurrentTrack(
     state: UiState,
+    savedParams: String? = null,
     engineTuningParams: () -> String?
 ): String? {
     val playback = state.playback
@@ -58,16 +61,12 @@ internal fun tuningParamsForCurrentTrack(
     if (!playback.isCasting) {
         return engineTuningParams()
     }
-    return TuningParamsCodec.buildSavedTuningParams(
-        tuning = state.tuning,
-        audioModeWireValue = playback.castAudioModeWireValue,
-        audioModeIntensity = playback.castAudioModeIntensity
-    )
+    return liveTuningParams(state, savedParams)
 }
 
 // Whether a branch tuning reset would change anything. Listed field by field rather than derived
 // from the saved-params string, so a future non-tuning param can never count as tuning.
-// highlightAnchorBranch is a sticky preference that a reset keeps, so it never counts.
+// The jump highlights are sticky preferences that a reset keeps, so they never count.
 internal fun hasNonDefaultBranchTuning(
     tuning: TuningState,
     hasDeletedBranches: Boolean,
@@ -155,31 +154,34 @@ internal fun autoFavoriteForUserSuppliedTrack(
         duration = playback.trackDurationSeconds,
         sourceType = favoriteSourceTypeFromProvider(sourceProvider)
             ?: if (!sourceId.isNullOrBlank()) FavoriteSourceType.Youtube else FavoriteSourceType.Upload,
-        tuningParams = tuningParamsForCurrentTrack(state, engineTuningParams),
+        tuningParams = tuningParamsForCurrentTrack(state, engineTuningParams = engineTuningParams),
         playMode = null
     )
 }
 
 // Tuning as it stands right now, from whichever source is live. Unlike the capture path this
 // reads no engine state, so it can be recomputed on every frame; the engine's deleted branches
-// are left out, and the comparison ignores them to match.
-internal fun liveTuningParams(state: UiState): String? {
+// are left out, and the comparison ignores them to match. While casting, a phone-only mode in
+// [savedParams] counts as live, as a cast commit keeps it.
+internal fun liveTuningParams(state: UiState, savedParams: String? = null): String? {
     val playback = state.playback
     if (playback.playMode != PlaybackMode.Jukebox) {
         return null
     }
+    val audioMode = if (playback.isCasting) {
+        castCommitAudioMode(
+            wireValue = playback.castAudioModeWireValue,
+            intensity = playback.castAudioModeIntensity,
+            savedParams = savedParams,
+            receiverAudioModes = playback.castSupportedAudioModes
+        )
+    } else {
+        SavedAudioMode(playback.jukeboxAudioMode.wireValue, playback.jukeboxAudioModeIntensity)
+    }
     return TuningParamsCodec.buildSavedTuningParams(
         tuning = state.tuning,
-        audioModeWireValue = if (playback.isCasting) {
-            playback.castAudioModeWireValue
-        } else {
-            playback.jukeboxAudioMode.wireValue
-        },
-        audioModeIntensity = if (playback.isCasting) {
-            playback.castAudioModeIntensity
-        } else {
-            playback.jukeboxAudioModeIntensity
-        }
+        audioModeWireValue = audioMode.wireValue,
+        audioModeIntensity = audioMode.intensity
     )
 }
 
@@ -200,7 +202,7 @@ internal fun hasFavoriteTuningDrift(state: UiState, favorite: FavoriteTrack?): B
         return true
     }
     return !TuningParamsCodec.savedTuningParamsEquivalent(
-        liveTuningParams(state),
+        liveTuningParams(state, favorite.tuningParams),
         favorite.tuningParams
     )
 }
@@ -234,6 +236,10 @@ internal fun playbackTransportContentDescription(playback: PlaybackState): Int {
         else -> R.string.playback_play
     }
 }
+
+// The jump the visualization lights ahead: on-device playback with the highlight on.
+internal fun visibleUpcomingJump(playback: PlaybackState, tuning: TuningState): UpcomingJump? =
+    playback.upcomingJump.takeIf { tuning.highlightUpcomingJump && playback.isRunning && !playback.isCasting }
 
 internal fun jumpLineForEngineState(engineState: JukeboxState, startedAt: Long): JumpLine? {
     val jumpFrom = engineState.lastJumpFromIndex ?: return null

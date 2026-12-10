@@ -15,14 +15,13 @@ class TuningParamsCodecTest {
 
     @Test
     fun parseExtractsKnownFields() {
-        val parsed = TuningParamsCodec.parse("jb=1&lg=0&sq=0&thresh=27&bp=12,34,56&d=3,8&ab=22&ah=1")
+        val parsed = TuningParamsCodec.parse("jb=1&lg=0&sq=0&thresh=27&bp=12,34,56&d=3,8&ab=22")
 
         assertNotNull(parsed)
         assertEquals(27, parsed?.threshold)
         assertEquals(12, parsed?.minProbPercent)
         assertEquals(34, parsed?.maxProbPercent)
         assertEquals(56, parsed?.rampPercent)
-        assertTrue(parsed?.highlightAnchorBranch == true)
         assertTrue(parsed?.justBackwards == true)
         assertEquals(0, parsed?.minJumpDistancePercent)
         assertTrue(parsed?.removeSequentialBranches == true)
@@ -51,12 +50,12 @@ class TuningParamsCodecTest {
 
     @Test
     fun castPayloadKeepsBothAbFormsAndDropsAMalformedOne() {
-        assertEquals("ab=12", TuningParamsCodec.buildCastLoadPayload("ab=12", highlightAnchorBranch = false))
+        assertEquals("ab=12", TuningParamsCodec.buildCastLoadPayload("ab=12"))
         assertEquals(
             "jb=1&ab=289-23",
-            TuningParamsCodec.buildCastLoadPayload("jb=1&ab=289-23", highlightAnchorBranch = false)
+            TuningParamsCodec.buildCastLoadPayload("jb=1&ab=289-23")
         )
-        assertEquals("jb=1", TuningParamsCodec.buildCastLoadPayload("jb=1&ab=23-289", highlightAnchorBranch = false))
+        assertEquals("jb=1", TuningParamsCodec.buildCastLoadPayload("jb=1&ab=23-289"))
     }
 
     @Test
@@ -96,14 +95,43 @@ class TuningParamsCodecTest {
     }
 
     @Test
-    fun parseExtractsHighlightAndIgnoresUnknownParams() {
-        assertTrue(TuningParamsCodec.parse("ah=1")?.highlightAnchorBranch == true)
+    fun parseIgnoresUnknownParams() {
         assertNull(TuningParamsCodec.parse("foo=bar"))
+        assertNull(TuningParamsCodec.parse("am=bogus&foo=bar"))
+        assertEquals(TuningParamsCodec.parse("jb=1"), TuningParamsCodec.parse("jb=1&foo=bar"))
+    }
 
-        val parsed = TuningParamsCodec.parse("jb=1&foo=bar&ah=1")
-        assertNotNull(parsed)
-        assertTrue(parsed?.justBackwards == true)
-        assertTrue(parsed?.highlightAnchorBranch == true)
+    @Test
+    fun aStoredAhParamReadsAndBuildsLikeTheStringWithoutIt() {
+        val cases = mapOf(
+            "ah=1" to null,
+            "ah=0" to null,
+            "am=bogus&ah=1" to "am=bogus",
+            "thresh=45&ah=0" to "thresh=45",
+            "jb=1&ah=1&bl=10&bp=1,2,3&d=3,9&ab=289-23&am=lofi&ai=120" to
+                "jb=1&bl=10&bp=1,2,3&d=3,9&ab=289-23&am=lofi&ai=120"
+        )
+        for ((withAh, without) in cases) {
+            assertEquals(withAh, TuningParamsCodec.parse(without), TuningParamsCodec.parse(withAh))
+            assertEquals(withAh, savedFrom(without), savedFrom(withAh))
+            assertEquals(
+                withAh,
+                TuningParamsCodec.buildCastLoadPayload(without),
+                TuningParamsCodec.buildCastLoadPayload(withAh)
+            )
+            assertTrue(withAh, TuningParamsCodec.savedTuningParamsEquivalent(withAh, without))
+        }
+        assertNull(TuningParamsCodec.parse("ah=1"))
+        assertFalse(TuningParamsCodec.savedTuningParamsEquivalent("jb=1&ah=1", "ah=1"))
+    }
+
+    private fun savedFrom(raw: String?): String? {
+        val parsed = TuningParamsCodec.parse(raw)
+        return TuningParamsCodec.buildSavedTuningParams(
+            tuning = TuningParamsCodec.mergeIntoState(TuningState(), parsed),
+            audioModeWireValue = parsed?.audioMode?.wireValue,
+            audioModeIntensity = parsed?.audioModeIntensity ?: AudioModeIntensity.DEFAULT
+        )
     }
 
     @Test
@@ -266,28 +294,40 @@ class TuningParamsCodecTest {
     }
 
     @Test
-    fun buildCastLoadPayloadReturnsSparsePrefsOnlyWhenRawIsMissing() {
-        val highlighted = TuningParamsCodec.buildCastLoadPayload(
-            raw = null,
-            highlightAnchorBranch = true
-        )
-        val empty = TuningParamsCodec.buildCastLoadPayload(
-            raw = null,
-            highlightAnchorBranch = false
-        )
-
-        assertEquals("ah=1", highlighted)
-        assertNull(empty)
+    fun buildCastLoadPayloadIsNullWithoutRawTuning() {
+        assertNull(TuningParamsCodec.buildCastLoadPayload(raw = null))
     }
 
     @Test
     fun buildCastLoadPayloadKeepsSparseRawTuning() {
         val payload = TuningParamsCodec.buildCastLoadPayload(
-            raw = "thresh=35&jb=1&ah=0&bp=1,2,3&d=4,9&ab=22&am=lofi",
-            highlightAnchorBranch = true
+            raw = "thresh=35&jb=1&bp=1,2,3&d=4,9&ab=22&am=lofi"
         )
 
-        assertEquals("thresh=35&jb=1&ah=1&bp=1,2,3&d=4,9&ab=22&am=lofi", payload)
+        assertEquals("thresh=35&jb=1&bp=1,2,3&d=4,9&ab=22&am=lofi", payload)
+    }
+
+    @Test
+    fun buildCastLoadPayloadKeepsTheValidBranchProbabilityFields() {
+        assertEquals("bp=30,,15", TuningParamsCodec.buildCastLoadPayload(raw = "bp=30,,15"))
+        assertEquals("bp=,100,", TuningParamsCodec.buildCastLoadPayload(raw = "bp=,120,x"))
+        assertEquals("jb=1", TuningParamsCodec.buildCastLoadPayload(raw = "jb=1&bp=a,b,c"))
+        assertEquals("jb=1", TuningParamsCodec.buildCastLoadPayload(raw = "jb=1&bp=1,2"))
+    }
+
+    @Test
+    fun buildCastLoadPayloadLeavesOutAModeTheReceiverDoesNotList() {
+        val receiverModes = listOf("off", "nightcore")
+        assertEquals(
+            "jb=1",
+            TuningParamsCodec.buildCastLoadPayload(raw = "jb=1&am=swing&ai=120", receiverAudioModes = receiverModes)
+        )
+        assertEquals(
+            "am=nightcore&ai=120",
+            TuningParamsCodec.buildCastLoadPayload(raw = "am=nightcore&ai=120", receiverAudioModes = receiverModes)
+        )
+        // An unknown receiver list sends the mode; the receiver ignores one it cannot play.
+        assertEquals("am=swing", TuningParamsCodec.buildCastLoadPayload(raw = "am=swing"))
     }
 
     @Test
@@ -295,29 +335,25 @@ class TuningParamsCodecTest {
         assertEquals(
             "bl=30&jb=1",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "lg=1&jb=1&bl=30",
-                highlightAnchorBranch = false
+                raw = "lg=1&jb=1&bl=30"
             )
         )
         assertEquals(
             "bl=20",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "lg=1",
-                highlightAnchorBranch = false
+                raw = "lg=1"
             )
         )
         assertEquals(
             "bl=0",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "lg=0",
-                highlightAnchorBranch = false
+                raw = "lg=0"
             )
         )
         assertEquals(
             "bl=0",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "bl=0",
-                highlightAnchorBranch = false
+                raw = "bl=0"
             )
         )
     }
@@ -327,22 +363,19 @@ class TuningParamsCodecTest {
         assertEquals(
             "am=eight_bit",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "am=eight_bit",
-                highlightAnchorBranch = false
+                raw = "am=eight_bit"
             )
         )
         assertEquals(
             "am=underwater",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "am=underwater",
-                highlightAnchorBranch = false
+                raw = "am=underwater"
             )
         )
         assertEquals(
             "am=cathedral",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "am=cathedral",
-                highlightAnchorBranch = false
+                raw = "am=cathedral"
             )
         )
     }
@@ -350,18 +383,16 @@ class TuningParamsCodecTest {
     @Test
     fun buildCastLoadPayloadDropsInvalidThresholdAndAudioMode() {
         val payload = TuningParamsCodec.buildCastLoadPayload(
-            raw = "thresh=0&jb=1&am=chipmunk",
-            highlightAnchorBranch = true
+            raw = "thresh=0&jb=1&am=chipmunk"
         )
 
-        assertEquals("jb=1&ah=1", payload)
+        assertEquals("jb=1", payload)
     }
 
     @Test
     fun buildCastLoadPayloadDropsUnknownKeys() {
         val payload = TuningParamsCodec.buildCastLoadPayload(
-            raw = "jb=1&foo=bar&d=2&am=nightcore",
-            highlightAnchorBranch = false
+            raw = "jb=1&foo=bar&d=2&am=nightcore"
         )
 
         assertEquals("jb=1&d=2&am=nightcore", payload)
@@ -370,8 +401,7 @@ class TuningParamsCodecTest {
     @Test
     fun buildCastLoadPayloadKeepsExplicitOffAudioMode() {
         val payload = TuningParamsCodec.buildCastLoadPayload(
-            raw = "am=off",
-            highlightAnchorBranch = false
+            raw = "am=off"
         )
 
         assertEquals("am=off", payload)
@@ -382,8 +412,7 @@ class TuningParamsCodecTest {
         assertEquals(
             "am=vaporwave&ai=150",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "am=vaporwave&ai=150",
-                highlightAnchorBranch = false
+                raw = "am=vaporwave&ai=150"
             )
         )
     }
@@ -393,22 +422,19 @@ class TuningParamsCodecTest {
         assertEquals(
             "am=lofi",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "am=lofi&ai=150",
-                highlightAnchorBranch = false
+                raw = "am=lofi&ai=150"
             )
         )
         assertEquals(
             "am=nightcore",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "am=nightcore&ai=100",
-                highlightAnchorBranch = false
+                raw = "am=nightcore&ai=100"
             )
         )
         assertEquals(
             "jb=1",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "jb=1&ai=150",
-                highlightAnchorBranch = false
+                raw = "jb=1&ai=150"
             )
         )
     }
@@ -418,8 +444,7 @@ class TuningParamsCodecTest {
         assertEquals(
             "am=nightcore&ai=150",
             TuningParamsCodec.buildCastLoadPayload(
-                raw = "am=nightcore&ai=200",
-                highlightAnchorBranch = false
+                raw = "am=nightcore&ai=200"
             )
         )
     }
@@ -613,18 +638,6 @@ class TuningParamsCodecTest {
     }
 
     @Test
-    fun stripHighlightAnchorParamDropsHighlightOnlyPayload() {
-        val stripped = TuningParamsCodec.stripHighlightAnchorParam("ah=1")
-        assertNull(stripped)
-    }
-
-    @Test
-    fun stripHighlightAnchorParamKeepsTrackSpecificTuning() {
-        val stripped = TuningParamsCodec.stripHighlightAnchorParam("jb=1&ah=1&d=3,9&ab=22&am=lofi")
-        assertEquals("jb=1&d=3%2C9&ab=22&am=lofi", stripped)
-    }
-
-    @Test
     fun mergeIntoStateOnlyOverridesPresentValues() {
         val base = TuningState(
             threshold = 33,
@@ -708,12 +721,11 @@ class TuningParamsCodecTest {
     }
 
     @Test
-    fun savedTuningParamsEquivalentIgnoresDeletedBranchesAndHighlightAnchor() {
+    fun savedTuningParamsEquivalentIgnoresDeletedBranches() {
         // Edge ids are positional in the rebuilt graph, so a restored list can differ
-        // numerically from the saved one; ah is never part of persisted tuning.
+        // numerically from the saved one.
         assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("jb=1&d=4,9", "jb=1"))
         assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("d=4,9", "d=9,4"))
-        assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("jb=1&ah=1", "jb=1"))
     }
 
     @Test

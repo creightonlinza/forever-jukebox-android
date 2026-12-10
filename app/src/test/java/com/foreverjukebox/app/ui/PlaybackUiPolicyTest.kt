@@ -3,6 +3,7 @@ package com.foreverjukebox.app.ui
 import com.foreverjukebox.app.BuildConfig
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.engine.JukeboxState
+import com.foreverjukebox.app.engine.UpcomingJump
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -39,6 +40,31 @@ class PlaybackUiPolicyTest {
         assertEquals(1, line?.from)
         assertEquals(0, line?.to)
         assertEquals(1234L, line?.startedAt)
+    }
+
+    @Test
+    fun upcomingJumpShowsOnlyWhilePlayingOnDeviceWithTheHighlightOn() {
+        val jump = UpcomingJump(fromIndex = 10, toIndex = 2)
+        val playing = PlaybackState(isRunning = true, upcomingJump = jump)
+        val on = TuningState()
+
+        assertTrue(on.highlightUpcomingJump)
+        assertEquals(jump, visibleUpcomingJump(playing, on))
+        assertNull(visibleUpcomingJump(playing, on.copy(highlightUpcomingJump = false)))
+        assertNull(visibleUpcomingJump(playing.copy(isRunning = false, isPaused = true), on))
+        assertNull(visibleUpcomingJump(playing.copy(isCasting = true), on))
+        assertNull(visibleUpcomingJump(playing.copy(upcomingJump = null), on))
+    }
+
+    @Test
+    fun appModeSwitchKeepsTheJumpHighlightPreferences() {
+        val current = UiState(
+            tuning = TuningState(highlightAnchorBranch = true, highlightUpcomingJump = false, justBackwards = true)
+        )
+
+        val next = stateAfterModeChangeReset(current, AppMode.Local, castEnabled = false).tuning
+
+        assertEquals(TuningState(highlightAnchorBranch = true, highlightUpcomingJump = false), next)
     }
 
     @Test
@@ -646,5 +672,14 @@ class PlaybackUiPolicyTest {
         assertTrue(shouldShowPlaylistControls(inactivePlaylist))
         assertFalse(shouldShowActivePlaylistControls(inactivePlaylist))
         assertTrue(shouldShowActivePlaylistControls(inactivePlaylist.copy(currentIndex = 0)))
+    }
+
+    @Test
+    fun modeChangeResetKeepsTheActiveLayout() {
+        val current = UiState(playback = PlaybackState(activeVizIndex = 4))
+
+        val reset = stateAfterModeChangeReset(current, AppMode.Local, castEnabled = false)
+
+        assertEquals(4, reset.playback.activeVizIndex)
     }
 }

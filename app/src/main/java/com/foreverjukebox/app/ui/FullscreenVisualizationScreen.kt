@@ -51,9 +51,12 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.foreverjukebox.app.audio.SpectrumTap
 import com.foreverjukebox.app.visualization.AutocanonizerVisualization
 import com.foreverjukebox.app.visualization.EdgeRouting
 import com.foreverjukebox.app.visualization.JukeboxVisualization
+import com.foreverjukebox.app.visualization.SpectrumStrip
+import com.foreverjukebox.app.visualization.SpectrumToggle
 import com.foreverjukebox.app.visualization.WubMachineVisualization
 import com.foreverjukebox.app.visualization.beatTilesForVisualization
 import com.foreverjukebox.app.visualization.edgeRoutingForVisualization
@@ -71,6 +74,8 @@ internal fun FullscreenVisualizationScreen(
     onSelectBeat: (Int) -> Unit,
     onSelectWubMachinePosition: (Double) -> Unit,
     onSetWubMachineLoop: (Boolean) -> Unit,
+    onSetSpectrumEnabled: (Boolean) -> Unit,
+    spectrumTap: SpectrumTap,
     onSkipPrevious: () -> Unit,
     onSkipNext: () -> Unit
 ) {
@@ -111,6 +116,7 @@ internal fun FullscreenVisualizationScreen(
             edgeRouting = edgeRouting,
             modifier = Modifier.size(squareSize),
             jukeboxModifier = jukeboxModifier,
+            spectrumTap = spectrumTap,
             onSelectBeat = onSelectBeat,
             onSelectWubMachinePosition = onSelectWubMachinePosition
         )
@@ -128,19 +134,28 @@ internal fun FullscreenVisualizationScreen(
         }
 
         if (inJukebox) {
-            PillMenuButton(
-                label = vizLabels.getOrNull(playback.activeVizIndex)
-                    ?: stringResource(R.string.playback_select_visualization),
-                options = vizLabels,
-                onSelect = onSetVisualization,
+            Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .windowInsetsPadding(WindowInsets.systemBars)
                     .padding(18.dp),
-                height = 36.dp,
-                contentPadding = ButtonDefaults.ContentPadding,
-                textStyle = MaterialTheme.typography.labelLarge
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PillMenuButton(
+                    label = vizLabels.getOrNull(playback.activeVizIndex)
+                        ?: stringResource(R.string.playback_select_visualization),
+                    options = vizLabels,
+                    onSelect = onSetVisualization,
+                    height = 36.dp,
+                    contentPadding = ButtonDefaults.ContentPadding,
+                    textStyle = MaterialTheme.typography.labelLarge
+                )
+                SpectrumToggle(
+                    checked = playback.spectrumEnabled,
+                    onCheckedChange = onSetSpectrumEnabled,
+                    size = 36.dp
+                )
+            }
         }
 
         FullscreenBottomControls(
@@ -215,6 +230,7 @@ private fun FullscreenVisualizationContent(
     edgeRouting: EdgeRouting,
     modifier: Modifier,
     jukeboxModifier: Modifier,
+    spectrumTap: SpectrumTap,
     onSelectBeat: (Int) -> Unit,
     onSelectWubMachinePosition: (Double) -> Unit
 ) {
@@ -222,6 +238,14 @@ private fun FullscreenVisualizationContent(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
+        if (playback.playMode == PlaybackMode.Jukebox) {
+            SpectrumStrip(
+                tap = spectrumTap,
+                enabled = playback.spectrumEnabled,
+                playing = playback.isRunning,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
         when (playback.playMode) {
             PlaybackMode.Autocanonizer -> AutocanonizerVisualization(
                 data = playback.autocanonizerData,
@@ -245,6 +269,7 @@ private fun FullscreenVisualizationContent(
                 beatTiles = beatTilesForVisualization(playback.activeVizIndex),
                 beatVisits = playback.beatVisits,
                 highlightAnchorBranch = tuning.highlightAnchorBranch,
+                upcomingJump = visibleUpcomingJump(playback, tuning),
                 onSelectBeat = onSelectBeat,
                 modifier = jukeboxModifier
             )

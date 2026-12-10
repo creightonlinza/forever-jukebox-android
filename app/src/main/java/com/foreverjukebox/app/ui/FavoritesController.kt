@@ -255,11 +255,7 @@ class FavoritesController(
     ): List<FavoriteTrack> {
         val normalized = items.mapNotNull { item ->
             val uniqueSongId = canonicalTrackId(item.uniqueSongId) ?: return@mapNotNull null
-            item.copy(
-                uniqueSongId = uniqueSongId,
-                artist = item.artist,
-                tuningParams = TuningParamsCodec.stripHighlightAnchorParam(item.tuningParams)
-            )
+            item.copy(uniqueSongId = uniqueSongId)
         }
         return sortFavorites(normalized).take(sanitizeMaxFavorites(maxFavorites))
     }
