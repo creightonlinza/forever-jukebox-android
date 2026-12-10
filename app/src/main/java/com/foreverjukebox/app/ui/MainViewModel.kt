@@ -315,6 +315,7 @@ private data class CrashContextKeys(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = AppPreferences(application)
     private val serverGateway = createServerGateway()
+    private val hasNetwork get() = serverGateway.reachability.state.value.hasNetwork
     private val networkMonitor = startNetworkMonitor(application, serverGateway.reachability)
     private var probeInFlight: Pair<String, Deferred<Unit>>? = null
     private var skipProbe: Job? = null
@@ -1871,8 +1872,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Probes the current server, then runs then with the result in state; with no server or no network, at once.
     private fun probeThen(then: () -> Unit): Job? {
         val current = state.value
-        val canProbe = current.appMode == AppMode.Server && current.baseUrl.isNotBlank() &&
-            serverGateway.reachability.state.value.hasNetwork
+        val canProbe = current.appMode == AppMode.Server && current.baseUrl.isNotBlank() && hasNetwork
         if (!canProbe) {
             then()
             return null
@@ -2858,7 +2858,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     AppLog.error(TAG, "Failed to resolve source for cast", error)
                     showToast(CAST_QUEUE_FAILURE_MESSAGE)
                 } catch (error: IOException) {
-                    AppLog.error(TAG, "Failed to resolve source for cast", error)
+                    if (isOfflineNetworkFailure(error, hasNetwork)) {
+                        AppLog.warn(TAG, "Failed to resolve source for cast", error)
+                    } else {
+                        AppLog.error(TAG, "Failed to resolve source for cast", error)
+                    }
                     showToast(CAST_QUEUE_FAILURE_MESSAGE)
                 } catch (error: IllegalArgumentException) {
                     AppLog.error(TAG, "Failed to resolve source for cast", error)
@@ -3084,7 +3088,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             throw cancel
         } catch (error: IOException) {
             AppLog.warn(TAG, "Failed to load existing job", error)
-            playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
+            val offline = isOfflineNetworkFailure(error, hasNetwork)
+            playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED, expected = offline)
         } catch (error: IllegalArgumentException) {
             AppLog.warn(TAG, "Failed to load existing job", error)
             playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
@@ -3158,14 +3163,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     return@launch
                 } catch (error: IOException) {
-                    // UnknownHostException/ConnectException here usually means Android is
-                    // gating the app's network (doze/app standby, network transition), not
-                    // that the host is down — the same restriction that transiently blocks
-                    // MediaCodec. Both clear on their own, so back off and retry, preferring
-                    // the cached copy over re-downloading.
-                    // Without a network the backoff cannot help. Android keeps hasNetwork true in doze.
-                    val maxAttempts =
-                        if (serverGateway.reachability.state.value.hasNetwork) SERVER_LOAD_NETWORK_MAX_ATTEMPTS else 1
+                    // Doze, standby and network handoff gate DNS/connect and MediaCodec transiently, so back off and
+                    // retry the cached copy first; with no network the backoff cannot help. Doze keeps hasNetwork true.
+                    val maxAttempts = if (hasNetwork) SERVER_LOAD_NETWORK_MAX_ATTEMPTS else 1
                     if (isRetryableNetworkError(error) && attempt < maxAttempts) {
                         AppLog.warn(TAG, "$failureLogMessage (attempt $attempt); retrying", error)
                         delay(SERVER_LOAD_NETWORK_BASE_RETRY_DELAY_MS shl (attempt - 1))
@@ -3182,13 +3182,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         cachedJobId = cachedJobId,
                         cachedDecodeFailure = cachedJobId?.let {
                             playbackCoordinator.recentTransientDecodeFailure(it)
-                        }
+                        },
+                        hasNetwork = hasNetwork
                     )
                     diagnostics.logAnalysisFailed("server", surface.reason)
                     if (!isRetryableNetworkError(error)) {
                         AppLog.warn(TAG, failureLogMessage, error)
                     }
-                    playbackCoordinator.setAnalysisError(surface.message, cause = surface.cause)
+                    playbackCoordinator.setAnalysisError(
+                        surface.message,
+                        cause = surface.cause,
+                        expected = surface.expected
+                    )
                     return@launch
                 } catch (error: IllegalArgumentException) {
                     diagnostics.logAnalysisFailed("server", error.javaClass.simpleName)
@@ -3207,11 +3212,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun ensureJukeboxRuntimeReady(current: PlaybackState): Boolean {
         if (!current.audioLoaded || !controller.player.hasAudio()) {
-            val audioReady = playbackCoordinator.ensureAudioReady()
-            if (!audioReady) {
-                playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_audio_unavailable))
-                return false
-            }
+            if (!playbackCoordinator.ensureAudioReady()) return false
         }
         val hasAnalysis = controller.engine.getGraphState() != null
         if (hasAnalysis) {
@@ -3374,11 +3375,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun startOrResumeWubMachinePlayback(current: PlaybackState, from: Double? = null) {
         viewModelScope.launch {
             if (!current.audioLoaded || !controller.player.hasAudio()) {
-                val ready = playbackCoordinator.ensureAudioReady()
-                if (!ready) {
-                    playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_audio_unavailable))
-                    return@launch
-                }
+                if (!playbackCoordinator.ensureAudioReady()) return@launch
             }
             // A remix evicted with its audio is rendered again and started once it is back.
             wubMachineCoordinator.revalidate()
@@ -3698,11 +3695,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun ensureAutocanonizerReady(current: PlaybackState): Boolean {
         if (!current.audioLoaded || !controller.player.hasAudio()) {
-            val ready = playbackCoordinator.ensureAudioReady()
-            if (!ready) {
-                playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_audio_unavailable))
-                return false
-            }
+            if (!playbackCoordinator.ensureAudioReady()) return false
         }
         if (!controller.autocanonizer.isReady()) {
             controller.syncAutocanonizerAudio()
@@ -4739,7 +4732,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 throw cancel
             } catch (error: IOException) {
                 AppLog.warn(TAG, "Failed to recover server load state", error)
-                playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED, expected = error.isNotFound())
+                val expected = error.isNotFound() || isOfflineNetworkFailure(error, hasNetwork)
+                playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED, expected = expected)
             } catch (error: IllegalArgumentException) {
                 AppLog.warn(TAG, "Failed to recover server load state", error)
                 playbackCoordinator.setAnalysisError(ErrorDisplay.LOADING_FAILED)
@@ -4886,12 +4880,17 @@ private fun TrackAnalysisStartResult.toCastQueueResponse(): CastQueueResponse = 
 internal fun isRetryableNetworkError(error: IOException): Boolean =
     error is UnknownHostException || error is ConnectException
 
+// A network failure with no network on the device is not an app or server defect, so it records no non-fatal.
+internal fun isOfflineNetworkFailure(error: IOException, hasNetwork: Boolean): Boolean =
+    !hasNetwork && isRetryableNetworkError(error)
+
 /** What a final server-load failure surfaces: the user-facing message, the throwable
- *  recorded with it, and the diagnostics reason. */
+ *  recorded with it, the diagnostics reason, and whether it is an expected offline failure (no non-fatal). */
 internal data class ServerLoadFailureSurface(
     val message: UiText,
     val cause: Throwable,
-    val reason: String
+    val reason: String,
+    val expected: Boolean = false
 )
 
 /**
@@ -4905,7 +4904,8 @@ internal data class ServerLoadFailureSurface(
 internal fun resolveServerLoadFailureSurface(
     error: IOException,
     cachedJobId: String?,
-    cachedDecodeFailure: Throwable?
+    cachedDecodeFailure: Throwable?,
+    hasNetwork: Boolean
 ): ServerLoadFailureSurface {
     val retryableNetwork = isRetryableNetworkError(error)
     if (retryableNetwork && cachedDecodeFailure != null) {
@@ -4922,7 +4922,8 @@ internal fun resolveServerLoadFailureSurface(
     return ServerLoadFailureSurface(
         message = if (retryableNetwork) UiText.Res(R.string.error_network) else ErrorDisplay.LOADING_FAILED,
         cause = error,
-        reason = error.javaClass.simpleName
+        reason = error.javaClass.simpleName,
+        expected = isOfflineNetworkFailure(error, hasNetwork)
     )
 }
 

@@ -5,6 +5,7 @@ import com.foreverjukebox.app.data.HttpStatusException
 import com.foreverjukebox.app.data.isJobNotFound
 import com.foreverjukebox.app.data.isNotFound
 import java.io.IOException
+import java.net.ConnectException
 import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,7 +46,8 @@ class ServerLoadFailurePolicyTest {
         val surface = resolveServerLoadFailureSurface(
             error = networkFailure,
             cachedJobId = jobId,
-            cachedDecodeFailure = decodeFailure
+            cachedDecodeFailure = decodeFailure,
+            hasNetwork = true
         )
 
         assertEquals(ErrorDisplay.LOADING_FAILED, surface.message)
@@ -62,7 +64,8 @@ class ServerLoadFailurePolicyTest {
         val surface = resolveServerLoadFailureSurface(
             error = networkFailure,
             cachedJobId = jobId,
-            cachedDecodeFailure = null
+            cachedDecodeFailure = null,
+            hasNetwork = true
         )
 
         assertEquals(UiText.Res(R.string.error_network), surface.message)
@@ -77,7 +80,8 @@ class ServerLoadFailurePolicyTest {
         val surface = resolveServerLoadFailureSurface(
             error = failure,
             cachedJobId = jobId,
-            cachedDecodeFailure = null
+            cachedDecodeFailure = null,
+            hasNetwork = true
         )
 
         assertEquals(ErrorDisplay.LOADING_FAILED, surface.message)
@@ -95,10 +99,25 @@ class ServerLoadFailurePolicyTest {
         val surface = resolveServerLoadFailureSurface(
             error = failure,
             cachedJobId = jobId,
-            cachedDecodeFailure = decodeFailure
+            cachedDecodeFailure = decodeFailure,
+            hasNetwork = true
         )
 
         assertEquals(ErrorDisplay.LOADING_FAILED, surface.message)
         assertSame(failure, surface.cause)
+    }
+
+    @Test
+    fun onlyNetworkFailureWithoutNetworkIsExpected() {
+        val connectFailure = ConnectException("Failed to connect to /10.0.2.2:8000")
+
+        val offline = resolveServerLoadFailureSurface(connectFailure, jobId, null, hasNetwork = false)
+        assertTrue(offline.expected)
+        assertEquals(UiText.Res(R.string.error_network), offline.message)
+        assertFalse(resolveServerLoadFailureSurface(connectFailure, jobId, null, hasNetwork = true).expected)
+        assertFalse(resolveServerLoadFailureSurface(IOException("decode"), jobId, null, hasNetwork = false).expected)
+        val codecFailure = IllegalStateException("codec")
+        val decodeBlocked = resolveServerLoadFailureSurface(connectFailure, jobId, codecFailure, hasNetwork = false)
+        assertFalse(decodeBlocked.expected)
     }
 }

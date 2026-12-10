@@ -221,6 +221,8 @@ class PlaybackCoordinator(
     private var pollJob: Job? = null
     private var backgroundAudioLoadJob: Job? = null
     private var audioLoadInFlight = false
+    private val hasNetwork get() = serverGateway.reachability.state.value.hasNetwork
+    private var audioFetchFailedOffline = false
     private var lastJobId: String? = null
     private var lastPlayCountedJobId: String? = null
     private var transientDecodeFailureJobId: String? = null
@@ -368,9 +370,9 @@ class PlaybackCoordinator(
         // the user saw but that never reaches the console is invisible to remote
         // diagnostics, which is worse than issue noise. Exceptions: the benign
         // user-cancel sentinel, and callers that mark the failure [expected] — an
-        // anticipated user-input condition (unsupported format, track too long)
-        // already surfaced with a clear message and counted in analytics — which
-        // leaves only a breadcrumb.
+        // anticipated user-input condition (unsupported format, track too long) or
+        // a network failure with no network on the device, already surfaced with a
+        // clear message — which leaves only a breadcrumb.
         if (message != LoadingAudioFeedbackController.LOCAL_ANALYSIS_CANCELLED_MESSAGE) {
             val text = message.logText(application.resources)
             if (expected) {
@@ -428,7 +430,8 @@ class PlaybackCoordinator(
                 throw cancel
             } catch (error: IOException) {
                 AppLog.warn(TAG, "Polling failed for $jobId", error)
-                setAnalysisError(ErrorDisplay.LOADING_FAILED, cause = error, expected = error.isNotFound())
+                val offline = isOfflineNetworkFailure(error, hasNetwork)
+                setAnalysisError(ErrorDisplay.LOADING_FAILED, cause = error, expected = error.isNotFound() || offline)
             } catch (error: IllegalArgumentException) {
                 AppLog.warn(TAG, "Polling failed for $jobId", error)
                 setAnalysisError(ErrorDisplay.LOADING_FAILED, cause = error)
@@ -1057,8 +1060,12 @@ class PlaybackCoordinator(
         syncPlaybackServiceSession()
     }
 
-    suspend fun ensureAudioReady(): Boolean = audioLoadHold.hold {
-        ensureAudioReadyHeld()
+    // Surfaces "audio unavailable" when audio cannot be made ready.
+    suspend fun ensureAudioReady(): Boolean {
+        audioFetchFailedOffline = false
+        val ready = audioLoadHold.hold { ensureAudioReadyHeld() }
+        if (!ready) setAnalysisError(UiText.Res(R.string.error_audio_unavailable), expected = audioFetchFailedOffline)
+        return ready
     }
 
     // Catches Throwable around audio decoding on purpose: an OutOfMemoryError (not an
@@ -1123,7 +1130,12 @@ class PlaybackCoordinator(
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (error: IOException) {
-            AppLog.error(TAG, "Failed to load audio for $jobId", error)
+            audioFetchFailedOffline = isOfflineNetworkFailure(error, hasNetwork)
+            if (audioFetchFailedOffline) {
+                AppLog.warn(TAG, "Failed to load audio for $jobId", error)
+            } else {
+                AppLog.error(TAG, "Failed to load audio for $jobId", error)
+            }
             updatePlaybackState { it.copy(audioLoading = false, audioLoaded = false) }
             syncPlaybackServiceSession()
             false
