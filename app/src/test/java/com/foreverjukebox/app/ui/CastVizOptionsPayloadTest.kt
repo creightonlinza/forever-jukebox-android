@@ -32,4 +32,27 @@ class CastVizOptionsPayloadTest {
             buildSetVizOptionsMessage(spectrum = false, upcomingJump = true)
         )
     }
+
+    @Test
+    fun loadVizOptionsComeFromTheStateGiven() {
+        val state = UiState(
+            playback = PlaybackState(activeVizIndex = 3, spectrumEnabled = true),
+            tuning = TuningState(highlightUpcomingJump = false)
+        )
+
+        assertEquals(CastLoadVizOptions(vizIndex = 3, spectrum = true, upcomingJump = false), castLoadVizOptions(state))
+    }
+
+    @Test
+    fun loadVizOptionsFollowAChangeMadeAfterTheCastRequest() {
+        var state = UiState(playback = PlaybackState(spectrumEnabled = false))
+        val getState = { state }
+        val atRequest = castLoadVizOptions(getState())
+
+        state = state.copy(playback = state.playback.copy(spectrumEnabled = true, activeVizIndex = 6))
+
+        assertEquals(false, atRequest.spectrum)
+        assertEquals(true, castLoadVizOptions(getState()).spectrum)
+        assertEquals(6, castLoadVizOptions(getState()).vizIndex)
+    }
 }

@@ -73,6 +73,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -725,7 +726,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            preferences.activeVizIndex.collect { index ->
+            preferences.activeVizIndex.savedOrCastMirrored().collect { index ->
                 val resolvedIndex = if (index in 0 until visualizationCount) {
                     index
                 } else {
@@ -783,12 +784,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            preferences.spectrumEnabled.collect { enabled ->
+            preferences.spectrumEnabled.savedOrCastMirrored().collect { enabled ->
                 _state.update { it.copy(playback = it.playback.copy(spectrumEnabled = enabled)) }
             }
         }
         viewModelScope.launch {
-            preferences.highlightAnchorBranch.collect { enabled ->
+            preferences.highlightAnchorBranch.savedOrCastMirrored().collect { enabled ->
                 _state.update {
                     it.copy(
                         tuning = it.tuning.copy(highlightAnchorBranch = enabled)
@@ -797,7 +798,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            preferences.highlightUpcomingJump.collect { enabled ->
+            preferences.highlightUpcomingJump.savedOrCastMirrored().collect { enabled ->
                 _state.update { it.copy(tuning = it.tuning.copy(highlightUpcomingJump = enabled)) }
             }
         }
@@ -1420,7 +1421,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 favoritesSyncLoading = false,
                 listenFavoriteToggleInFlight = false,
                 search = SearchState(),
-                playback = PlaybackState(spectrumEnabled = current.playback.spectrumEnabled),
+                playback = PlaybackState(
+                    activeVizIndex = current.playback.activeVizIndex,
+                    spectrumEnabled = current.playback.spectrumEnabled
+                ),
                 playlist = JukeboxPlaylistState()
             )
         }
@@ -4185,6 +4189,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             preferences.setLocalAnalysisSort(sortKey.name, sortDirection.name)
         }
     }
+
+    private fun <T> Flow<T>.savedOrCastMirrored(): Flow<T> =
+        savedOrCastMirrored(state.map { it.playback.isCasting })
 
     fun setActiveVisualization(index: Int) {
         if (index !in 0 until visualizationCount) {

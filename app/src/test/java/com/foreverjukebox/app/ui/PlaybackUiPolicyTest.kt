@@ -673,4 +673,13 @@ class PlaybackUiPolicyTest {
         assertFalse(shouldShowActivePlaylistControls(inactivePlaylist))
         assertTrue(shouldShowActivePlaylistControls(inactivePlaylist.copy(currentIndex = 0)))
     }
+
+    @Test
+    fun modeChangeResetKeepsTheActiveLayout() {
+        val current = UiState(playback = PlaybackState(activeVizIndex = 4))
+
+        val reset = stateAfterModeChangeReset(current, AppMode.Local, castEnabled = false)
+
+        assertEquals(4, reset.playback.activeVizIndex)
+    }
 }

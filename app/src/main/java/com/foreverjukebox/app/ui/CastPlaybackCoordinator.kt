@@ -141,9 +141,7 @@ class CastPlaybackCoordinator(
                     title = title,
                     artist = artist,
                     tuningParams = resolvedCastTuningParams,
-                    vizIndex = currentState.playback.activeVizIndex,
-                    spectrum = currentState.playback.spectrumEnabled,
-                    upcomingJump = currentState.tuning.highlightUpcomingJump,
+                    vizOptions = castLoadVizOptions(getState()),
                     debug = castDebugFlag()
                 )
                 CastRelayClient.PullResult.Forbidden -> postCastError(CAST_PULL_FORBIDDEN_MESSAGE)
@@ -194,9 +192,6 @@ class CastPlaybackCoordinator(
             raw = tuningParams,
             highlightAnchorBranch = currentState.tuning.highlightAnchorBranch
         )
-        val vizIndex = currentState.playback.activeVizIndex
-        val spectrum = currentState.playback.spectrumEnabled
-        val upcomingJump = currentState.tuning.highlightUpcomingJump
         lastCastRequest = CastLoadRequest.Local(fingerprint, sourceUri, title, artist, tuningParams)
         updateState {
             it.copy(
@@ -237,9 +232,7 @@ class CastPlaybackCoordinator(
         onSyncCastNotification()
         castLoadJob?.cancel()
         castLoadJob = scope.launch {
-            performLocalUpload(
-                session, fingerprint, sourceUri, title, artist, resolvedCastTuningParams, vizIndex, spectrum, upcomingJump
-            )
+            performLocalUpload(session, fingerprint, sourceUri, title, artist, resolvedCastTuningParams)
         }
         return true
     }
@@ -250,10 +243,7 @@ class CastPlaybackCoordinator(
         sourceUri: String,
         title: String?,
         artist: String?,
-        castTuningParams: String?,
-        vizIndex: Int?,
-        spectrum: Boolean,
-        upcomingJump: Boolean
+        castTuningParams: String?
     ) {
         var lastReportedPercent = -1
         val source = try {
@@ -306,9 +296,8 @@ class CastPlaybackCoordinator(
                     title = title,
                     artist = artist,
                     tuningParams = castTuningParams,
-                    vizIndex = vizIndex,
-                    spectrum = spectrum,
-                    upcomingJump = upcomingJump,
+                    // Read at send time: a display option can change during the upload.
+                    vizOptions = castLoadVizOptions(getState()),
                     debug = castDebugFlag()
                 )
             }

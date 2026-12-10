@@ -234,10 +234,12 @@ class TuningCoordinator(
         audioModeWireValue: String = audioMode.wireValue,
         audioModeIntensity: Int = AudioModeIntensity.DEFAULT
     ) {
-        // Persisted; while casting, a change also goes to the receiver.
+        // A change is saved; while casting it also goes to the receiver. An unchanged value can be the receiver's.
         val upcomingJumpChanged = getState().tuning.highlightUpcomingJump != highlightUpcomingJump
         updateState { it.copy(tuning = it.tuning.copy(highlightUpcomingJump = highlightUpcomingJump)) }
-        preferences.setHighlightUpcomingJump(highlightUpcomingJump)
+        if (upcomingJumpChanged) {
+            preferences.setHighlightUpcomingJump(highlightUpcomingJump)
+        }
         if (getState().playback.isCasting) {
             if (upcomingJumpChanged) {
                 castPlaybackCoordinator.sendCastVizOptions(upcomingJump = highlightUpcomingJump)

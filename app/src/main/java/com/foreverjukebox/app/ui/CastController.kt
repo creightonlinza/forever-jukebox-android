@@ -34,6 +34,15 @@ internal fun buildCastLoadCustomData(
     }
 }.toString()
 
+/** The display options a LOAD carries. */
+data class CastLoadVizOptions(val vizIndex: Int, val spectrum: Boolean, val upcomingJump: Boolean)
+
+internal fun castLoadVizOptions(state: UiState) = CastLoadVizOptions(
+    vizIndex = state.playback.activeVizIndex,
+    spectrum = state.playback.spectrumEnabled,
+    upcomingJump = state.tuning.highlightUpcomingJump
+)
+
 /** A `setVizOptions` command; a null option is left out, so the receiver keeps its value. */
 internal fun buildSetVizOptionsMessage(spectrum: Boolean?, upcomingJump: Boolean?): String = buildJsonObject {
     put("type", "setVizOptions")
@@ -136,13 +145,18 @@ class CastController(private val application: Application) {
         title: String?,
         artist: String?,
         tuningParams: String?,
-        vizIndex: Int?,
-        spectrum: Boolean,
-        upcomingJump: Boolean,
+        vizOptions: CastLoadVizOptions,
         debug: Boolean
     ) {
         val customData = JSONObject(
-            buildCastLoadCustomData(fingerprint, tuningParams, vizIndex, spectrum, upcomingJump, debug)
+            buildCastLoadCustomData(
+                fingerprint,
+                tuningParams,
+                vizOptions.vizIndex,
+                vizOptions.spectrum,
+                vizOptions.upcomingJump,
+                debug
+            )
         )
         val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK).apply {
             title?.let { putString(MediaMetadata.KEY_TITLE, it) }

@@ -940,7 +940,10 @@ fun stateAfterModeChangeReset(
         topSongsTab = TopSongsTab.TopSongs,
         searchPanelTab = SearchPanelTab.Search,
         search = SearchState(),
-        playback = PlaybackState(spectrumEnabled = current.playback.spectrumEnabled),
+        playback = PlaybackState(
+            activeVizIndex = current.playback.activeVizIndex,
+            spectrumEnabled = current.playback.spectrumEnabled
+        ),
         playlist = JukeboxPlaylistState(),
         tuning = TuningState(
             highlightAnchorBranch = current.tuning.highlightAnchorBranch,

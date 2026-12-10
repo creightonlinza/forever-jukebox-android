@@ -6,6 +6,9 @@ import com.foreverjukebox.app.engine.parseAnchorParam
 import com.foreverjukebox.app.engine.parsePinnedThreshold
 import com.foreverjukebox.app.visualization.visualizationCount
 import java.time.OffsetDateTime
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -382,3 +385,10 @@ private fun computeDeleteEligibility(jobId: String?, createdAtEpochMs: Long?): B
 }
 
 private const val DELETE_ELIGIBILITY_WINDOW_MS = 30L * 60L * 1000L
+
+// A cast status mirrors the receiver's value into state. The saved value returns when it
+// changes or a cast session starts or ends; a write to another key does not re-apply it.
+internal fun <T> Flow<T>.savedOrCastMirrored(casting: Flow<Boolean>): Flow<T> = combine(
+    distinctUntilChanged(),
+    casting.distinctUntilChanged()
+) { saved, _ -> saved }
