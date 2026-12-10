@@ -15,14 +15,13 @@ class TuningParamsCodecTest {
 
     @Test
     fun parseExtractsKnownFields() {
-        val parsed = TuningParamsCodec.parse("jb=1&lg=0&sq=0&thresh=27&bp=12,34,56&d=3,8&ab=22&ah=1")
+        val parsed = TuningParamsCodec.parse("jb=1&lg=0&sq=0&thresh=27&bp=12,34,56&d=3,8&ab=22")
 
         assertNotNull(parsed)
         assertEquals(27, parsed?.threshold)
         assertEquals(12, parsed?.minProbPercent)
         assertEquals(34, parsed?.maxProbPercent)
         assertEquals(56, parsed?.rampPercent)
-        assertTrue(parsed?.highlightAnchorBranch == true)
         assertTrue(parsed?.justBackwards == true)
         assertEquals(0, parsed?.minJumpDistancePercent)
         assertTrue(parsed?.removeSequentialBranches == true)
@@ -96,14 +95,43 @@ class TuningParamsCodecTest {
     }
 
     @Test
-    fun parseExtractsHighlightAndIgnoresUnknownParams() {
-        assertTrue(TuningParamsCodec.parse("ah=1")?.highlightAnchorBranch == true)
+    fun parseIgnoresUnknownParams() {
         assertNull(TuningParamsCodec.parse("foo=bar"))
+        assertNull(TuningParamsCodec.parse("am=bogus&foo=bar"))
+        assertEquals(TuningParamsCodec.parse("jb=1"), TuningParamsCodec.parse("jb=1&foo=bar"))
+    }
 
-        val parsed = TuningParamsCodec.parse("jb=1&foo=bar&ah=1")
-        assertNotNull(parsed)
-        assertTrue(parsed?.justBackwards == true)
-        assertTrue(parsed?.highlightAnchorBranch == true)
+    @Test
+    fun aStoredAhParamReadsAndBuildsLikeTheStringWithoutIt() {
+        val cases = mapOf(
+            "ah=1" to null,
+            "ah=0" to null,
+            "am=bogus&ah=1" to "am=bogus",
+            "thresh=45&ah=0" to "thresh=45",
+            "jb=1&ah=1&bl=10&bp=1,2,3&d=3,9&ab=289-23&am=lofi&ai=120" to
+                "jb=1&bl=10&bp=1,2,3&d=3,9&ab=289-23&am=lofi&ai=120"
+        )
+        for ((withAh, without) in cases) {
+            assertEquals(withAh, TuningParamsCodec.parse(without), TuningParamsCodec.parse(withAh))
+            assertEquals(withAh, savedFrom(without), savedFrom(withAh))
+            assertEquals(
+                withAh,
+                TuningParamsCodec.buildCastLoadPayload(without),
+                TuningParamsCodec.buildCastLoadPayload(withAh)
+            )
+            assertTrue(withAh, TuningParamsCodec.savedTuningParamsEquivalent(withAh, without))
+        }
+        assertNull(TuningParamsCodec.parse("ah=1"))
+        assertFalse(TuningParamsCodec.savedTuningParamsEquivalent("jb=1&ah=1", "ah=1"))
+    }
+
+    private fun savedFrom(raw: String?): String? {
+        val parsed = TuningParamsCodec.parse(raw)
+        return TuningParamsCodec.buildSavedTuningParams(
+            tuning = TuningParamsCodec.mergeIntoState(TuningState(), parsed),
+            audioModeWireValue = parsed?.audioMode?.wireValue,
+            audioModeIntensity = parsed?.audioModeIntensity ?: AudioModeIntensity.DEFAULT
+        )
     }
 
     @Test
@@ -268,13 +296,12 @@ class TuningParamsCodecTest {
     @Test
     fun buildCastLoadPayloadIsNullWithoutRawTuning() {
         assertNull(TuningParamsCodec.buildCastLoadPayload(raw = null))
-        assertNull(TuningParamsCodec.buildCastLoadPayload(raw = "ah=1"))
     }
 
     @Test
-    fun buildCastLoadPayloadKeepsSparseRawTuningAndDropsAh() {
+    fun buildCastLoadPayloadKeepsSparseRawTuning() {
         val payload = TuningParamsCodec.buildCastLoadPayload(
-            raw = "thresh=35&jb=1&ah=0&bp=1,2,3&d=4,9&ab=22&am=lofi&ah=1"
+            raw = "thresh=35&jb=1&bp=1,2,3&d=4,9&ab=22&am=lofi"
         )
 
         assertEquals("thresh=35&jb=1&bp=1,2,3&d=4,9&ab=22&am=lofi", payload)
@@ -611,18 +638,6 @@ class TuningParamsCodecTest {
     }
 
     @Test
-    fun stripHighlightAnchorParamDropsHighlightOnlyPayload() {
-        val stripped = TuningParamsCodec.stripHighlightAnchorParam("ah=1")
-        assertNull(stripped)
-    }
-
-    @Test
-    fun stripHighlightAnchorParamKeepsTrackSpecificTuning() {
-        val stripped = TuningParamsCodec.stripHighlightAnchorParam("jb=1&ah=1&d=3,9&ab=22&am=lofi")
-        assertEquals("jb=1&d=3%2C9&ab=22&am=lofi", stripped)
-    }
-
-    @Test
     fun mergeIntoStateOnlyOverridesPresentValues() {
         val base = TuningState(
             threshold = 33,
@@ -706,12 +721,11 @@ class TuningParamsCodecTest {
     }
 
     @Test
-    fun savedTuningParamsEquivalentIgnoresDeletedBranchesAndHighlightAnchor() {
+    fun savedTuningParamsEquivalentIgnoresDeletedBranches() {
         // Edge ids are positional in the rebuilt graph, so a restored list can differ
-        // numerically from the saved one; ah is never part of persisted tuning.
+        // numerically from the saved one.
         assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("jb=1&d=4,9", "jb=1"))
         assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("d=4,9", "d=9,4"))
-        assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("jb=1&ah=1", "jb=1"))
     }
 
     @Test

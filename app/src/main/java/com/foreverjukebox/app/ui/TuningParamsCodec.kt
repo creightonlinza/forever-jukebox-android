@@ -8,7 +8,6 @@ import com.foreverjukebox.app.engine.formatAnchorParam
 import com.foreverjukebox.app.engine.parseAnchorParam
 import com.foreverjukebox.app.engine.parsePinnedThreshold
 import java.net.URLDecoder
-import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
 internal val ALLOWED_BRANCH_LENGTHS = setOf(5, 10, 20, 30)
@@ -18,7 +17,6 @@ data class ParsedTuningParams(
     val minProbPercent: Int?,
     val maxProbPercent: Int?,
     val rampPercent: Int?,
-    val highlightAnchorBranch: Boolean?,
     val justBackwards: Boolean?,
     val minJumpDistancePercent: Int?,
     val removeSequentialBranches: Boolean?,
@@ -29,14 +27,18 @@ data class ParsedTuningParams(
 )
 
 object TuningParamsCodec {
-    private val knownKeys = setOf("jb", "bl", "lg", "sq", "thresh", "bp", "d", "ab", "ah", "am", "ai")
+    private val knownKeys = setOf("jb", "bl", "lg", "sq", "thresh", "bp", "d", "ab", "am", "ai")
+
+    fun hasKnownKey(raw: String?): Boolean =
+        !raw.isNullOrBlank() && parseQuery(raw).keys.any { it in knownKeys }
 
     fun parse(raw: String?): ParsedTuningParams? {
         if (raw.isNullOrBlank()) {
             return null
         }
-        val params = parseQuery(raw)
-        if (params.keys.none { it in knownKeys }) {
+        // An unknown key is ignored, so a string reads the same as it does without that key.
+        val params = parseQuery(raw).filterKeys { it in knownKeys }
+        if (params.isEmpty()) {
             return null
         }
         val audioMode = JukeboxAudioMode.fromWireValue(params.firstValue("am"))
@@ -79,7 +81,6 @@ object TuningParamsCodec {
             minProbPercent = minProbPercent,
             maxProbPercent = maxProbPercent,
             rampPercent = rampPercent,
-            highlightAnchorBranch = parseStandardBoolean(params.firstValue("ah")),
             justBackwards = parseStandardBoolean(params.firstValue("jb")),
             minJumpDistancePercent = minJumpDistancePercent,
             removeSequentialBranches = parseRemoveSequential(params.firstValue("sq")),
@@ -91,8 +92,8 @@ object TuningParamsCodec {
     }
 
     /**
-     * The LOAD `tuningParams`. `ah` never travels here (anchor highlight is a display option), and a
-     * mode outside a non-empty [receiverAudioModes] is left out with its `ai`.
+     * The LOAD `tuningParams`. An unknown key is left out, and a mode outside a non-empty
+     * [receiverAudioModes] is left out with its `ai`.
      */
     fun buildCastLoadPayload(
         raw: String?,
@@ -161,8 +162,7 @@ object TuningParamsCodec {
      * track's auto-saved tuning), built from live [TuningState] instead of the local engine —
      * the source of truth while casting, where the engine is reset on connect and never sees
      * cast tuning edits. Mirrors the engine capture format: only non-default values are
-     * emitted and a fully default state yields null. `ah` is never emitted (persisted tuning
-     * strips it).
+     * emitted and a fully default state yields null.
      */
     fun buildSavedTuningParams(
         tuning: TuningState,
@@ -214,8 +214,7 @@ object TuningParamsCodec {
      * app as well as from here, so key order, legacy spellings (`lg`, `jb=true`, `am=off`), and
      * explicitly written defaults all have to read as a match against a locally built string.
      *
-     * Deleted branches (`d`) are excluded, and `ah` never survives the builder because persisted
-     * tuning does not carry it.
+     * Deleted branches (`d`) are excluded.
      */
     fun savedTuningParamsEquivalent(left: String?, right: String?): Boolean {
         return canonicalSavedTuningParams(left) == canonicalSavedTuningParams(right)
@@ -256,21 +255,6 @@ object TuningParamsCodec {
         return "am=$normalized"
     }
 
-    fun stripHighlightAnchorParam(raw: String?): String? {
-        if (raw.isNullOrBlank()) {
-            return null
-        }
-        val sanitized = linkedMapOf<String, String>()
-        for ((name, values) in parseQuery(raw)) {
-            if (name == "ah") {
-                continue
-            }
-            val value = values.firstOrNull() ?: continue
-            sanitized[name] = value
-        }
-        return encodeQuery(sanitized).ifBlank { null }
-    }
-
     fun mergeIntoState(
         base: TuningState,
         parsed: ParsedTuningParams?
@@ -283,7 +267,6 @@ object TuningParamsCodec {
             minProb = parsed.minProbPercent ?: base.minProb,
             maxProb = parsed.maxProbPercent ?: base.maxProb,
             ramp = parsed.rampPercent ?: base.ramp,
-            highlightAnchorBranch = parsed.highlightAnchorBranch ?: base.highlightAnchorBranch,
             justBackwards = parsed.justBackwards ?: base.justBackwards,
             minJumpDistancePercent =
                 parsed.minJumpDistancePercent ?: base.minJumpDistancePercent,
@@ -353,14 +336,6 @@ object TuningParamsCodec {
     private fun Map<String, List<String>>.firstValue(name: String): String? =
         this[name]?.firstOrNull()
 
-    private fun encodeQuery(params: Map<String, String>): String =
-        params.entries.joinToString("&") { (key, value) ->
-            "${encode(key)}=${encode(value)}"
-        }
-
     private fun decode(value: String): String =
         URLDecoder.decode(value, StandardCharsets.UTF_8.toString())
-
-    private fun encode(value: String): String =
-        URLEncoder.encode(value, StandardCharsets.UTF_8.toString())
 }

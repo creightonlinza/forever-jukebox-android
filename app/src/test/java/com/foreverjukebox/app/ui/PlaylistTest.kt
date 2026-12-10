@@ -91,6 +91,18 @@ class PlaylistTest {
     }
 
     @Test
+    fun replaceCurrentTrackWithNoKnownTuningKeyKeepsTheEntryTuning() {
+        val current = track("B", tuningParams = "jb=1")
+        val playlist = JukeboxPlaylistState(tracks = listOf(track("A"), current), currentIndex = 1)
+
+        assertEquals(current, playlist.replaceCurrentTrackWith(track("B", tuningParams = "ah=1")).currentTrack())
+        assertEquals(
+            "am=instrumental",
+            playlist.replaceCurrentTrackWith(track("B", tuningParams = "am=instrumental")).currentTrack()?.tuningParams
+        )
+    }
+
+    @Test
     fun replaceCurrentTrackWithDuplicateAfterCurrentMergesIntoCurrentSlot() {
         val first = track("A")
         val current = track("B")

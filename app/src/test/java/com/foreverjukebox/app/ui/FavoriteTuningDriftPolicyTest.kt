@@ -36,6 +36,18 @@ class FavoriteTuningDriftPolicyTest {
     }
 
     @Test
+    fun reportsNoDriftForAStoredAhParam() {
+        val tuned = stateFor(
+            favorites = listOf(favorite(tuningParams = "jb=1&ah=1")),
+            tuning = TuningState(justBackwards = true)
+        )
+        val untuned = stateFor(favorites = listOf(favorite(tuningParams = "ah=0")))
+
+        assertFalse(hasFavoriteTuningDrift(tuned, favoriteForCurrentTrack(tuned)))
+        assertFalse(hasFavoriteTuningDrift(untuned, favoriteForCurrentTrack(untuned)))
+    }
+
+    @Test
     fun reportsNoDriftWhenTuningMatchesTheSavedTuningInAnyKeyOrder() {
         val state = stateFor(
             favorites = listOf(favorite(tuningParams = "am=lofi&jb=1")),

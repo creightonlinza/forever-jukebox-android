@@ -44,7 +44,7 @@ class TrackTuningDefaultsTest {
 
     @Test
     fun trackWithoutBranchTuningStartsFromDefaults() {
-        for (raw in listOf(null, "", "am=lofi", "ah=1", "d=3,9", "ab=7")) {
+        for (raw in listOf(null, "", "am=lofi", "d=3,9", "ab=7")) {
             assertEquals(raw.toString(), DEFAULT_JUKEBOX_CONFIG, trackTuningConfig(TuningParamsCodec.parse(raw)))
         }
     }

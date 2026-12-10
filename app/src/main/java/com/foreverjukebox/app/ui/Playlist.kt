@@ -565,7 +565,8 @@ private fun PlaylistTrack.withMetadataFrom(incoming: PlaylistTrack): PlaylistTra
     return copy(
         title = incoming.title.takeIfNotBlank() ?: title,
         artist = incoming.artist.takeIfNotBlank() ?: artist,
-        tuningParams = incoming.tuningParams?.takeIf { it.isNotBlank() } ?: tuningParams,
+        // A string with no known tuning key is no tuning, so the entry keeps its own.
+        tuningParams = incoming.tuningParams?.takeIf(TuningParamsCodec::hasKnownKey) ?: tuningParams,
         playMode = incoming.playMode ?: playMode
     )
 }
