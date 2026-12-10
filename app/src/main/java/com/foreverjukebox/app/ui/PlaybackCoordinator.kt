@@ -163,6 +163,7 @@ internal fun PlaybackState.resetForNewTrack(keepLoadVisible: Boolean): PlaybackS
         canonizerOtherIndex = null,
         canonizerTileColorOverrides = emptyMap(),
         jumpLine = null,
+        upcomingJump = null,
         hasDisplayTitle = false,
         lastYouTubeId = null,
         localSourceUri = null,

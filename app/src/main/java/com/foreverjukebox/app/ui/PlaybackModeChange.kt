@@ -97,6 +97,7 @@ internal fun playbackStateAfterModeChange(
         canonizerOtherIndex = null,
         lastJumpFromIndex = null,
         jumpLine = null,
+        upcomingJump = null,
         autocanonizer = playback.autocanonizer.withResetCursorTimes(),
         wubRenderFailed = false,
         wubMachine = playback.wubMachine.copy(positionSeconds = 0.0)

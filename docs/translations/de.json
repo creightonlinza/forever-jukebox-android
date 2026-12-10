@@ -664,6 +664,10 @@
    "src": "web",
    "why": "Draft b 'Nächsten Sprung hervorheben' is equal in meaning; the web text is kept for parity."
   },
+  "main/strings_spectrum.xml#playback_spectrum_bars": {
+   "t": "Spektrumbalken",
+   "src": "web"
+  },
   "main/strings_dialogs.xml#tuning_any_distance": {
    "t": "Keine",
    "src": "web",

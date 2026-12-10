@@ -114,18 +114,25 @@ class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer,
 
     fun getJukeboxAudioMode(): JukeboxAudioMode = jukeboxAudioMode
 
+    // The tap calls hold the handle lock: a track load releases the native player off the main thread.
     override fun acquireSpectrumTap() {
-        spectrumTapHolders += 1
-        if (spectrumTapHolders == 1) updateSpectrumTap()
+        synchronized(nativeHandleLock) {
+            spectrumTapHolders += 1
+            if (spectrumTapHolders == 1) updateSpectrumTap()
+        }
     }
 
     override fun releaseSpectrumTap() {
-        spectrumTapHolders -= 1
-        if (spectrumTapHolders == 0) updateSpectrumTap()
+        synchronized(nativeHandleLock) {
+            spectrumTapHolders -= 1
+            if (spectrumTapHolders == 0) updateSpectrumTap()
+        }
     }
 
     override fun readSpectrumTap(out: FloatArray): Boolean {
-        return nativeHandle != 0L && nativeReadSpectrumTap(nativeHandle, out)
+        return synchronized(nativeHandleLock) {
+            nativeHandle != 0L && nativeReadSpectrumTap(nativeHandle, out)
+        }
     }
 
     private fun updateSpectrumTap() {
@@ -507,7 +514,7 @@ class BufferedAudioPlayer(private val offline: Boolean = false) : JukeboxPlayer,
                 jukeboxAudioModeIntensity
             )
             nativeSetDucking(nativeHandle, duckingActive)
-            nativeSetSpectrumTapEnabled(nativeHandle, spectrumTapHolders > 0)
+            synchronized(nativeHandleLock) { updateSpectrumTap() }
         }
     }
 
