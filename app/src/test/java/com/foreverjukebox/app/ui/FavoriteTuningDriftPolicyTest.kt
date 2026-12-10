@@ -236,6 +236,40 @@ class FavoriteTuningDriftPolicyTest {
         assertTrue(hasFavoriteTuningDrift(state, favoriteForCurrentTrack(state)))
     }
 
+    @Test
+    fun reportsNoDriftWhileCastingForASavedModeTheReceiverCannotPlay() {
+        val state = stateFor(
+            favorites = listOf(favorite(tuningParams = "jb=1&am=swing")),
+            tuning = TuningState(justBackwards = true),
+            playback = castingPlayback(castTotalBeats = 400).copy(castSupportedAudioModes = RECEIVER_MODES)
+        )
+
+        assertFalse(hasFavoriteTuningDrift(state, favoriteForCurrentTrack(state)))
+    }
+
+    @Test
+    fun reportsDriftWhileCastingWhenTheReceiverPlaysAnotherModeThanTheSavedPhoneOnlyMode() {
+        val state = stateFor(
+            favorites = listOf(favorite(tuningParams = "am=eight_bit")),
+            playback = castingPlayback(castTotalBeats = 400).copy(
+                castSupportedAudioModes = RECEIVER_MODES,
+                castAudioModeWireValue = "nightcore"
+            )
+        )
+
+        assertTrue(hasFavoriteTuningDrift(state, favoriteForCurrentTrack(state)))
+    }
+
+    @Test
+    fun reportsDriftWhileCastingForASavedModeTheReceiverCanPlayButDoesNot() {
+        val state = stateFor(
+            favorites = listOf(favorite(tuningParams = "am=nightcore")),
+            playback = castingPlayback(castTotalBeats = 400).copy(castSupportedAudioModes = RECEIVER_MODES)
+        )
+
+        assertTrue(hasFavoriteTuningDrift(state, favoriteForCurrentTrack(state)))
+    }
+
     private fun stateFor(
         favorites: List<FavoriteTrack> = emptyList(),
         tuning: TuningState = TuningState(),
@@ -269,5 +303,9 @@ class FavoriteTuningDriftPolicyTest {
         const val JOB_ID = "a3f3c0dc73c6476c9db95c227f9206f2"
         const val OTHER_JOB_ID = "b4e4d1ed84d7587dae0a6d338a0317f3"
         const val YOUTUBE_ID = "dQw4w9WgXcQ"
+        val RECEIVER_MODES = listOf(
+            AudioModeOption("off", UiText.Raw("Off")),
+            AudioModeOption("nightcore", UiText.Raw("Nightcore"))
+        )
     }
 }

@@ -220,6 +220,17 @@ internal fun JukeboxPlaylistState.withCurrentTrackSettings(
     return copy(tracks = nextTracks)
 }
 
+/** The tuning [withCurrentTrackSettings] saved on the current entry, when it is the loaded server track. */
+internal fun currentPlaylistServerTrackTuningParams(state: UiState): String? {
+    if (!state.playlist.isActive()) return null
+    val identity = loadedPlaylistTrackIdentityOrNull(state)
+        ?.takeIf { it.type == PlaylistTrackType.Server }
+        ?: return null
+    return state.playlist.currentTrack()
+        ?.takeIf { it.playlistKey == playlistKeyOf(identity.type, identity.id) }
+        ?.tuningParams
+}
+
 internal fun JukeboxPlaylistState.selectTrackAt(index: Int): JukeboxPlaylistState {
     if (index !in tracks.indices) {
         return this

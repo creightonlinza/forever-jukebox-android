@@ -1108,7 +1108,7 @@ class PlaybackCoordinator(
         updateState { state ->
             // The receiver owns tuning while casting and reports all of it with every status.
             // The local engine is not the one playing, so none of its values may be written over
-            // the mirrored ones; the status reducer is the only writer for the duration.
+            // the mirrored ones; a cast load and the status reducer are the only writers.
             if (state.playback.isCasting) {
                 return@updateState state
             }

@@ -17,6 +17,7 @@ internal fun buildCastLoadCustomData(
     vizIndex: Int?,
     spectrum: Boolean,
     upcomingJump: Boolean,
+    anchorHighlight: Boolean,
     debug: Boolean
 ): String = buildJsonObject {
     put("fingerprint", fingerprint)
@@ -28,6 +29,7 @@ internal fun buildCastLoadCustomData(
     }
     put("spectrum", spectrum)
     put("upcomingJump", upcomingJump)
+    put("anchorHighlight", anchorHighlight)
     // The receiver checks `debug === true`.
     if (debug) {
         put("debug", true)
@@ -35,19 +37,30 @@ internal fun buildCastLoadCustomData(
 }.toString()
 
 /** The display options a LOAD carries. */
-data class CastLoadVizOptions(val vizIndex: Int, val spectrum: Boolean, val upcomingJump: Boolean)
+data class CastLoadVizOptions(
+    val vizIndex: Int,
+    val spectrum: Boolean,
+    val upcomingJump: Boolean,
+    val anchorHighlight: Boolean
+)
 
 internal fun castLoadVizOptions(state: UiState) = CastLoadVizOptions(
     vizIndex = state.playback.activeVizIndex,
     spectrum = state.playback.spectrumEnabled,
-    upcomingJump = state.tuning.highlightUpcomingJump
+    upcomingJump = state.tuning.highlightUpcomingJump,
+    anchorHighlight = state.tuning.highlightAnchorBranch
 )
 
 /** A `setVizOptions` command; a null option is left out, so the receiver keeps its value. */
-internal fun buildSetVizOptionsMessage(spectrum: Boolean?, upcomingJump: Boolean?): String = buildJsonObject {
+internal fun buildSetVizOptionsMessage(
+    spectrum: Boolean?,
+    upcomingJump: Boolean?,
+    anchorHighlight: Boolean? = null
+): String = buildJsonObject {
     put("type", "setVizOptions")
     spectrum?.let { put("spectrum", it) }
     upcomingJump?.let { put("upcomingJump", it) }
+    anchorHighlight?.let { put("anchorHighlight", it) }
 }.toString()
 
 class CastController(private val application: Application) {
@@ -128,10 +141,15 @@ class CastController(private val application: Application) {
         }.isSuccess
     }
 
-    fun sendVizOptions(namespace: String, spectrum: Boolean?, upcomingJump: Boolean?): Boolean {
+    fun sendVizOptions(
+        namespace: String,
+        spectrum: Boolean?,
+        upcomingJump: Boolean?,
+        anchorHighlight: Boolean?
+    ): Boolean {
         val session = getSession() ?: return false
         return runCatching {
-            session.sendMessage(namespace, buildSetVizOptionsMessage(spectrum, upcomingJump))
+            session.sendMessage(namespace, buildSetVizOptionsMessage(spectrum, upcomingJump, anchorHighlight))
         }.isSuccess
     }
 
@@ -155,6 +173,7 @@ class CastController(private val application: Application) {
                 vizOptions.vizIndex,
                 vizOptions.spectrum,
                 vizOptions.upcomingJump,
+                vizOptions.anchorHighlight,
                 debug
             )
         )

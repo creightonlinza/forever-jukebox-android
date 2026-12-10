@@ -9,6 +9,7 @@ internal sealed interface PreservedCastTrack {
     val title: String?
     val artist: String?
     val audioMode: JukeboxAudioMode
+    val audioModeIntensity: Int
     val tuningParams: String?
 
     data class Server(
@@ -17,7 +18,8 @@ internal sealed interface PreservedCastTrack {
         override val title: String?,
         override val artist: String?,
         override val audioMode: JukeboxAudioMode,
-        override val tuningParams: String? = null
+        override val tuningParams: String? = null,
+        override val audioModeIntensity: Int = AudioModeIntensity.DEFAULT
     ) : PreservedCastTrack
 
     data class Local(
@@ -26,7 +28,8 @@ internal sealed interface PreservedCastTrack {
         override val title: String?,
         override val artist: String?,
         override val audioMode: JukeboxAudioMode,
-        override val tuningParams: String? = null
+        override val tuningParams: String? = null,
+        override val audioModeIntensity: Int = AudioModeIntensity.DEFAULT
     ) : PreservedCastTrack
 }
 
@@ -56,7 +59,8 @@ internal fun capturePreservedCastTrack(
             title = playback.trackTitle,
             artist = playback.trackArtist,
             audioMode = audioMode,
-            tuningParams = tuningParams
+            tuningParams = tuningParams,
+            audioModeIntensity = playback.jukeboxAudioModeIntensity
         )
     }
     val jobId = playback.lastJobId ?: return null
@@ -66,7 +70,8 @@ internal fun capturePreservedCastTrack(
         title = playback.trackTitle,
         artist = playback.trackArtist,
         audioMode = audioMode,
-        tuningParams = tuningParams
+        tuningParams = tuningParams,
+        audioModeIntensity = playback.jukeboxAudioModeIntensity
     )
 }
 
@@ -115,7 +120,8 @@ internal fun capturePendingCastSelection(
                 title = playback.trackTitle,
                 artist = playback.trackArtist,
                 audioMode = castHandoffAudioMode(playback),
-                tuningParams = pendingTuningParams
+                tuningParams = pendingTuningParams,
+                audioModeIntensity = playback.jukeboxAudioModeIntensity
             )
         )
     }
@@ -130,6 +136,15 @@ internal fun capturePendingCastSelection(
     return null
 }
 
+/** The handoff LOAD tuning; with no tuning string, an active audio mode travels alone with its `ai`. */
+internal fun castHandoffTuningParams(track: PreservedCastTrack): String? {
+    if (track.tuningParams != null || track.audioMode == JukeboxAudioMode.Off) return track.tuningParams
+    return listOfNotNull(
+        TuningParamsCodec.buildAudioModeParam(track.audioMode),
+        AudioModeIntensity.wireParamOrNull(track.audioMode, track.audioModeIntensity)
+    ).joinToString("&")
+}
+
 internal fun stateAfterCastDisconnect(state: UiState): UiState {
     return state.copy(
         playback = state.playback.copy(
@@ -140,6 +155,8 @@ internal fun stateAfterCastDisconnect(state: UiState): UiState {
             castAudioModeWireValue = JukeboxAudioMode.Off.wireValue,
             castSupportedAudioModes = emptyList()
         ),
+        // Deleted edges are receiver-reported; on device they stay empty.
+        tuning = state.tuning.copy(deletedEdgeIds = emptyList()),
         playlist = state.playlist.deactivate()
     )
 }
@@ -246,14 +263,7 @@ internal class CastSessionCoordinator(
     }
 
     private fun castPreservedTrack(track: PreservedCastTrack) {
-        // Engine tuning already carries the audio mode (`am`) when one is active; the
-        // fallback keeps the audio-mode-only handoff for tracks with no other tuning.
-        val tuningParams = track.tuningParams
-            ?: if (track.audioMode == JukeboxAudioMode.Off) {
-                null
-            } else {
-                TuningParamsCodec.buildAudioModeParam(track.audioMode)
-            }
+        val tuningParams = castHandoffTuningParams(track)
         when (track) {
             is PreservedCastTrack.Server -> {
                 updateState {

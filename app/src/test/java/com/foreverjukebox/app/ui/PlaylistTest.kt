@@ -947,6 +947,25 @@ class PlaylistTest {
     }
 
     @Test
+    fun currentPlaylistServerTrackTuningParamsReadsOnlyTheLoadedEntry() {
+        val jobId = "a3f3c0dc73c6476c9db95c227f9206f2"
+        val playlist = JukeboxPlaylistState(
+            tracks = listOf(track("other", tuningParams = "jb=1"), track(jobId, tuningParams = "am=swing")),
+            currentIndex = 1
+        )
+        val loaded = UiState(
+            appMode = AppMode.Server,
+            playback = PlaybackState(lastJobId = jobId, audioLoaded = true, analysisLoaded = true),
+            playlist = playlist
+        )
+
+        assertEquals("am=swing", currentPlaylistServerTrackTuningParams(loaded))
+        assertNull(currentPlaylistServerTrackTuningParams(loaded.copy(playlist = playlist.copy(currentIndex = 0))))
+        assertNull(currentPlaylistServerTrackTuningParams(loaded.copy(playlist = playlist.deactivate())))
+        assertNull(currentPlaylistServerTrackTuningParams(loaded.copy(appMode = AppMode.Local)))
+    }
+
+    @Test
     fun withCurrentTrackSettingsClearsTuning() {
         // The metadata merge can only add tuning, so a reset back to defaults has to
         // clear the entry through this path.

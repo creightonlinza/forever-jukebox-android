@@ -90,9 +90,13 @@ object TuningParamsCodec {
         )
     }
 
+    /**
+     * The LOAD `tuningParams`. `ah` never travels here (anchor highlight is a display option), and a
+     * mode outside a non-empty [receiverAudioModes] is left out with its `ai`.
+     */
     fun buildCastLoadPayload(
         raw: String?,
-        highlightAnchorBranch: Boolean
+        receiverAudioModes: Collection<String> = emptyList()
     ): String? {
         val params = if (raw.isNullOrBlank()) {
             linkedMapOf()
@@ -100,7 +104,8 @@ object TuningParamsCodec {
             parseQuery(raw)
         }
         val sanitized = linkedMapOf<String, String>()
-        val hasHighlightParam = params.containsKey("ah")
+        val payloadAudioMode = JukeboxAudioMode.fromWireValue(params.firstValue("am"))
+            ?.takeIf { receiverAudioModes.isEmpty() || it.wireValue in receiverAudioModes }
         val branchLength = params.firstValue("bl")
             ?.toIntOrNull()
             ?.takeIf { it == 0 || it in ALLOWED_BRANCH_LENGTHS }
@@ -125,9 +130,6 @@ object TuningParamsCodec {
                         branchLengthHandled = true
                     }
                 }
-                "ah" -> if (parseStandardBoolean(value) != null) {
-                    sanitized[name] = if (highlightAnchorBranch) "1" else "0"
-                }
                 "sq" -> parseRemoveSequential(value)?.let {
                     sanitized[name] = if (it) "0" else "1"
                 }
@@ -140,20 +142,16 @@ object TuningParamsCodec {
                     sanitized[name] = it
                 }
                 "ab" -> parseAnchorParam(value)?.let { sanitized[name] = formatAnchorParam(it) }
-                "am" -> JukeboxAudioMode.fromWireValue(value)?.let {
+                "am" -> payloadAudioMode?.let {
                     sanitized[name] = it.wireValue
                 }
-                "ai" -> {
-                    val payloadAudioMode = JukeboxAudioMode.fromWireValue(params.firstValue("am"))
+                "ai" -> if (payloadAudioMode != null) {
                     val intensity = AudioModeIntensity.parse(value, payloadAudioMode)
                     if (intensity != AudioModeIntensity.DEFAULT) {
                         sanitized[name] = intensity.toString()
                     }
                 }
             }
-        }
-        if (highlightAnchorBranch || hasHighlightParam) {
-            sanitized["ah"] = if (highlightAnchorBranch) "1" else "0"
         }
         return sanitized.entries.joinToString("&") { (key, value) -> "$key=$value" }.ifBlank { null }
     }
@@ -246,10 +244,6 @@ object TuningParamsCodec {
         )
     }
 
-    fun buildHighlightParam(enabled: Boolean): String {
-        return "ah=${if (enabled) 1 else 0}"
-    }
-
     fun buildAudioModeParam(audioMode: JukeboxAudioMode): String {
         return "am=${audioMode.wireValue}"
     }
@@ -316,14 +310,17 @@ object TuningParamsCodec {
         }
     }
 
+    // A malformed field stays empty, so the receiver applies the valid ones as the web app does.
     private fun sanitizeTriplet(raw: String): String? {
         val values = raw.split(",")
         if (values.size != 3) {
             return null
         }
-        return values
-            .map { it.toIntOrNull()?.coerceIn(0, 100) ?: return null }
-            .joinToString(",")
+        val fields = values.map { it.toIntOrNull()?.coerceIn(0, 100) }
+        if (fields.all { it == null }) {
+            return null
+        }
+        return fields.joinToString(",") { it?.toString().orEmpty() }
     }
 
     private fun sanitizeIdList(raw: String): String? {

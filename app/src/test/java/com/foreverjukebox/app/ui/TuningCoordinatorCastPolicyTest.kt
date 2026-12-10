@@ -4,6 +4,7 @@ import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.engine.JukeboxConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TuningCoordinatorCastPolicyTest {
@@ -79,7 +80,7 @@ class TuningCoordinatorCastPolicyTest {
     }
 
     @Test
-    fun buildCastTuningUpdateUsesHighlightOnlyPayloadWhenOnlyHighlightChanges() {
+    fun buildCastTuningUpdateSendsNoTuningWhenOnlyHighlightChanges() {
         val current = TuningState(
             threshold = 22,
             minProb = 10,
@@ -105,7 +106,7 @@ class TuningCoordinatorCastPolicyTest {
         )
 
         assertEquals(current.copy(highlightAnchorBranch = true), update.nextTuning)
-        assertEquals("ah=1", update.castParams)
+        assertNull(update.castParams)
     }
 
     @Test
@@ -371,7 +372,7 @@ class TuningCoordinatorCastPolicyTest {
             audioMode = JukeboxAudioMode.Vaporwave
         )
 
-        assertEquals("bp=10,40,50&ah=1&am=vaporwave", update.castParams)
+        assertEquals("bp=10,40,50&am=vaporwave", update.castParams)
     }
 
     @Test
@@ -548,6 +549,64 @@ class TuningCoordinatorCastPolicyTest {
             removeSequentialBranches = current.removeSequential,
             randomBranchDeltaPercentScale = 500.0,
             audioMode = audioMode
+        )
+    }
+
+    @Test
+    fun applySendsOnlyTheDisplayOptionsTheDialogChanged() {
+        val current = TuningState(highlightAnchorBranch = false, highlightUpcomingJump = true)
+
+        val anchorOnly = displayOptionsChange(current, highlightUpcomingJump = true, highlightAnchorBranch = true)
+        assertEquals(DisplayOptionsChange(upcomingJump = null, anchorHighlight = true), anchorOnly)
+        assertEquals(
+            """{"type":"setVizOptions","anchorHighlight":true}""",
+            buildSetVizOptionsMessage(null, anchorOnly.upcomingJump, anchorOnly.anchorHighlight)
+        )
+
+        val both = displayOptionsChange(current, highlightUpcomingJump = false, highlightAnchorBranch = true)
+        assertEquals(DisplayOptionsChange(upcomingJump = false, anchorHighlight = true), both)
+
+        val none = displayOptionsChange(current, highlightUpcomingJump = true, highlightAnchorBranch = false)
+        assertTrue(none.isEmpty)
+    }
+
+    @Test
+    fun castCommitKeepsASavedModeTheReceiverCannotPlay() {
+        val receiverModes = listOf(
+            AudioModeOption("off", UiText.Raw("Off")),
+            AudioModeOption("nightcore", UiText.Raw("Nightcore"))
+        )
+
+        assertEquals(
+            SavedAudioMode("swing", AudioModeIntensity.DEFAULT),
+            castCommitAudioMode("off", AudioModeIntensity.DEFAULT, "jb=1&am=swing", receiverModes)
+        )
+        assertEquals(
+            SavedAudioMode("eight_bit", AudioModeIntensity.DEFAULT),
+            castCommitAudioMode("off", AudioModeIntensity.DEFAULT, "am=eight_bit", receiverModes)
+        )
+        // A mode the receiver plays is saved as it reports it.
+        assertEquals(
+            SavedAudioMode("nightcore", 130),
+            castCommitAudioMode("nightcore", 130, "am=swing", receiverModes)
+        )
+        assertEquals(
+            SavedAudioMode("off", AudioModeIntensity.DEFAULT),
+            castCommitAudioMode("off", AudioModeIntensity.DEFAULT, "am=nightcore&ai=130", receiverModes)
+        )
+        assertEquals(
+            SavedAudioMode("off", AudioModeIntensity.DEFAULT),
+            castCommitAudioMode("off", AudioModeIntensity.DEFAULT, null, receiverModes)
+        )
+        // Turning off the mode the receiver plays saves off.
+        assertEquals(
+            SavedAudioMode("off", AudioModeIntensity.DEFAULT),
+            castCommitAudioMode("off", AudioModeIntensity.DEFAULT, "am=swing", receiverModes, receiverWireValue = "nightcore")
+        )
+        // Without the receiver's list no mode is known to be unsupported.
+        assertEquals(
+            SavedAudioMode("off", AudioModeIntensity.DEFAULT),
+            castCommitAudioMode("off", AudioModeIntensity.DEFAULT, "am=swing", emptyList())
         )
     }
 }

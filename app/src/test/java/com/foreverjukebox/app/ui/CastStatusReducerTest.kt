@@ -77,7 +77,6 @@ class CastStatusReducerTest {
                 },
                 "deletedEdgeIds":[2,5],
                 "anchorBranchId":128,
-                "highlightAnchorBranch":true,
                 "audioMode":"daycore"
               }
             }
@@ -115,7 +114,6 @@ class CastStatusReducerTest {
         assertEquals(AnchorParam.EdgeId(128), parsed?.tuning?.anchor)
         assertTrue(parsed?.tuning?.justBackwards == true)
         assertEquals(30, parsed?.tuning?.minLongBranchPercent)
-        assertTrue(parsed?.tuning?.highlightAnchorBranch == true)
     }
 
     @Test
@@ -452,7 +450,6 @@ class CastStatusReducerTest {
                 deltaPercent = 20,
                 deletedEdgeIds = listOf(4, 9),
                 anchor = AnchorParam.EdgeId(128),
-                highlightAnchorBranch = true,
                 audioMode = JukeboxAudioMode.Daycore
             )
         )
@@ -470,7 +467,6 @@ class CastStatusReducerTest {
         assertTrue(next.tuning.justBackwards)
         assertEquals(30, next.tuning.minJumpDistancePercent)
         assertTrue(next.tuning.removeSequential)
-        assertTrue(next.tuning.highlightAnchorBranch)
         assertEquals(listOf(4, 9), next.tuning.deletedEdgeIds)
         assertEquals(AnchorParam.EdgeId(128), next.tuning.anchor)
     }
@@ -1243,18 +1239,23 @@ class CastStatusReducerTest {
     @Test
     fun parseCastStatusMessageReadsVizOptionsOnlyAsBooleans() {
         fun parse(fields: String) = parseCastStatusMessage("""{"type":"status"$fields}""")
-        val present = parse(""","spectrumEnabled":true,"upcomingJumpEnabled":false""")
+        val present = parse(""","spectrumEnabled":true,"upcomingJumpEnabled":false,"anchorHighlightEnabled":true""")
         assertEquals(true, present?.spectrumEnabled)
         assertEquals(false, present?.upcomingJumpEnabled)
+        assertEquals(true, present?.anchorHighlightEnabled)
         val absent = parse("")
         assertNotNull(absent)
         assertNull(absent?.spectrumEnabled)
         assertNull(absent?.upcomingJumpEnabled)
+        assertNull(absent?.anchorHighlightEnabled)
         listOf("\"true\"", "1", "null", "{}", "[true]").forEach { value ->
-            val parsed = parse(""","spectrumEnabled":$value,"upcomingJumpEnabled":$value""")
+            val parsed = parse(
+                ""","spectrumEnabled":$value,"upcomingJumpEnabled":$value,"anchorHighlightEnabled":$value"""
+            )
             assertNotNull(value, parsed)
             assertNull(value, parsed?.spectrumEnabled)
             assertNull(value, parsed?.upcomingJumpEnabled)
+            assertNull(value, parsed?.anchorHighlightEnabled)
         }
     }
 
@@ -1262,35 +1263,132 @@ class CastStatusReducerTest {
     fun reduceCastStatusAppliesReportedVizOptions() {
         val current = UiState(
             playback = PlaybackState(spectrumEnabled = false),
-            tuning = TuningState(highlightUpcomingJump = true)
+            tuning = TuningState(highlightUpcomingJump = true, highlightAnchorBranch = false)
         )
-        val status = vizOptionsStatus(spectrumEnabled = true, upcomingJumpEnabled = false)
+        val status = vizOptionsStatus(spectrumEnabled = true, upcomingJumpEnabled = false, anchorHighlightEnabled = true)
 
         val next = reduceCastStatus(current, status)
 
         assertTrue(next.playback.spectrumEnabled)
         assertFalse(next.tuning.highlightUpcomingJump)
+        assertTrue(next.tuning.highlightAnchorBranch)
     }
 
     @Test
     fun reduceCastStatusKeepsVizOptionsTheReceiverDoesNotReport() {
         val current = UiState(
             playback = PlaybackState(spectrumEnabled = true),
-            tuning = TuningState(highlightUpcomingJump = false)
+            tuning = TuningState(highlightUpcomingJump = false, highlightAnchorBranch = true)
         )
 
         val next = reduceCastStatus(current, vizOptionsStatus(tuning = castTuning(threshold = 30)))
 
         assertTrue(next.playback.spectrumEnabled)
         assertFalse(next.tuning.highlightUpcomingJump)
+        assertTrue(next.tuning.highlightAnchorBranch)
         assertEquals(30, next.tuning.threshold)
+    }
+
+    @Test
+    fun reduceCastStatusAdoptsAnotherTrackIdAndItsTuningTogetherOutsideATransfer() {
+        val current = UiState(
+            playback = PlaybackState(
+                isCasting = true,
+                lastJobId = "bbbb444455556666",
+                castAudioModeWireValue = "off"
+            ),
+            tuning = TuningState(threshold = 40)
+        )
+        val otherTrack = vizOptionsStatus(
+            jobId = "aaaa111122223333",
+            tuning = castTuning(threshold = 30, deletedEdgeIds = listOf(3), audioMode = JukeboxAudioMode.Daycore)
+        )
+
+        val next = reduceCastStatus(current, otherTrack)
+
+        assertEquals("aaaa111122223333", next.playback.lastJobId)
+        assertEquals(30, next.tuning.threshold)
+        assertEquals(listOf(3), next.tuning.deletedEdgeIds)
+        assertEquals(JukeboxAudioMode.Daycore.wireValue, next.playback.castAudioModeWireValue)
+    }
+
+    @Test
+    fun reduceCastStatusIgnoresThePreviousTrackTuningDuringATransfer() {
+        val current = UiState(
+            playback = PlaybackState(
+                isCasting = true,
+                lastJobId = "bbbb444455556666",
+                castTransfer = CastTransfer.WaitingForReceiver("bbbb444455556666")
+            ),
+            tuning = TuningState(justBackwards = true)
+        )
+        val previousTrack = vizOptionsStatus(
+            jobId = "aaaa111122223333",
+            tuning = castTuning(threshold = 30, anchor = AnchorParam.EdgeId(7), audioMode = JukeboxAudioMode.Lofi)
+        )
+
+        val next = reduceCastStatus(current, previousTrack)
+
+        assertEquals("bbbb444455556666", next.playback.lastJobId)
+        assertEquals(TuningState(justBackwards = true), next.tuning)
+        assertEquals(JukeboxAudioMode.Off.wireValue, next.playback.castAudioModeWireValue)
+    }
+
+    @Test
+    fun reduceCastStatusMirrorsTuningOnRejoinWithoutAKnownTrack() {
+        val current = UiState(playback = PlaybackState(isCasting = true, lastJobId = null))
+        val status = vizOptionsStatus(
+            jobId = "aaaa111122223333",
+            tuning = castTuning(threshold = 30, audioMode = JukeboxAudioMode.Lofi)
+        )
+
+        val next = reduceCastStatus(current, status)
+
+        assertEquals("aaaa111122223333", next.playback.lastJobId)
+        assertEquals(30, next.tuning.threshold)
+        assertEquals("lofi", next.playback.castAudioModeWireValue)
+    }
+
+    @Test
+    fun reduceCastStatusClearsAReceiverErrorOnceTheSameTrackPlays() {
+        val errored = reduceCastStatus(
+            UiState(playback = PlaybackState(isCasting = true, lastJobId = "aaaa111122223333")),
+            vizOptionsStatus(jobId = "aaaa111122223333").copy(playbackState = "error", error = "Tuning failed")
+        )
+        assertEquals(UiText.Raw("Tuning failed"), errored.playback.analysisErrorMessage)
+
+        val otherTrack = reduceCastStatus(errored, vizOptionsStatus(jobId = "cccc777788889999"))
+        assertEquals(UiText.Raw("Tuning failed"), otherTrack.playback.analysisErrorMessage)
+
+        val recovered = reduceCastStatus(errored, vizOptionsStatus(jobId = "aaaa111122223333"))
+        assertNull(recovered.playback.analysisErrorMessage)
+        assertEquals("playing", recovered.playback.castPlaybackState)
+    }
+
+    @Test
+    fun reduceCastStatusKeepsAnErrorTheReceiverDidNotReport() {
+        val current = UiState(
+            playback = PlaybackState(
+                isCasting = true,
+                lastJobId = "aaaa111122223333",
+                castPlaybackState = "playing",
+                analysisErrorMessage = UiText.Raw("Analysis failed")
+            )
+        )
+
+        val next = reduceCastStatus(current, vizOptionsStatus(jobId = "aaaa111122223333"))
+
+        assertEquals(UiText.Raw("Analysis failed"), next.playback.analysisErrorMessage)
     }
 
     private fun vizOptionsStatus(
         spectrumEnabled: Boolean? = null,
         upcomingJumpEnabled: Boolean? = null,
-        tuning: CastTuningStatus? = null
+        anchorHighlightEnabled: Boolean? = null,
+        tuning: CastTuningStatus? = null,
+        jobId: String? = null
     ) = CastStatusMessage(
+        jobId = jobId,
         title = "",
         artist = "",
         trackDurationSeconds = null,
@@ -1303,6 +1401,7 @@ class CastStatusReducerTest {
         activeVizIndex = null,
         spectrumEnabled = spectrumEnabled,
         upcomingJumpEnabled = upcomingJumpEnabled,
+        anchorHighlightEnabled = anchorHighlightEnabled,
         tuning = tuning
     )
 
@@ -1326,7 +1425,6 @@ class CastStatusReducerTest {
         deltaPercent: Int = 10,
         deletedEdgeIds: List<Int> = emptyList(),
         anchor: AnchorParam? = null,
-        highlightAnchorBranch: Boolean = false,
         audioMode: JukeboxAudioMode = JukeboxAudioMode.Off,
         audioModeWireValue: String = audioMode.wireValue,
         audioModeIntensity: Int = AudioModeIntensity.DEFAULT
@@ -1345,7 +1443,6 @@ class CastStatusReducerTest {
             ),
             deletedEdgeIds = deletedEdgeIds,
             anchor = anchor,
-            highlightAnchorBranch = highlightAnchorBranch,
             audioModeWireValue = audioModeWireValue,
             audioModeIntensity = audioModeIntensity
         )

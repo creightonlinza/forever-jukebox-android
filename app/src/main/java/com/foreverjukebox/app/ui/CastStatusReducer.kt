@@ -36,7 +36,6 @@ data class CastTuningStatus(
     val branchProbability: CastBranchProbabilityStatus,
     val deletedEdgeIds: List<Int>,
     val anchor: AnchorParam?,
-    val highlightAnchorBranch: Boolean,
     val audioModeWireValue: String,
     val audioModeIntensity: Int = AudioModeIntensity.DEFAULT
 )
@@ -58,6 +57,7 @@ data class CastStatusMessage(
     // Null when the receiver does not report the option.
     val spectrumEnabled: Boolean? = null,
     val upcomingJumpEnabled: Boolean? = null,
+    val anchorHighlightEnabled: Boolean? = null,
     val supportedAudioModes: List<AudioModeOption> = emptyList(),
     val tuning: CastTuningStatus? = null
 )
@@ -122,6 +122,7 @@ fun parseCastStatusMessage(message: String): CastStatusMessage? {
         activeVizIndex = activeVizIndex,
         spectrumEnabled = json.optionalBoolean("spectrumEnabled"),
         upcomingJumpEnabled = json.optionalBoolean("upcomingJumpEnabled"),
+        anchorHighlightEnabled = json.optionalBoolean("anchorHighlightEnabled"),
         supportedAudioModes = supportedAudioModes,
         tuning = tuning
     )
@@ -185,7 +186,6 @@ private fun parseCastTuningStatus(json: JsonObject?): CastTuningStatus? {
         // `anchor` carries the full `ab` value; receivers that predate it report only a branch id.
         anchor = parseAnchorParam(json.stringValue("anchor"))
             ?: json.intValue("anchorBranchId")?.takeIf { it >= 0 }?.let { AnchorParam.EdgeId(it) },
-        highlightAnchorBranch = json.booleanValue("highlightAnchorBranch"),
         audioModeWireValue = audioModeWireValue,
         audioModeIntensity = audioModeIntensity
     )
@@ -211,9 +211,12 @@ private fun JsonObject.intValue(name: String): Int? {
 fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
     val currentPlayback = current.playback
     val parsedCreatedAtEpochMs = parseCreatedAtEpochMs(status.createdAt)
+    val currentTransfer = currentPlayback.castTransfer
+    // During a transfer the track id stays the transferred one, so a capture never pairs it with another track.
     val resolvedLastJobId = when {
-        !status.jobId.isNullOrBlank() -> status.jobId
-        else -> currentPlayback.lastJobId
+        status.jobId.isNullOrBlank() -> currentPlayback.lastJobId
+        currentTransfer != null && status.jobId != currentTransfer.trackId -> currentPlayback.lastJobId
+        else -> status.jobId
     }
     val canCarryCreatedAtFromState = resolvedLastJobId == currentPlayback.lastJobId &&
         !currentPlayback.isCastLoading
@@ -225,7 +228,6 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
     // Receiver metadata is per-track; only accept it when the status identifies the track the
     // sender believes is current. During a transfer the transferred track is the only acceptable
     // identity, so statuses from the previous, still-playing track can't stomp the new one.
-    val currentTransfer = currentPlayback.castTransfer
     val canApplyReceiverMetadata = when {
         currentTransfer != null ->
             !status.jobId.isNullOrBlank() && status.jobId == currentTransfer.trackId
@@ -245,7 +247,11 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
         hasArtist && currentPlayback.trackArtist.isNullOrBlank() -> status.artist
         else -> currentPlayback.trackArtist
     }
-    val statusAudioModeWireValue = status.tuning?.audioModeWireValue
+    // Tuning and audio mode are per-track: a status writes them only for the track id this state ends with.
+    val trackTuning = status.tuning?.takeIf {
+        canApplyReceiverMetadata || (!status.jobId.isNullOrBlank() && status.jobId == resolvedLastJobId)
+    }
+    val statusAudioModeWireValue = trackTuning?.audioModeWireValue
     val resolvedCastAudioModeWireValue = statusAudioModeWireValue
         ?: currentPlayback.castAudioModeWireValue
     val resolvedAudioMode = if (statusAudioModeWireValue != null) {
@@ -253,7 +259,7 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
     } else {
         currentPlayback.jukeboxAudioMode
     }
-    val resolvedCastAudioModeIntensity = status.tuning?.audioModeIntensity
+    val resolvedCastAudioModeIntensity = trackTuning?.audioModeIntensity
         ?: currentPlayback.castAudioModeIntensity
     val resolvedSupportedAudioModes = status.supportedAudioModes
     val resolvedIsLoading = when (status.playbackState) {
@@ -280,6 +286,13 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
     // The sender owns castTransfer; only clear it once the receiver acknowledges the transferred
     // track (or reports a terminal error). Statuses for the previous, still-playing track must not
     // stomp an in-flight transfer.
+    // A playing or paused status for the sender's own track ends an error the receiver reported.
+    val clearsReceiverError = currentPlayback.castPlaybackState == "error" &&
+        currentTransfer == null &&
+        !status.jobId.isNullOrBlank() &&
+        status.jobId == currentPlayback.lastJobId &&
+        status.error.isBlank() &&
+        status.playbackState in setOf("playing", "paused")
     val resolvedCastTransfer = when {
         currentTransfer == null -> null
         !status.jobId.isNullOrBlank() && status.jobId == currentTransfer.trackId -> null
@@ -320,12 +333,13 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
         lastTrackCreatedAtEpochMs = resolvedCreatedAtEpochMs,
         castPlaybackState = status.playbackState,
         lastJobId = resolvedLastJobId,
-        analysisErrorMessage = if (status.error.isNotBlank()) {
-            ErrorDisplay.cast(status.error, status.errorCode)
-        } else {
-            currentPlayback.analysisErrorMessage
+        analysisErrorMessage = when {
+            status.error.isNotBlank() -> ErrorDisplay.cast(status.error, status.errorCode)
+            clearsReceiverError -> null
+            else -> currentPlayback.analysisErrorMessage
         },
-        analysisErrorRetryBlocked = status.error.isBlank() && currentPlayback.analysisErrorRetryBlocked,
+        analysisErrorRetryBlocked = status.error.isBlank() && !clearsReceiverError &&
+            currentPlayback.analysisErrorRetryBlocked,
         // analysisInFlight is owned by the local analysis pipeline; receiver loading is tracked by
         // isCastLoading/castPlaybackState so old-track statuses can't hide analysis progress.
         isCastLoading = resolvedIsLoading,
@@ -340,8 +354,9 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
     )
     return current.copy(
         playback = nextPlayback,
-        tuning = resolveCastTuningState(current.tuning, status.tuning).copy(
-            highlightUpcomingJump = status.upcomingJumpEnabled ?: current.tuning.highlightUpcomingJump
+        tuning = resolveCastTuningState(current.tuning, trackTuning).copy(
+            highlightUpcomingJump = status.upcomingJumpEnabled ?: current.tuning.highlightUpcomingJump,
+            highlightAnchorBranch = status.anchorHighlightEnabled ?: current.tuning.highlightAnchorBranch
         )
     )
 }
@@ -359,7 +374,6 @@ private fun resolveCastTuningState(
         minProb = tuning.branchProbability.minPercent,
         maxProb = tuning.branchProbability.maxPercent,
         ramp = tuning.branchProbability.deltaPercent,
-        highlightAnchorBranch = tuning.highlightAnchorBranch,
         justBackwards = tuning.justBackwards,
         minJumpDistancePercent = tuning.minLongBranchPercent,
         removeSequential = tuning.removeSequentialBranches,

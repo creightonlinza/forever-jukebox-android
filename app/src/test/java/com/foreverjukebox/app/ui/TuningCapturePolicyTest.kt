@@ -1,6 +1,7 @@
 package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.engine.AnchorParam
+import com.foreverjukebox.app.engine.CustomAnchor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -142,5 +143,103 @@ class TuningCapturePolicyTest {
         val params = tuningParamsForCurrentTrack(state) { "stale-engine-params" }
 
         assertNull(params)
+    }
+
+    @Test
+    fun castLoadTuningIsTheLoadParamsOverDefaultsWithTheDisplayFlagsKept() {
+        val trackA = TuningState(
+            threshold = 30,
+            computedThreshold = 27,
+            minProb = 5,
+            justBackwards = true,
+            deletedEdgeIds = listOf(4, 9),
+            anchor = AnchorParam.Custom(CustomAnchor(120, 40)),
+            highlightAnchorBranch = true,
+            highlightUpcomingJump = false
+        )
+
+        assertEquals(
+            TuningState(
+                removeSequential = true,
+                deletedEdgeIds = listOf(2),
+                anchor = AnchorParam.EdgeId(5),
+                highlightAnchorBranch = true,
+                highlightUpcomingJump = false
+            ),
+            tuningForCastLoad(trackA, TuningParamsCodec.parse("sq=0&d=2&ab=5"))
+        )
+        assertEquals(
+            TuningState(highlightAnchorBranch = true, highlightUpcomingJump = false),
+            tuningForCastLoad(trackA, null)
+        )
+    }
+
+    @Test
+    fun captureDuringACastTrackChangeSavesTheNewTrackTuning() {
+        val trackA = "aaaa111122223333"
+        val trackB = "bbbb444455556666"
+        val playingA = UiState(
+            playback = PlaybackState(isCasting = true, lastJobId = trackA, castAudioModeWireValue = "lofi"),
+            tuning = TuningState(
+                threshold = 30,
+                deletedEdgeIds = listOf(4, 9),
+                anchor = AnchorParam.Custom(CustomAnchor(120, 40))
+            )
+        )
+        val loadB = TuningParamsCodec.parse(TuningParamsCodec.buildCastLoadPayload("jb=1&am=nightcore"))
+        // What a cast load of track B writes before the transfer starts.
+        val loadingB = playingA.copy(
+            playback = playingA.playback.copy(
+                lastJobId = trackB,
+                castTransfer = CastTransfer.WaitingForReceiver(trackB),
+                castAudioModeWireValue = loadB?.audioMode?.wireValue ?: "off"
+            ),
+            tuning = tuningForCastLoad(playingA.tuning, loadB)
+        )
+        val statusA = CastStatusMessage(
+            jobId = trackA,
+            title = "",
+            artist = "",
+            trackDurationSeconds = null,
+            totalBeats = 400,
+            totalBranches = 30,
+            isPlaying = true,
+            isLoading = false,
+            playbackState = "playing",
+            error = "",
+            activeVizIndex = null,
+            tuning = CastTuningStatus(
+                justBackwards = false,
+                justLongBranches = false,
+                minLongBranchPercent = 0,
+                removeSequentialBranches = false,
+                threshold = 30,
+                computedThreshold = 30,
+                branchProbability = CastBranchProbabilityStatus(18, 50, 10),
+                deletedEdgeIds = listOf(4, 9),
+                anchor = AnchorParam.Custom(CustomAnchor(120, 40)),
+                audioModeWireValue = "lofi"
+            )
+        )
+
+        val afterStatusA = reduceCastStatus(loadingB, statusA)
+
+        assertEquals(trackB, afterStatusA.playback.lastJobId)
+        assertEquals("jb=1&am=nightcore", tuningParamsForCurrentTrack(afterStatusA) { null })
+    }
+
+    @Test
+    fun castCaptureKeepsASavedModeTheReceiverCannotPlay() {
+        val state = UiState(
+            playback = PlaybackState(
+                isCasting = true,
+                castSupportedAudioModes = listOf(AudioModeOption("off", UiText.Raw("Off"))),
+                castAudioModeWireValue = "off"
+            ),
+            tuning = TuningState(justBackwards = false)
+        )
+
+        assertEquals("am=swing", tuningParamsForCurrentTrack(state, "jb=1&am=swing") { null })
+        assertNull(tuningParamsForCurrentTrack(state) { null })
     }
 }

@@ -495,6 +495,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         updateState = { updater -> _state.update(updater) },
         randomBranchDeltaPercentScale = RANDOM_BRANCH_DELTA_PERCENT_SCALE,
         persistLocalTrackTuning = { localId, params -> localAnalysisService.saveTuning(localId, params) },
+        readSavedTuningParams = {
+            val current = state.value
+            localTrackTuningId(current)?.let { localAnalysisService.readSavedTuning(it) }
+                ?: currentPlaylistServerTrackTuningParams(current)
+        },
         onTuningCommitted = ::captureActivePlaylistTrackSettings
     )
     private val castSessionCoordinator = CastSessionCoordinator(
@@ -1623,7 +1628,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             title = playback.trackTitle,
             artist = playback.trackArtist,
             tuningParams = if (isServerTrack) {
-                capturedTuningParams(currentState)
+                capturedTuningParams(currentState, currentPlaylistServerTrackTuningParams(currentState))
             } else {
                 null
             },
@@ -1643,8 +1648,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Local-cached entries are skipped: their tuning lives in the per-track file that
      * [LocalAnalysisService] writes and reads back on open.
      */
-    private fun capturedTuningParams(state: UiState): String? {
-        return tuningParamsForCurrentTrack(state, playbackCoordinator::buildTuningParamsString)
+    private fun capturedTuningParams(state: UiState, savedParams: String? = null): String? {
+        return tuningParamsForCurrentTrack(state, savedParams, playbackCoordinator::buildTuningParamsString)
     }
 
     private fun captureActivePlaylistTrackSettings(tuningParams: String?) {
@@ -1762,7 +1767,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (hasFavoriteTuningDrift(currentState, existing)) {
                 // The stored id is kept: a favorite held under a legacy source id stays under it,
                 // so the sync reconciles this as an edit rather than a remove and an add.
-                val capturedTuning = capturedTuningParams(currentState)
+                val capturedTuning = capturedTuningParams(currentState, existing.tuningParams)
                 val capturedPlayMode = playback.playMode.toFavoritePlayModeOrNull()
                 favoritesController.updateFavorites(
                     // Every entry the track matches, the way the removal below clears every one of
@@ -1802,7 +1807,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     artist = artist,
                     duration = playback.trackDurationSeconds,
                     sourceType = if (playback.lastYouTubeId.isNullOrBlank()) null else FavoriteSourceType.Youtube,
-                    tuningParams = capturedTuningParams(currentState),
+                    tuningParams = capturedTuningParams(
+                        currentState,
+                        currentPlaylistServerTrackTuningParams(currentState)
+                    ),
                     playMode = playback.playMode.toFavoritePlayModeOrNull()
                 )
                 favoritesController.updateFavorites(

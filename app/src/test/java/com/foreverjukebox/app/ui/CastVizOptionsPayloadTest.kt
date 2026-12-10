@@ -8,12 +8,28 @@ class CastVizOptionsPayloadTest {
     @Test
     fun loadCustomDataCarriesBothVizOptions() {
         assertEquals(
-            """{"fingerprint":"abc","tuningParams":"jb=1","vizIndex":2,"spectrum":true,"upcomingJump":false}""",
-            buildCastLoadCustomData("abc", "jb=1", 2, spectrum = true, upcomingJump = false, debug = false)
+            """{"fingerprint":"abc","tuningParams":"jb=1","vizIndex":2,"spectrum":true,"upcomingJump":false,"anchorHighlight":true}""",
+            buildCastLoadCustomData(
+                "abc",
+                "jb=1",
+                2,
+                spectrum = true,
+                upcomingJump = false,
+                anchorHighlight = true,
+                debug = false
+            )
         )
         assertEquals(
-            """{"fingerprint":"abc","spectrum":false,"upcomingJump":true,"debug":true}""",
-            buildCastLoadCustomData("abc", null, null, spectrum = false, upcomingJump = true, debug = true)
+            """{"fingerprint":"abc","spectrum":false,"upcomingJump":true,"anchorHighlight":false,"debug":true}""",
+            buildCastLoadCustomData(
+                "abc",
+                null,
+                null,
+                spectrum = false,
+                upcomingJump = true,
+                anchorHighlight = false,
+                debug = true
+            )
         )
     }
 
@@ -31,16 +47,23 @@ class CastVizOptionsPayloadTest {
             """{"type":"setVizOptions","spectrum":false,"upcomingJump":true}""",
             buildSetVizOptionsMessage(spectrum = false, upcomingJump = true)
         )
+        assertEquals(
+            """{"type":"setVizOptions","anchorHighlight":true}""",
+            buildSetVizOptionsMessage(spectrum = null, upcomingJump = null, anchorHighlight = true)
+        )
     }
 
     @Test
     fun loadVizOptionsComeFromTheStateGiven() {
         val state = UiState(
             playback = PlaybackState(activeVizIndex = 3, spectrumEnabled = true),
-            tuning = TuningState(highlightUpcomingJump = false)
+            tuning = TuningState(highlightUpcomingJump = false, highlightAnchorBranch = true)
         )
 
-        assertEquals(CastLoadVizOptions(vizIndex = 3, spectrum = true, upcomingJump = false), castLoadVizOptions(state))
+        assertEquals(
+            CastLoadVizOptions(vizIndex = 3, spectrum = true, upcomingJump = false, anchorHighlight = true),
+            castLoadVizOptions(state)
+        )
     }
 
     @Test

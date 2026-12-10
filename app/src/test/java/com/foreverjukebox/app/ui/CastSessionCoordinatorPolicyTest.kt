@@ -283,6 +283,52 @@ class CastSessionCoordinatorPolicyTest {
     }
 
     @Test
+    fun stateAfterCastDisconnectDropsReceiverDeletedEdgesAndKeepsDisplayFlags() {
+        val state = UiState(
+            playback = PlaybackState(isCasting = true),
+            tuning = TuningState(deletedEdgeIds = listOf(4, 9), highlightAnchorBranch = true, highlightUpcomingJump = false)
+        )
+
+        val updated = stateAfterCastDisconnect(state)
+
+        assertEquals(emptyList<Int>(), updated.tuning.deletedEdgeIds)
+        assertEquals(true, updated.tuning.highlightAnchorBranch)
+        assertEquals(false, updated.tuning.highlightUpcomingJump)
+    }
+
+    @Test
+    fun castHandoffTuningParamsSendsTheAudioModeWithItsIntensity() {
+        fun track(mode: JukeboxAudioMode, intensity: Int, tuningParams: String? = null) = PreservedCastTrack.Server(
+            jobId = "job",
+            youtubeId = null,
+            title = null,
+            artist = null,
+            audioMode = mode,
+            tuningParams = tuningParams,
+            audioModeIntensity = intensity
+        )
+
+        assertEquals("am=nightcore&ai=130", castHandoffTuningParams(track(JukeboxAudioMode.Nightcore, 130)))
+        assertEquals("am=lofi", castHandoffTuningParams(track(JukeboxAudioMode.Lofi, 130)))
+        assertNull(castHandoffTuningParams(track(JukeboxAudioMode.Off, 130)))
+        assertEquals("jb=1", castHandoffTuningParams(track(JukeboxAudioMode.Nightcore, 130, tuningParams = "jb=1")))
+    }
+
+    @Test
+    fun capturePendingCastSelectionCarriesTheAudioModeIntensity() {
+        val pending = capturePendingCastSelection(
+            PlaybackState(
+                audioLoading = true,
+                lastJobId = "job123",
+                jukeboxAudioMode = JukeboxAudioMode.Vaporwave,
+                jukeboxAudioModeIntensity = 70
+            )
+        ) as PendingCastSelection.ByJobId
+
+        assertEquals("am=vaporwave&ai=70", castHandoffTuningParams(pending.track))
+    }
+
+    @Test
     fun stateAfterCastDisconnectClearsCastStateAndDeactivatesPlaylist() {
         val playlist = JukeboxPlaylistState(
             tracks = listOf(

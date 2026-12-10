@@ -36,7 +36,7 @@ class ListenLinkCoordinator(
         val query = when (playback.playMode) {
             PlaybackMode.Autocanonizer -> "mode=autocanonizer"
             PlaybackMode.WubMachine -> "mode=wubmachine"
-            PlaybackMode.Jukebox -> tuningParamsForCurrentTrack(getState(), engineTuningParams)
+            PlaybackMode.Jukebox -> tuningParamsForCurrentTrack(getState(), engineTuningParams = engineTuningParams)
         }
         return if (query.isNullOrBlank()) {
             "$baseUrl/listen/$encodedId"

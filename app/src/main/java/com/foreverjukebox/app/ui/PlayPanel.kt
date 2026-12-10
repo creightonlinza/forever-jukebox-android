@@ -92,6 +92,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
         playback.castTotalBeats,
         playback.castAudioModeWireValue,
         playback.castAudioModeIntensity,
+        playback.castSupportedAudioModes,
         playback.jukeboxAudioMode,
         playback.jukeboxAudioModeIntensity
     ) {
