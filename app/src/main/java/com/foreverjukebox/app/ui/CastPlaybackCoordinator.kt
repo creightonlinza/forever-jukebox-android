@@ -142,6 +142,8 @@ class CastPlaybackCoordinator(
                     artist = artist,
                     tuningParams = resolvedCastTuningParams,
                     vizIndex = currentState.playback.activeVizIndex,
+                    spectrum = currentState.playback.spectrumEnabled,
+                    upcomingJump = currentState.tuning.highlightUpcomingJump,
                     debug = castDebugFlag()
                 )
                 CastRelayClient.PullResult.Forbidden -> postCastError(CAST_PULL_FORBIDDEN_MESSAGE)
@@ -193,6 +195,8 @@ class CastPlaybackCoordinator(
             highlightAnchorBranch = currentState.tuning.highlightAnchorBranch
         )
         val vizIndex = currentState.playback.activeVizIndex
+        val spectrum = currentState.playback.spectrumEnabled
+        val upcomingJump = currentState.tuning.highlightUpcomingJump
         lastCastRequest = CastLoadRequest.Local(fingerprint, sourceUri, title, artist, tuningParams)
         updateState {
             it.copy(
@@ -233,7 +237,9 @@ class CastPlaybackCoordinator(
         onSyncCastNotification()
         castLoadJob?.cancel()
         castLoadJob = scope.launch {
-            performLocalUpload(session, fingerprint, sourceUri, title, artist, resolvedCastTuningParams, vizIndex)
+            performLocalUpload(
+                session, fingerprint, sourceUri, title, artist, resolvedCastTuningParams, vizIndex, spectrum, upcomingJump
+            )
         }
         return true
     }
@@ -245,7 +251,9 @@ class CastPlaybackCoordinator(
         title: String?,
         artist: String?,
         castTuningParams: String?,
-        vizIndex: Int?
+        vizIndex: Int?,
+        spectrum: Boolean,
+        upcomingJump: Boolean
     ) {
         var lastReportedPercent = -1
         val source = try {
@@ -299,6 +307,8 @@ class CastPlaybackCoordinator(
                     artist = artist,
                     tuningParams = castTuningParams,
                     vizIndex = vizIndex,
+                    spectrum = spectrum,
+                    upcomingJump = upcomingJump,
                     debug = castDebugFlag()
                 )
             }
@@ -409,6 +419,17 @@ class CastPlaybackCoordinator(
             return
         }
         val sent = castController.sendVisualizationIndex(CAST_COMMAND_NAMESPACE, index)
+        if (!sent) {
+            onCastUnavailable()
+        }
+    }
+
+    fun sendCastVizOptions(spectrum: Boolean? = null, upcomingJump: Boolean? = null) {
+        if (!getState().castEnabled) {
+            onCastUnavailable()
+            return
+        }
+        val sent = castController.sendVizOptions(CAST_COMMAND_NAMESPACE, spectrum, upcomingJump)
         if (!sent) {
             onCastUnavailable()
         }

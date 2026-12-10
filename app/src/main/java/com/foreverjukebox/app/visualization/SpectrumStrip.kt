@@ -213,15 +213,19 @@ fun SpectrumStrip(tap: SpectrumTap?, enabled: Boolean, playing: Boolean, modifie
     }
 }
 
-/** Spectrum on/off beside the visualization picker; hidden while system animations are off. */
+/**
+ * Spectrum on/off beside the visualization picker. With [hideWithoutAnimations] it is hidden while
+ * system animations are off; the cast receiver draws the bars whatever this device's setting.
+ */
 @Composable
 fun SpectrumToggle(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = SmallButtonHeight
+    size: Dp = SmallButtonHeight,
+    hideWithoutAnimations: Boolean = true
 ) {
-    if (!rememberAnimatorsEnabled()) return
+    if (hideWithoutAnimations && !rememberAnimatorsEnabled()) return
     val tokens = LocalThemeTokens.current
     OutlinedIconToggleButton(
         checked = checked,

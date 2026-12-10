@@ -284,6 +284,7 @@ internal fun ColumnScope.CastListenScreen(
     resumeTitle: String?,
     onContinueListening: (() -> Unit)?,
     onSelectVisualization: (Int) -> Unit,
+    onSetSpectrumEnabled: (Boolean) -> Unit,
     onCancelAnalysis: () -> Unit,
     onRetryCastLoad: () -> Unit
 ) {
@@ -391,7 +392,8 @@ internal fun ColumnScope.CastListenScreen(
                         showSavedPlaylist = showSavedPlaylist,
                         resumeTitle = resumeTitle,
                         onContinueListening = onContinueListening,
-                        onSelectVisualization = onSelectVisualization
+                        onSelectVisualization = onSelectVisualization,
+                        onSetSpectrumEnabled = onSetSpectrumEnabled
                     )
                 }
             }
@@ -494,7 +496,8 @@ private fun CastIdleContent(
     showSavedPlaylist: Boolean,
     resumeTitle: String?,
     onContinueListening: (() -> Unit)?,
-    onSelectVisualization: (Int) -> Unit
+    onSelectVisualization: (Int) -> Unit,
+    onSetSpectrumEnabled: (Boolean) -> Unit
 ) {
     if (!hasCastTrack) {
         Text(
@@ -527,6 +530,11 @@ private fun CastIdleContent(
                     ?: stringResource(R.string.playback_select_visualization),
                 options = vizLabels,
                 onSelect = onSelectVisualization
+            )
+            SpectrumToggle(
+                checked = playback.spectrumEnabled,
+                onCheckedChange = onSetSpectrumEnabled,
+                hideWithoutAnimations = false
             )
         }
     }

@@ -1240,6 +1240,72 @@ class CastStatusReducerTest {
         assertEquals(UiText.Raw("Receiver exploded"), next.playback.analysisErrorMessage)
     }
 
+    @Test
+    fun parseCastStatusMessageReadsVizOptionsOnlyAsBooleans() {
+        fun parse(fields: String) = parseCastStatusMessage("""{"type":"status"$fields}""")
+        val present = parse(""","spectrumEnabled":true,"upcomingJumpEnabled":false""")
+        assertEquals(true, present?.spectrumEnabled)
+        assertEquals(false, present?.upcomingJumpEnabled)
+        val absent = parse("")
+        assertNotNull(absent)
+        assertNull(absent?.spectrumEnabled)
+        assertNull(absent?.upcomingJumpEnabled)
+        listOf("\"true\"", "1", "null", "{}", "[true]").forEach { value ->
+            val parsed = parse(""","spectrumEnabled":$value,"upcomingJumpEnabled":$value""")
+            assertNotNull(value, parsed)
+            assertNull(value, parsed?.spectrumEnabled)
+            assertNull(value, parsed?.upcomingJumpEnabled)
+        }
+    }
+
+    @Test
+    fun reduceCastStatusAppliesReportedVizOptions() {
+        val current = UiState(
+            playback = PlaybackState(spectrumEnabled = false),
+            tuning = TuningState(highlightUpcomingJump = true)
+        )
+        val status = vizOptionsStatus(spectrumEnabled = true, upcomingJumpEnabled = false)
+
+        val next = reduceCastStatus(current, status)
+
+        assertTrue(next.playback.spectrumEnabled)
+        assertFalse(next.tuning.highlightUpcomingJump)
+    }
+
+    @Test
+    fun reduceCastStatusKeepsVizOptionsTheReceiverDoesNotReport() {
+        val current = UiState(
+            playback = PlaybackState(spectrumEnabled = true),
+            tuning = TuningState(highlightUpcomingJump = false)
+        )
+
+        val next = reduceCastStatus(current, vizOptionsStatus(tuning = castTuning(threshold = 30)))
+
+        assertTrue(next.playback.spectrumEnabled)
+        assertFalse(next.tuning.highlightUpcomingJump)
+        assertEquals(30, next.tuning.threshold)
+    }
+
+    private fun vizOptionsStatus(
+        spectrumEnabled: Boolean? = null,
+        upcomingJumpEnabled: Boolean? = null,
+        tuning: CastTuningStatus? = null
+    ) = CastStatusMessage(
+        title = "",
+        artist = "",
+        trackDurationSeconds = null,
+        totalBeats = null,
+        totalBranches = null,
+        isPlaying = true,
+        isLoading = false,
+        playbackState = "playing",
+        error = "",
+        activeVizIndex = null,
+        spectrumEnabled = spectrumEnabled,
+        upcomingJumpEnabled = upcomingJumpEnabled,
+        tuning = tuning
+    )
+
     private fun serverTimestampMinutesAgo(minutesAgo: Long): String {
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSxxx")
         return OffsetDateTime.now(ZoneOffset.UTC)

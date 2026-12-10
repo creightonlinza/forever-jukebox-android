@@ -3447,6 +3447,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             preferences.setSpectrumEnabled(enabled)
         }
+        if (state.value.playback.isCasting) {
+            castPlaybackCoordinator.sendCastVizOptions(spectrum = enabled)
+        }
     }
 
     private fun toggleCastPlayback(current: PlaybackState) {

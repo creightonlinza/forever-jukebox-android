@@ -9,6 +9,7 @@ import java.time.OffsetDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -51,6 +52,9 @@ data class CastStatusMessage(
     val error: String,
     val errorCode: String? = null,
     val activeVizIndex: Int?,
+    // Null when the receiver does not report the option.
+    val spectrumEnabled: Boolean? = null,
+    val upcomingJumpEnabled: Boolean? = null,
     val supportedAudioModes: List<AudioModeOption> = emptyList(),
     val tuning: CastTuningStatus? = null
 )
@@ -113,6 +117,8 @@ fun parseCastStatusMessage(message: String): CastStatusMessage? {
         error = error,
         errorCode = errorCode,
         activeVizIndex = activeVizIndex,
+        spectrumEnabled = json.optionalBoolean("spectrumEnabled"),
+        upcomingJumpEnabled = json.optionalBoolean("upcomingJumpEnabled"),
         supportedAudioModes = supportedAudioModes,
         tuning = tuning
     )
@@ -188,6 +194,11 @@ private fun JsonObject.stringValue(name: String): String? {
 
 private fun JsonObject.booleanValue(name: String): Boolean {
     return this[name]?.jsonPrimitive?.booleanOrNull ?: false
+}
+
+// Null unless the field is a JSON boolean.
+private fun JsonObject.optionalBoolean(name: String): Boolean? {
+    return (this[name] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
 }
 
 private fun JsonObject.intValue(name: String): Int? {
@@ -321,11 +332,14 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
             status.activeVizIndex ?: currentPlayback.activeVizIndex
         } else {
             currentPlayback.activeVizIndex
-        }
+        },
+        spectrumEnabled = status.spectrumEnabled ?: currentPlayback.spectrumEnabled
     )
     return current.copy(
         playback = nextPlayback,
-        tuning = resolveCastTuningState(current.tuning, status.tuning)
+        tuning = resolveCastTuningState(current.tuning, status.tuning).copy(
+            highlightUpcomingJump = status.upcomingJumpEnabled ?: current.tuning.highlightUpcomingJump
+        )
     )
 }
 

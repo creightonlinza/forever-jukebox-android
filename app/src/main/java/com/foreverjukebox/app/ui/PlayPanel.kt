@@ -276,6 +276,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                 resumeTitle = resumeTitle,
                 onContinueListening = onContinueListening,
                 onSelectVisualization = viewModel::setActiveVisualization,
+                onSetSpectrumEnabled = viewModel::setSpectrumEnabled,
                 onCancelAnalysis = viewModel::cancelLocalAnalysis,
                 onRetryCastLoad = viewModel::retryCastLoad
             )

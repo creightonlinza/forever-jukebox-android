@@ -234,10 +234,14 @@ class TuningCoordinator(
         audioModeWireValue: String = audioMode.wireValue,
         audioModeIntensity: Int = AudioModeIntensity.DEFAULT
     ) {
-        // A display preference of this device, so casting neither sends nor mirrors it.
+        // Persisted; while casting, a change also goes to the receiver.
+        val upcomingJumpChanged = getState().tuning.highlightUpcomingJump != highlightUpcomingJump
         updateState { it.copy(tuning = it.tuning.copy(highlightUpcomingJump = highlightUpcomingJump)) }
         preferences.setHighlightUpcomingJump(highlightUpcomingJump)
         if (getState().playback.isCasting) {
+            if (upcomingJumpChanged) {
+                castPlaybackCoordinator.sendCastVizOptions(upcomingJump = highlightUpcomingJump)
+            }
             applyCastTuning(
                 threshold = threshold,
                 minProb = minProb,
