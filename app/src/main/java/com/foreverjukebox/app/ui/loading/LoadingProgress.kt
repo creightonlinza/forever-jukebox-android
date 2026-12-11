@@ -103,9 +103,13 @@ private class StepTimes {
     val start = mutableMapOf<LoadingStepId, Long>()
     val end = mutableMapOf<LoadingStepId, Long>()
     var previous: LoadingStepId? = null
+    var firstMs: Long? = null
+    var doneMs: Long? = null
 
-    // Real start and end of each step, for the elapsed timer and the step durations.
+    // Real start and end of each step and of the whole run, for the timers and durations.
     fun record(activeId: LoadingStepId, finished: Boolean, nowMs: Long) {
+        firstMs = firstMs ?: nowMs
+        if (finished) doneMs = doneMs ?: nowMs
         val current = if (finished) null else activeId
         if (previous == current) return
         previous?.let { end.putIfAbsent(it, nowMs) }
@@ -171,16 +175,19 @@ fun LoadingProgress(
     // Without pacing the view never advances, so its bar follows the real progress directly.
     val fill = if (paced) view.fill else progress ?: 0f
     val sweeping = viewIndex == realIndex && progress == null && !loading.finished
+    val ticking = !loading.finished && (sweeping || ring)
     var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(sweeping) {
-        while (sweeping) {
+    LaunchedEffect(ticking) {
+        while (ticking) {
             delay(1000L)
             tick += 1
         }
     }
-    // Keyed on the tick, so the timer refreshes once a second.
-    val nowMs = remember(tick, sweeping) { SystemClock.uptimeMillis() }
     val activeStart = times.start[steps[viewIndex]]
+    // Keyed on the tick and the step, so the timers refresh once a second and on each new step.
+    val nowMs = remember(tick, ticking, activeStart) { SystemClock.uptimeMillis() }
+    // Time since the load appeared, frozen when the real work finishes.
+    val runSeconds = ((times.doneMs ?: nowMs) - (times.firstMs ?: nowMs)) / 1000
     val elapsed = if (sweeping && activeStart != null) "${(nowMs - activeStart) / 1000}s" else ""
     val percent = overallPercent(steps, view.copy(fill = fill))
     val activeLabel = stringResource(steps[viewIndex].label)
@@ -199,7 +206,7 @@ fun LoadingProgress(
     ) {
         if (ring) {
             val lead = if (done) RING_DOTS else (percent / 100f * RING_DOTS).toInt()
-            val count = "${viewIndex + 1} / ${steps.size}" + if (elapsed.isNotEmpty()) " · $elapsed" else ""
+            val count = "${viewIndex + 1} / ${steps.size} · ${runSeconds}s"
             BeatRing(
                 percent = percent,
                 lead = lead,
