@@ -520,7 +520,7 @@ private fun SettingsDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Cast overlay (debug)", modifier = Modifier.weight(1f).padding(end = 12.dp))
+                        Text("Cast debug overlay (dev)", modifier = Modifier.weight(1f).padding(end = 12.dp))
                         Switch(
                             checked = state.castDebugOverlayEnabled,
                             onCheckedChange = onCastDebugOverlayChange

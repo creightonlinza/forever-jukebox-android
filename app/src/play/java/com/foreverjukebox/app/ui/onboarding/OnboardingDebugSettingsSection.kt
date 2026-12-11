@@ -22,7 +22,7 @@ fun OnboardingDebugSettingsSection() {
     if (!BuildConfig.DEBUG) return
     val controller = LocalOnboardingController.current ?: return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Onboarding tour (debug)")
+        Text("Onboarding tour (dev)")
         OutlinedButton(
             onClick = controller::replay,
             colors = pillOutlinedButtonColors(),
