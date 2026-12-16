@@ -20,6 +20,8 @@
     <string name="playlist_already_added">Already in playlist.</string>
     <string name="playlist_added">Added to playlist.</string>
     <string name="playlist_full">Playlist is full.</string>
+    <!-- %1$s: the replaced track's title. -->
+    <string name="playlist_replaced">Replaced %1$s in playlist.</string>
 
     <string name="upload_uploading">Uploading…</string>
     <!-- %1$s: the server's upload size limit with its unit, for example "20 MB". -->

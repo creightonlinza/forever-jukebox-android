@@ -72,6 +72,8 @@ fun ServerTabContent(
             onSearch = viewModel::runSpotifySearch,
             onSpotifySelect = viewModel::selectSpotifyTrack,
             onYoutubeSelect = viewModel::selectYoutubeTrack,
+            onSpotifyAdd = viewModel::addSpotifyTrackToPlaylist,
+            onYoutubeAdd = viewModel::addYoutubeTrackToPlaylist,
             onOpenYoutube = { videoId ->
                 runCatching {
                     val intent = Intent(

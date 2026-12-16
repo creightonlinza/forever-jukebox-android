@@ -16,6 +16,7 @@
     <string name="playlist_already_added">すでにプレイリストに入っています。</string>
     <string name="playlist_added">プレイリストに追加しました。</string>
     <string name="playlist_full">プレイリストがいっぱいです。</string>
+    <string name="playlist_replaced">プレイリストの%1$sを置き換えました。</string>
     <string name="upload_uploading">アップロード中…</string>
     <string name="upload_too_large">このファイルはサーバーのアップロード上限（%1$s）を超えています。</string>
     <string name="status_fetching_audio">音声を取得中…</string>

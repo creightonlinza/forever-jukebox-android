@@ -1313,6 +1313,11 @@
    "t": "プレイリストがいっぱいです。",
    "src": "a=b"
   },
+  "main/strings_viewmodel.xml#playlist_replaced": {
+   "t": "プレイリストの%1$sを置き換えました。",
+   "src": "a",
+   "why": "Polite form as in playlist_added; draft B 'プレイリスト内の' is longer with the same meaning."
+  },
   "main/strings_viewmodel.xml#upload_uploading": {
    "t": "アップロード中…",
    "src": "a=b"

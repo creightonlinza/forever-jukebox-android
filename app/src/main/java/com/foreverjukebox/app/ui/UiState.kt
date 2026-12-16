@@ -688,11 +688,16 @@ fun shouldOfferInAppLoadRetry(state: UiState): Boolean {
  * [shouldRetryFailedLoadFromTransport]'s call.
  */
 fun failedTrackStillPlayable(playback: PlaybackState): Boolean {
-    return playback.analysisErrorMessage != null &&
-        !playback.isCasting &&
-        playback.audioLoaded &&
-        playback.analysisLoaded &&
-        !playback.isTrackLoading()
+    return hasSettledLoadError(playback) && playback.audioLoaded && playback.analysisLoaded
+}
+
+/** The current track failed to load and is neither playable nor loading. */
+fun currentLoadFailed(playback: PlaybackState): Boolean {
+    return hasSettledLoadError(playback) && !(playback.audioLoaded && playback.analysisLoaded)
+}
+
+private fun hasSettledLoadError(playback: PlaybackState): Boolean {
+    return playback.analysisErrorMessage != null && !playback.isCasting && !playback.isTrackLoading()
 }
 
 /** What a transport press does while a failed notification is showing. */

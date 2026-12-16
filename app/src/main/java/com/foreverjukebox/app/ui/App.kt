@@ -164,6 +164,7 @@ private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth
                         PlaylistDialog(
                             playlist = state.playlist,
                             isTrackAvailable = state::isPlaylistTrackAvailable,
+                            currentEntryFailed = currentLoadFailed(state.playback),
                             onSelect = { index ->
                                 showPlaylist = false
                                 viewModel.selectPlaylistDialogTrack(index)

@@ -1311,6 +1311,11 @@
    "t": "A playlist está cheia.",
    "src": "a=b"
   },
+  "main/strings_viewmodel.xml#playlist_replaced": {
+   "t": "%1$s foi substituída na playlist.",
+   "src": "b",
+   "why": "Feminine participle as in playlist_added (track = faixa). Draft A used first person plural, which the app does not use."
+  },
   "main/strings_viewmodel.xml#upload_uploading": {
    "t": "Enviando…",
    "src": "a=b"

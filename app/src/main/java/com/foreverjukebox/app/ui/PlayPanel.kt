@@ -207,7 +207,8 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                     { viewModel.retryFailedLoad() }
                 } else {
                     null
-                }
+                },
+                onOpenPlaylist = onOpenPlaylist.takeIf { shouldShowPlaylistControls(state.playlist) }
             )
         } else if (presented.shown != null) {
             val shown = presented.shown
@@ -505,6 +506,7 @@ private fun playlistMoveActions(
 internal fun PlaylistDialog(
     playlist: JukeboxPlaylistState,
     isTrackAvailable: (PlaylistTrack) -> Boolean,
+    currentEntryFailed: Boolean,
     onSelect: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
@@ -597,7 +599,7 @@ internal fun PlaylistDialog(
                                 modifier = Modifier
                                     .weight(1f)
                                     .alpha(if (isTrackAvailable(track)) 1f else DISABLED_ALPHA)
-                                    .clickable(enabled = playlist.canSelectTrackAt(index, isTrackAvailable)) {
+                                    .clickable(enabled = playlist.canSelectTrackAt(index, isTrackAvailable, currentEntryFailed)) {
                                         onSelect(index)
                                     }
                                     .padding(8.dp),

@@ -10,7 +10,8 @@ data class SpotifySearchItem(
     val name: String? = null,
     val artist: String? = null,
     val duration: Double? = null,
-    val image: String? = null
+    val image: String? = null,
+    @SerialName("job_id") val jobId: String? = null
 )
 
 @Serializable

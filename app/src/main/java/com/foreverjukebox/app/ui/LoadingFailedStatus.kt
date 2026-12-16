@@ -21,7 +21,8 @@ internal fun LoadingFailedStatus(
     modifier: Modifier = Modifier,
     message: String = stringResource(R.string.status_loading_failed),
     onRetry: (() -> Unit)? = null,
-    retryContentDescription: String = stringResource(R.string.loading_retry)
+    retryContentDescription: String = stringResource(R.string.loading_retry),
+    onOpenPlaylist: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -47,6 +48,13 @@ internal fun LoadingFailedStatus(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+        if (onOpenPlaylist != null) {
+            PlaylistPillButton(
+                label = stringResource(R.string.common_playlist),
+                onClick = onOpenPlaylist,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         }
     }
 }

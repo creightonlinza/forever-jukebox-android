@@ -49,4 +49,27 @@ class FullServerGatewaySearchTest {
         assertEquals("https://i.scdn.co/image/sp1-64", result[0].image)
         assertNull(result[1].image)
     }
+
+    @Test
+    fun searchMusicCarriesTheExistingJobId() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """
+                    {
+                      "items": [
+                        {"id": "sp1", "name": "Da Funk", "job_id": "job-1"},
+                        {"id": "sp2", "name": "Around the World", "job_id": null}
+                      ]
+                    }
+                    """.trimIndent()
+                )
+        )
+
+        val result = gateway.searchMusic(baseUrl = server.url("/base/").toString(), query = "daft punk")
+
+        assertEquals("job-1", result[0].jobId)
+        assertNull(result[1].jobId)
+    }
 }

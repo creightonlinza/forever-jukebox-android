@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.data.isCanonicalJobId
 import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -45,7 +46,7 @@ class ListenLinkCoordinator(
         }
     }
 
-    /** Returns true when the URI was a listen link and a track load was dispatched for it. */
+    /** Returns true when the URI was a listen link to a job and a track load was dispatched for it. */
     fun handleDeepLink(uriString: String?): Boolean {
         if (uriString.isNullOrBlank()) return false
         val uri = runCatching { URI(uriString) }.getOrNull() ?: return false
@@ -61,6 +62,8 @@ class ListenLinkCoordinator(
             return false
         }
         val id = decodeUriComponent(segments[1])
+        // Listen links name a job; a source id (YouTube, soundcloud:, bandcamp:) is not one.
+        if (!isCanonicalJobId(id)) return false
         val queryParams = parseQueryParams(uri.rawQuery)
         val mode = when (queryParams["mode"]?.firstOrNull()) {
             "autocanonizer" -> PlaybackMode.Autocanonizer

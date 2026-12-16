@@ -267,10 +267,10 @@ class ListenLinkCoordinatorTest {
             }
         )
 
-        coordinator.handleDeepLink("https://example.com/listen/dQw4w9WgXcQ?mode=wubmachine&thresh=9")
+        coordinator.handleDeepLink("https://example.com/listen/0123456789abcdef0123456789abcdef?mode=wubmachine&thresh=9")
 
         assertEquals(listOf(PlaybackMode.WubMachine), playbackModes)
-        assertEquals(listOf(LoadRequest("dQw4w9WgXcQ", null, null, null)), loads)
+        assertEquals(listOf(LoadRequest("0123456789abcdef0123456789abcdef", null, null, null)), loads)
     }
 
     @Test
@@ -286,14 +286,14 @@ class ListenLinkCoordinatorTest {
         )
 
         coordinator.handleDeepLink(
-            "https://example.com/listen/dQw4w9WgXcQ?mode=autocanonizer&thresh=9"
+            "https://example.com/listen/0123456789abcdef0123456789abcdef?mode=autocanonizer&thresh=9"
         )
 
         assertEquals(listOf(PlaybackMode.Autocanonizer), playbackModes)
         assertEquals(1, loads.size)
         assertEquals(
             LoadRequest(
-                trackId = "dQw4w9WgXcQ",
+                trackId = "0123456789abcdef0123456789abcdef",
                 title = null,
                 artist = null,
                 tuningParams = null
@@ -330,7 +330,7 @@ class ListenLinkCoordinatorTest {
             }
         )
 
-        coordinator.handleDeepLink("https://example.com/listen/dQw4w9WgXcQ?thresh=9")
+        coordinator.handleDeepLink("https://example.com/listen/0123456789abcdef0123456789abcdef?thresh=9")
 
         assertEquals(1, loads.size)
         assertEquals("thresh=9", loads.single().tuningParams)
@@ -346,7 +346,7 @@ class ListenLinkCoordinatorTest {
             }
         )
 
-        coordinator.handleDeepLink("https://example.com/listen/dQw4w9WgXcQ?thresh=9&ab=22")
+        coordinator.handleDeepLink("https://example.com/listen/0123456789abcdef0123456789abcdef?thresh=9&ab=22")
 
         assertEquals(1, loads.size)
         assertEquals("thresh=9&ab=22", loads.single().tuningParams)
@@ -362,7 +362,7 @@ class ListenLinkCoordinatorTest {
             }
         )
 
-        coordinator.handleDeepLink("https://example.com/listen/dQw4w9WgXcQ?am=lofi")
+        coordinator.handleDeepLink("https://example.com/listen/0123456789abcdef0123456789abcdef?am=lofi")
 
         assertEquals(1, loads.size)
         assertEquals("am=lofi", loads.single().tuningParams)
@@ -378,7 +378,7 @@ class ListenLinkCoordinatorTest {
             }
         )
 
-        coordinator.handleDeepLink("https://example.com/listen/dQw4w9WgXcQ?am=nightcore&ai=150")
+        coordinator.handleDeepLink("https://example.com/listen/0123456789abcdef0123456789abcdef?am=nightcore&ai=150")
 
         assertEquals(1, loads.size)
         assertEquals("am=nightcore&ai=150", loads.single().tuningParams)
@@ -395,12 +395,35 @@ class ListenLinkCoordinatorTest {
         )
 
         coordinator.handleDeepLink(
-            "https://foreverjukebox.com/listen/dQw4w9WgXcQ?thresh=7&jb=1"
+            "https://foreverjukebox.com/listen/0123456789abcdef0123456789abcdef?thresh=7&jb=1"
         )
 
         assertEquals(1, loads.size)
-        assertEquals("dQw4w9WgXcQ", loads.single().trackId)
+        assertEquals("0123456789abcdef0123456789abcdef", loads.single().trackId)
         assertEquals("thresh=7&jb=1", loads.single().tuningParams)
+    }
+
+    @Test
+    fun handleDeepLinkIgnoresSourceIds() {
+        val playbackModes = mutableListOf<PlaybackMode>()
+        val loads = mutableListOf<LoadRequest>()
+        val coordinator = createCoordinator(
+            state = UiState(baseUrl = "https://example.com"),
+            setPlaybackMode = { playbackModes += it },
+            loadTrackById = { trackId, title, artist, tuningParams ->
+                loads += LoadRequest(trackId, title, artist, tuningParams)
+            }
+        )
+
+        val handled = listOf(
+            "https://example.com/listen/dQw4w9WgXcQ?mode=autocanonizer",
+            "https://example.com/listen/soundcloud%3Aartist%2Ftrack",
+            "https://foreverjukebox.com/listen/bandcamp:artist.bandcamp.com%2Ftrack%2Fsong"
+        ).map(coordinator::handleDeepLink)
+
+        assertEquals(listOf(false, false, false), handled)
+        assertTrue(playbackModes.isEmpty())
+        assertTrue(loads.isEmpty())
     }
 
     private fun createCoordinator(

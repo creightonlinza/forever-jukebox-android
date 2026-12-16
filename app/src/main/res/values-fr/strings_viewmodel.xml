@@ -16,6 +16,7 @@
     <string name="playlist_already_added">Déjà dans la playlist.</string>
     <string name="playlist_added">Ajouté à la playlist.</string>
     <string name="playlist_full">La playlist est pleine.</string>
+    <string name="playlist_replaced">%1$s remplacé dans la playlist.</string>
     <string name="upload_uploading">Importation…</string>
     <string name="upload_too_large">Ce fichier dépasse la limite d\'importation du serveur (%1$s).</string>
     <string name="status_fetching_audio">Récupération de l\'audio…</string>

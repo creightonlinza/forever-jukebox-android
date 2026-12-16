@@ -3,8 +3,10 @@ package com.foreverjukebox.app.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +70,8 @@ fun SearchPanel(
     onSearch: (String) -> Unit,
     onSpotifySelect: (RemoteMusicSearchItem) -> Unit,
     onYoutubeSelect: (RemoteVideoSearchItem) -> Unit,
+    onSpotifyAdd: (RemoteMusicSearchItem) -> Unit,
+    onYoutubeAdd: (RemoteVideoSearchItem) -> Unit,
     onOpenYoutube: (String) -> Unit,
     onSelectPanelTab: (SearchPanelTab) -> Unit,
     onSubmitUrl: (String) -> Unit,
@@ -119,6 +123,8 @@ fun SearchPanel(
                     onSearch = onSearch,
                     onSpotifySelect = onSpotifySelect,
                     onYoutubeSelect = onYoutubeSelect,
+                    onSpotifyAdd = onSpotifyAdd,
+                    onYoutubeAdd = onYoutubeAdd,
                     onPreview = {
                         thumbnailFailed = false
                         previewItem = it
@@ -175,6 +181,8 @@ private fun SearchSection(
     onSearch: (String) -> Unit,
     onSpotifySelect: (RemoteMusicSearchItem) -> Unit,
     onYoutubeSelect: (RemoteVideoSearchItem) -> Unit,
+    onSpotifyAdd: (RemoteMusicSearchItem) -> Unit,
+    onYoutubeAdd: (RemoteVideoSearchItem) -> Unit,
     onPreview: (RemoteVideoSearchItem) -> Unit
 ) {
     Text(stringResource(R.string.common_search), style = MaterialTheme.typography.labelLarge)
@@ -230,7 +238,7 @@ private fun SearchSection(
         val showArt = searchState.spotifyResults.any { !it.image.isNullOrBlank() }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(searchState.spotifyResults) { item ->
-                SpotifyRow(item = item, showArt = showArt, onSelect = onSpotifySelect)
+                SpotifyRow(item = item, showArt = showArt, onSelect = onSpotifySelect, onAdd = onSpotifyAdd)
             }
         }
     }
@@ -244,6 +252,7 @@ private fun SearchSection(
                 YoutubeRow(
                     item = item,
                     onSelect = onYoutubeSelect,
+                    onAdd = onYoutubeAdd,
                     onPreview = onPreview
                 )
             }
@@ -322,11 +331,13 @@ private fun AddYourOwnSection(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SpotifyRow(
     item: RemoteMusicSearchItem,
     showArt: Boolean,
-    onSelect: (RemoteMusicSearchItem) -> Unit
+    onSelect: (RemoteMusicSearchItem) -> Unit,
+    onAdd: (RemoteMusicSearchItem) -> Unit
 ) {
     val name = item.name ?: stringResource(R.string.common_untitled)
     val artist = item.artist ?: ""
@@ -334,7 +345,7 @@ private fun SpotifyRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onSelect(item) },
+            .combinedClickable(onClick = { onSelect(item) }, onLongClick = { onAdd(item) }),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -356,10 +367,12 @@ private fun SpotifyRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun YoutubeRow(
     item: RemoteVideoSearchItem,
     onSelect: (RemoteVideoSearchItem) -> Unit,
+    onAdd: (RemoteVideoSearchItem) -> Unit,
     onPreview: (RemoteVideoSearchItem) -> Unit
 ) {
     val title = item.title ?: stringResource(R.string.common_untitled)
@@ -373,7 +386,7 @@ private fun YoutubeRow(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .clickable { onSelect(item) }
+                .combinedClickable(onClick = { onSelect(item) }, onLongClick = { onAdd(item) })
                 .padding(start = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
