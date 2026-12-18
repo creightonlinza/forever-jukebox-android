@@ -11,6 +11,7 @@ import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.engine.JukeboxState
 import com.foreverjukebox.app.engine.UpcomingJump
 import com.foreverjukebox.app.visualization.JumpLine
+import java.time.OffsetDateTime
 
 enum class FavoriteToggleResult {
     Added,
@@ -20,6 +21,22 @@ enum class FavoriteToggleResult {
     BlockedInFlight,
     NoTrack
 }
+
+// The UI offers a non-admin delete for this long after the job was created.
+internal const val DELETE_WINDOW_MS = 30L * 60L * 1000L
+
+internal fun parseCreatedAtEpochMs(createdAt: String?): Long? {
+    val raw = createdAt?.trim().orEmpty()
+    if (raw.isBlank()) return null
+    return runCatching { OffsetDateTime.parse(raw).toInstant().toEpochMilli() }.getOrNull()
+}
+
+// A non-admin delete needs this app's delete token and a job inside the window.
+internal fun isDeleteEligible(
+    createdAtEpochMs: Long?,
+    hasToken: Boolean,
+    nowMs: Long = System.currentTimeMillis()
+): Boolean = createdAtEpochMs != null && hasToken && nowMs - createdAtEpochMs <= DELETE_WINDOW_MS
 
 // Offline, a server track loads only from the track cache; local mode never needs the server.
 internal fun UiState.isServerTrackAvailable(trackId: String, offline: Boolean = this.offline): Boolean =

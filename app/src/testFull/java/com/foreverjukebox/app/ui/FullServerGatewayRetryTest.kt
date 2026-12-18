@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.data.DeleteTokenStore
 import com.foreverjukebox.app.data.HttpStatusException
 import com.foreverjukebox.app.data.NonJsonResponseException
 import java.io.IOException
@@ -31,7 +32,7 @@ class FullServerGatewayRetryTest {
         server = MockWebServer()
         server.start()
         baseUrl = server.url("/base/").toString()
-        gateway = createServerGateway()
+        gateway = createServerGateway(DeleteTokenStore())
         gateway.reachability.onServerChanged(baseUrl)
     }
 
@@ -67,6 +68,19 @@ class FullServerGatewayRetryTest {
         assertEquals(2, server.requestCount)
         assertEquals(1, result.size)
         assertEquals("sp1", result.first().id)
+    }
+
+    @Test
+    fun doesNotRetryRateLimitedRead() = runTest {
+        server.enqueue(MockResponse().setResponseCode(429).setBody("""{"detail": "Too many requests"}"""))
+
+        try {
+            gateway.searchMusic(baseUrl = baseUrl, query = "daft punk")
+            fail("Expected HttpStatusException")
+        } catch (expected: HttpStatusException) {
+            assertEquals(429, expected.statusCode)
+        }
+        assertEquals(1, server.requestCount)
     }
 
     @Test

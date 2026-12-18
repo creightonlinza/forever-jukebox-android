@@ -12,11 +12,8 @@ internal const val REMOTE_LOAD_RETRY_DELAY_MULTIPLIER = 2L
 
 internal fun shouldRetryRemoteLoadFailure(error: IOException): Boolean {
     return when (error) {
-        is HttpStatusException -> {
-            error.statusCode == 408 ||
-                error.statusCode == 429 ||
-                error.statusCode >= 500
-        }
+        // A 429 is not retried: the server's rate window outlasts the whole backoff.
+        is HttpStatusException -> error.statusCode == 408 || error.statusCode >= 500
         // CleartextGuardInterceptor throws this for http requests to disallowed (public)
         // addresses. It is a deterministic policy rejection, not a transient failure, so
         // retrying only wastes backoff time before surfacing the same error.

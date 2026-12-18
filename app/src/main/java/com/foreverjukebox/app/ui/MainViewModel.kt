@@ -21,6 +21,7 @@ import com.foreverjukebox.app.BuildConfig
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.AppPreferences
+import com.foreverjukebox.app.data.DeleteTokenStore
 import com.foreverjukebox.app.data.FavoritePlayMode
 import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
@@ -336,7 +337,11 @@ private data class CrashContextKeys(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = AppPreferences(application)
-    private val serverGateway = createServerGateway()
+    private val deleteTokens = DeleteTokenStore(
+        load = { preferences.deleteTokens.first() },
+        save = preferences::setDeleteTokens
+    )
+    private val serverGateway = createServerGateway(deleteTokens)
     private val hasNetwork get() = serverGateway.reachability.state.value.hasNetwork
     private val networkMonitor = startNetworkMonitor(application, serverGateway.reachability)
     private var probeInFlight: Pair<String, Deferred<Unit>>? = null
@@ -397,7 +402,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         scope = viewModelScope,
         castRelayClient = castRelayClient,
         buildUploadSource = CastLocalUploadSourceFactory(::buildCastLocalUploadSource),
-        relayBaseUrl = BuildConfig.RELAY_CAST_BASE_URL
+        relayBaseUrl = BuildConfig.RELAY_CAST_BASE_URL,
+        hasDeleteToken = deleteTokens::hasToken
     )
     private val searchCoordinator = createRemoteSearchController(
         scope = viewModelScope,
@@ -427,6 +433,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         getState = { state.value },
         updateState = { updater -> _state.update(updater) },
         updatePlaybackState = ::updatePlaybackState,
+        deleteTokens = deleteTokens,
         onStableTrackLoaded = ::handleStableTrackLoaded,
         onAnalysisResultApplied = ::maybeAutoFavoriteUserSupplied,
         audioLoadHold = audioLoadWakeLock
@@ -609,6 +616,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             playbackServiceEvents,
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        // Cast statuses check tokens without suspending, so the saved ones are read up front.
+        viewModelScope.launch { deleteTokens.prune() }
         // Crash-context keys are derived from state in one place rather than at
         // each mutation site, so every writer of these fields is covered.
         viewModelScope.launch {

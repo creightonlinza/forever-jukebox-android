@@ -26,7 +26,8 @@ class CastPlaybackCoordinator(
     private val scope: CoroutineScope,
     private val castRelayClient: CastRelayClient,
     private val buildUploadSource: CastLocalUploadSourceFactory,
-    private val relayBaseUrl: String
+    private val relayBaseUrl: String,
+    private val hasDeleteToken: (String) -> Boolean
 ) {
     private var lastCastRequest: CastLoadRequest? = null
     private var castRetryUsed = false
@@ -453,7 +454,7 @@ class CastPlaybackCoordinator(
             return
         }
         updateState { current ->
-            val reduced = reduceCastStatus(current, status)
+            val reduced = reduceCastStatus(current, status, hasDeleteToken)
             if (status.errorCode == ErrorDisplay.CAST_TRACK_TOO_LONG_ERROR_CODE ||
                 status.errorCode == ErrorDisplay.CAST_TRACK_DURATION_UNKNOWN_ERROR_CODE
             ) {

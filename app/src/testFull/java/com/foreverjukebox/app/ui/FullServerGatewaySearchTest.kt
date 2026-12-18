@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.data.DeleteTokenStore
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -18,7 +19,7 @@ class FullServerGatewaySearchTest {
     fun setUp() {
         server = MockWebServer()
         server.start()
-        gateway = createServerGateway()
+        gateway = createServerGateway(DeleteTokenStore())
     }
 
     @After

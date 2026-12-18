@@ -36,7 +36,6 @@ class RemoteLoadRetryTest {
     @Test
     fun retriesRetryableHttpStatusFailures() {
         assertTrue(shouldRetryRemoteLoadFailure(HttpStatusException(408)))
-        assertTrue(shouldRetryRemoteLoadFailure(HttpStatusException(429)))
         assertTrue(shouldRetryRemoteLoadFailure(HttpStatusException(500)))
         assertTrue(shouldRetryRemoteLoadFailure(HttpStatusException(503)))
     }
@@ -46,6 +45,7 @@ class RemoteLoadRetryTest {
         assertFalse(shouldRetryRemoteLoadFailure(HttpStatusException(404)))
         assertFalse(shouldRetryRemoteLoadFailure(HttpStatusException(422)))
         assertFalse(shouldRetryRemoteLoadFailure(HttpStatusException(400)))
+        assertFalse(shouldRetryRemoteLoadFailure(HttpStatusException(429)))
     }
 
     @Test

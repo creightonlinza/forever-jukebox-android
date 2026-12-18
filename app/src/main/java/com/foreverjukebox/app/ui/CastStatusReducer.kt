@@ -5,7 +5,6 @@ import com.foreverjukebox.app.engine.DEFAULT_MIN_LONG_BRANCH_PERCENT
 import com.foreverjukebox.app.engine.parseAnchorParam
 import com.foreverjukebox.app.engine.parsePinnedThreshold
 import com.foreverjukebox.app.visualization.visualizationCount
-import java.time.OffsetDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -208,7 +207,11 @@ private fun JsonObject.intValue(name: String): Int? {
     return this[name]?.jsonPrimitive?.contentOrNull?.toIntOrNull()
 }
 
-fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
+fun reduceCastStatus(
+    current: UiState,
+    status: CastStatusMessage,
+    hasDeleteToken: (String) -> Boolean = { false }
+): UiState {
     val currentPlayback = current.playback
     val parsedCreatedAtEpochMs = parseCreatedAtEpochMs(status.createdAt)
     val currentTransfer = currentPlayback.castTransfer
@@ -281,7 +284,8 @@ fun reduceCastStatus(current: UiState, status: CastStatusMessage): UiState {
     val resolvedYouTubeId = currentPlayback.lastYouTubeId
     val resolvedDeleteEligible = computeDeleteEligibility(
         jobId = resolvedLastJobId,
-        createdAtEpochMs = resolvedCreatedAtEpochMs
+        createdAtEpochMs = resolvedCreatedAtEpochMs,
+        hasDeleteToken = hasDeleteToken
     )
     // The sender owns castTransfer; only clear it once the receiver acknowledges the transferred
     // track (or reports a terminal error). Statuses for the previous, still-playing track must not
@@ -382,23 +386,11 @@ private fun resolveCastTuningState(
     )
 }
 
-private fun parseCreatedAtEpochMs(createdAt: String?): Long? {
-    val raw = createdAt?.trim().orEmpty()
-    if (raw.isBlank()) {
-        return null
-    }
-    return runCatching { OffsetDateTime.parse(raw).toInstant().toEpochMilli() }.getOrNull()
-}
-
-private fun computeDeleteEligibility(jobId: String?, createdAtEpochMs: Long?): Boolean {
-    if (jobId.isNullOrBlank() || createdAtEpochMs == null) {
-        return false
-    }
-    val ageMs = System.currentTimeMillis() - createdAtEpochMs
-    return ageMs <= DELETE_ELIGIBILITY_WINDOW_MS
-}
-
-private const val DELETE_ELIGIBILITY_WINDOW_MS = 30L * 60L * 1000L
+private fun computeDeleteEligibility(
+    jobId: String?,
+    createdAtEpochMs: Long?,
+    hasDeleteToken: (String) -> Boolean
+): Boolean = !jobId.isNullOrBlank() && isDeleteEligible(createdAtEpochMs, hasDeleteToken(jobId))
 
 // A cast status mirrors the receiver's value into state. The saved value returns when it
 // changes or a cast session starts or ends; a write to another key does not re-apply it.
