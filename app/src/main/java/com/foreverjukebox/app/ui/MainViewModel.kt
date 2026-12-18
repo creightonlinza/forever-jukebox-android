@@ -152,6 +152,28 @@ internal fun resolveRemoteVideoSelection(
     )
 }
 
+internal sealed interface SearchResultAddPlan {
+    data class Add(val track: PlaylistTrack) : SearchResultAddPlan
+    data class ShowMatches(val name: String, val artist: String, val duration: Double) : SearchResultAddPlan
+}
+
+// A result with a job is added by its job id; any other needs a YouTube match picked first.
+internal fun searchResultAddPlan(item: RemoteMusicSearchItem): SearchResultAddPlan? {
+    val name = item.name.takeIfNotBlank() ?: return null
+    val artist = item.artist.orEmpty()
+    val jobId = canonicalJobId(item.jobId)
+    if (jobId != null) {
+        return serverPlaylistTrack(jobId, name, artist, null)?.let(SearchResultAddPlan::Add)
+    }
+    val duration = item.duration ?: return null
+    return SearchResultAddPlan.ShowMatches(name, artist, duration)
+}
+
+internal fun searchVideoPlaylistTrack(item: RemoteVideoSearchItem, search: SearchState): PlaylistTrack? {
+    val selection = resolveRemoteVideoSelection(item, search) ?: return null
+    return serverPlaylistTrack(selection.youtubeId, selection.title, selection.artist, null)
+}
+
 internal fun resolveTrackMeta(
     trackId: String,
     search: SearchState,
@@ -1528,7 +1550,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     private fun beginOutsideSelection(track: PlaylistTrack? = null) {
         if (track != null) {
-            updatePlaylistState { it.adoptOutsideTrack(track) }
+            adoptLoadedTrackIntoPlaylist(track)
             return
         }
         if (state.value.playlist.isInactiveSavedPlaylist()) {
@@ -1536,16 +1558,56 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun showSourceJobFailure(error: String?, errorCode: String?, sourceProvider: String) {
+        playbackCoordinator.setAnalysisError(
+            ErrorDisplay.describe(
+                raw = error,
+                errorCode = errorCode,
+                sourceProvider = sourceProvider,
+                fallback = ErrorDisplay.LOADING_FAILED
+            )
+        )
+    }
+
+    private fun adoptSourceEntryJob(
+        sourceId: String,
+        jobId: String,
+        title: String?,
+        artist: String?,
+        tuningParams: String?
+    ) {
+        val jobEntry = migrateLegacyServerTrackId(sourceId, jobId, title, artist, tuningParams)
+        playWithJobEntrySettings(jobEntry)
+        adoptLoadedTrackIntoPlaylist(
+            playlistTrackForServerTrack(jobId, title, artist, jobEntry.loadTuning(tuningParams), jobEntry?.playMode)
+        )
+    }
+
+    // A failed job is not written into the playlist or favorites.
+    private fun migrateUnlessFailed(
+        lookup: TrackAnalysisResult?,
+        sourceId: String,
+        jobId: String,
+        title: String?,
+        artist: String?,
+        tuningParams: String?
+    ): PlaylistTrack? =
+        if (lookup?.status == "failed") null else migrateLegacyServerTrackId(sourceId, jobId, title, artist, tuningParams)
+
+    private fun PlaylistTrack?.loadTuning(fallback: String?): String? = if (this != null) tuningParams else fallback
+
+    // Renames source-id entries and favorites to the job id; returns the entry that already held the job.
     private fun migrateLegacyServerTrackId(
         legacyTrackId: String,
         jobId: String,
         title: String?,
         artist: String?,
         tuningParams: String?
-    ) {
-        val legacyCanonical = canonicalTrackId(legacyTrackId) ?: return
-        val canonicalJobTrackId = canonicalJobId(jobId) ?: return
-        if (legacyCanonical == canonicalJobTrackId) return
+    ): PlaylistTrack? {
+        val legacyCanonical = canonicalTrackId(legacyTrackId) ?: return null
+        val canonicalJobTrackId = canonicalJobId(jobId) ?: return null
+        if (legacyCanonical == canonicalJobTrackId) return null
+        val jobEntry = state.value.playlist.serverEntryFor(canonicalJobTrackId)
 
         val favorites = state.value.favorites
         val updatedFavorites = favorites.map { favorite ->
@@ -1559,26 +1621,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             favoritesController.updateFavorites(updatedFavorites)
         }
 
-        updatePlaylistState { playlist ->
-            playlist.copy(
-                tracks = playlist.tracks.map { track ->
-                    if (
-                        track.type == PlaylistTrackType.Server &&
-                        canonicalTrackId(track.id) == legacyCanonical
-                    ) {
-                        track.copy(
-                            id = canonicalJobTrackId,
-                            title = title.takeIfNotBlank() ?: track.title,
-                            artist = artist.takeIfNotBlank() ?: track.artist,
-                            tuningParams = tuningParams?.takeIf { it.isNotBlank() }
-                                ?: track.tuningParams
-                        )
-                    } else {
-                        track
-                    }
-                }
-            ).withoutDuplicateTracks()
+        updatePlaylistState {
+            it.withServerTrackIdMigrated(legacyCanonical, canonicalJobTrackId, title, artist, tuningParams)
         }
+        return jobEntry
+    }
+
+    // A load of a job that already has a playlist entry plays with that entry's settings.
+    private fun playWithJobEntrySettings(jobEntry: PlaylistTrack?) {
+        if (jobEntry == null) return
+        playbackCoordinator.setPendingTuningParams(jobEntry.tuningParams)
+        setPlaybackMode(jobEntry.playMode.toPlaybackMode())
     }
 
     fun setPlayAfterLoaded(checked: Boolean) {
@@ -1676,44 +1729,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // Shows why an add is refused and returns true, or returns false.
+    private fun showPlaylistAddRefusal(track: PlaylistTrack? = null): Boolean {
+        val message = when (playlistAddRefusal(state.value.playlist, currentPlaylistTrackOrNull(), track)) {
+            PlaylistAddRefusal.LoadTrackFirst -> R.string.playlist_load_track_first
+            PlaylistAddRefusal.AlreadyAdded -> R.string.playlist_already_added
+            PlaylistAddRefusal.Full -> R.string.playlist_full
+            null -> return false
+        }
+        viewModelScope.launch { showToast(UiText.Res(message)) }
+        return true
+    }
+
     // playlist_add fires only from the successful-insert branches: duplicate, cap, and
     // no-loaded-track rejections deliberately log nothing (matching web), so hammering a
     // full playlist can't inflate the counts. A null analyticsSource logs nothing —
     // on-device library adds stay unlogged, like their select_track counterpart.
-    private fun addTrackToPlaylistFromLongPress(track: PlaylistTrack, analyticsSource: String?) {
-        val playlist = state.value.playlist
-        if (playlist.isInactiveSavedPlaylist()) {
-            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_load_track_first)) }
-            return
-        }
-        if (!playlist.isInitialized()) {
-            val current = currentPlaylistTrackOrNull()
-            if (current == null) {
-                viewModelScope.launch { showToast(UiText.Res(R.string.playlist_load_track_first)) }
-                return
-            }
-            if (current == track || initializePlaylist(current, track).tracks.size < 2) {
-                viewModelScope.launch { showToast(UiText.Res(R.string.playlist_already_added)) }
-                return
-            }
+    private fun addTrackToPlaylistFromLongPress(track: PlaylistTrack, analyticsSource: String?): Boolean {
+        if (showPlaylistAddRefusal(track)) return false
+        val current = currentPlaylistTrackOrNull()
+        if (!state.value.playlist.isInitialized() && current != null) {
             updatePlaylistState { initializePlaylist(current, track) }
-            logPlaylistAdd(analyticsSource, track)
-            syncPlaybackServiceSession()
-            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_added)) }
-            return
+        } else {
+            updatePlaylistState { it.appendTrack(track) }
         }
-        if (playlist.containsTrack(track)) {
-            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_already_added)) }
-            return
-        }
-        if (playlist.tracks.size >= MAX_PLAYLIST_TRACKS) {
-            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_full)) }
-            return
-        }
-        updatePlaylistState { it.appendTrack(track) }
         logPlaylistAdd(analyticsSource, track)
         syncPlaybackServiceSession()
         viewModelScope.launch { showToast(UiText.Res(R.string.playlist_added)) }
+        return true
     }
 
     private fun logPlaylistAdd(source: String?, track: PlaylistTrack) {
@@ -1721,11 +1764,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         analytics.logPlaylistAdd(source, track.id, state.value.playlist.tracks.size)
     }
 
-    // Every resolved load lands in the playlist: as the active entry's replacement, or as a
-    // one-track playlist so the next launch can offer to continue it.
+    // Every resolved load lands in the playlist: as the active entry's replacement (named in a
+    // toast), or as a one-track playlist so the next launch can offer to continue it.
     private fun adoptLoadedTrackIntoPlaylist(track: PlaylistTrack?) {
         if (track == null) return
+        val replaced = state.value.playlist.replacedTrackOrNull(
+            track,
+            state.value.playback.reusableTrackIdsForMatching()
+        )
         updatePlaylistState { it.adoptOutsideTrack(track) }
+        if (replaced != null) {
+            val title = replaced.title ?: UiText.Res(R.string.common_untitled)
+            viewModelScope.launch { showToast(UiText.Res(R.string.playlist_replaced, title)) }
+        }
     }
 
     private fun loadPlaylistTrack(
@@ -2095,6 +2146,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun addSpotifyTrackToPlaylist(item: RemoteMusicSearchItem) {
+        if (showTrackLengthLimitIfExceeded(item.duration)) return
+        when (val plan = searchResultAddPlan(item)) {
+            is SearchResultAddPlan.Add -> addTrackToPlaylistFromLongPress(plan.track, "search")
+            is SearchResultAddPlan.ShowMatches -> {
+                // The matches replace the results, so an add that would be refused stops here.
+                if (!showPlaylistAddRefusal()) {
+                    fetchYoutubeMatches(plan.name, plan.artist, plan.duration)
+                }
+            }
+            null -> Unit
+        }
+    }
+
+    // Stores the video id with the Spotify title and artist; the job is created when it is played.
+    fun addYoutubeTrackToPlaylist(item: RemoteVideoSearchItem) {
+        if (showTrackLengthLimitIfExceeded(item.duration)) return
+        val track = searchVideoPlaylistTrack(item, state.value.search) ?: return
+        if (addTrackToPlaylistFromLongPress(track, "search")) {
+            clearSearchSelectionState()
+        }
+    }
+
     fun selectYoutubeTrack(item: RemoteVideoSearchItem) {
         if (blockPlaybackChangeWhileLoading()) return
         beginOutsideSelection()
@@ -2151,7 +2225,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val existing = serverGateway.getJobBySource(baseUrl, SOURCE_PROVIDER_YOUTUBE, youtubeId)
                     val resolvedJobId = canonicalJobId(existing?.id)
                     if (!resolvedJobId.isNullOrBlank()) {
-                        migrateLegacyServerTrackId(
+                        val jobEntry = migrateLegacyServerTrackId(
                             trackId,
                             resolvedJobId,
                             resolvedTitle,
@@ -2162,7 +2236,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             jobId = resolvedJobId,
                             title = resolvedTitle,
                             artist = resolvedArtist,
-                            youtubeId = trackId
+                            youtubeId = trackId,
+                            tuningParams = jobEntry?.tuningParams
                         )
                         return@launchCastSelection
                     }
@@ -2185,12 +2260,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (resolvedJobId == null) {
                     return@launchCastSelection
                 }
-                migrateLegacyServerTrackId(trackId, resolvedJobId, resolvedTitle, resolvedArtist, null)
+                val jobEntry = migrateLegacyServerTrackId(trackId, resolvedJobId, resolvedTitle, resolvedArtist, null)
                 castPlaybackCoordinator.castTrackId(
                     jobId = resolvedJobId,
                     title = resolvedTitle,
                     artist = resolvedArtist,
-                    youtubeId = trackId
+                    youtubeId = trackId,
+                    tuningParams = jobEntry?.tuningParams
                 )
             }
             return
@@ -2216,10 +2292,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (existing != null) {
                 val jobId = canonicalJobId(existing.id)
                     ?: return@launchServerTrackLoadWithCache false
-                migrateLegacyServerTrackId(trackId, jobId, resolvedTitle, resolvedArtist, null)
-                adoptLoadedTrackIntoPlaylist(
-                    playlistTrackForServerTrack(jobId, resolvedTitle, resolvedArtist, null)
-                )
+                adoptSourceEntryJob(trackId, jobId, resolvedTitle, resolvedArtist, null)
                 return@launchServerTrackLoadWithCache remoteTrackLoadCoordinator.loadOrPoll(
                     existing,
                     fallbackJobId = jobId
@@ -2232,21 +2305,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 resolvedArtist
             )
             if (response.status == "failed") {
-                playbackCoordinator.setAnalysisError(
-                    ErrorDisplay.describe(
-                        raw = response.error,
-                        errorCode = response.errorCode,
-                        sourceProvider = response.sourceProvider ?: SOURCE_PROVIDER_YOUTUBE,
-                        fallback = ErrorDisplay.LOADING_FAILED
-                    )
-                )
+                showSourceJobFailure(response.error, response.errorCode, response.sourceProvider ?: SOURCE_PROVIDER_YOUTUBE)
                 return@launchServerTrackLoadWithCache true
             }
             val responseId = canonicalJobId(response.id) ?: return@launchServerTrackLoadWithCache false
-            migrateLegacyServerTrackId(trackId, responseId, resolvedTitle, resolvedArtist, null)
-            adoptLoadedTrackIntoPlaylist(
-                playlistTrackForServerTrack(responseId, resolvedTitle, resolvedArtist, null)
-            )
+            adoptSourceEntryJob(trackId, responseId, resolvedTitle, resolvedArtist, null)
             playbackCoordinator.setAnalysisQueued(response.progress?.roundToInt(), response.message?.let(UiText::Raw))
             playbackCoordinator.setJobLoadingStep(response.status, response.progress, response.message)
             playbackCoordinator.setLastJobId(responseId)
@@ -2646,16 +2709,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         tuningParams: String?
     ) {
         if (blockPlaybackChangeWhileLoading()) return
-        playlistTrackForServerTrack(trackId, title, artist, tuningParams)?.let { track ->
-            updatePlaylistState { it.adoptPreservedTrack(track) }
+        loadTrackByJobIdInternal(trackId, title, artist, tuningParams, ignoreLoadingLock = true) {
+            playlistTrackForServerTrack(trackId, title, artist, tuningParams)?.let { track ->
+                updatePlaylistState { it.adoptPreservedTrack(track) }
+            }
         }
-        loadTrackByIdInternal(
-            trackId,
-            title,
-            artist,
-            tuningParams,
-            ignoreLoadingLock = true
-        )
     }
 
     private fun loadTrackByIdInternal(
@@ -2785,7 +2843,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         val existing = serverGateway.getJobBySource(baseUrl, provider, normalizedSourceId)
                         val resolvedJobId = canonicalJobId(existing?.id)
                         if (!resolvedJobId.isNullOrBlank()) {
-                            migrateLegacyServerTrackId(
+                            val jobEntry = migrateUnlessFailed(
+                                existing,
                                 normalizedSourceId,
                                 resolvedJobId,
                                 resolvedTitle,
@@ -2797,7 +2856,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                                 title = resolvedTitle,
                                 artist = resolvedArtist,
                                 youtubeId = youtubeId,
-                                tuningParams = tuningParams
+                                tuningParams = jobEntry.loadTuning(tuningParams)
                             )
                             return@launchCastSelection
                         }
@@ -2820,7 +2879,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     if (resolvedJobId == null) {
                         return@launchCastSelection
                     }
-                    migrateLegacyServerTrackId(
+                    val jobEntry = migrateLegacyServerTrackId(
                         normalizedSourceId,
                         resolvedJobId,
                         resolvedTitle,
@@ -2832,7 +2891,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         title = resolvedTitle,
                         artist = resolvedArtist,
                         youtubeId = youtubeId,
-                        tuningParams = tuningParams
+                        tuningParams = jobEntry.loadTuning(tuningParams)
                     )
                     return@launchCastSelection
                 }
@@ -2844,7 +2903,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         showToast(CAST_QUEUE_FAILURE_MESSAGE)
                         return@launchCastSelection
                     }
-                    migrateLegacyServerTrackId(
+                    val jobEntry = migrateUnlessFailed(
+                        existing,
                         normalizedSourceId,
                         resolvedJobId,
                         resolvedTitle,
@@ -2855,7 +2915,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         jobId = resolvedJobId,
                         title = resolvedTitle,
                         artist = resolvedArtist,
-                        tuningParams = tuningParams
+                        tuningParams = jobEntry.loadTuning(tuningParams)
                     )
                 } catch (cancel: CancellationException) {
                     throw cancel
@@ -2899,19 +2959,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             failureLogMessage = "Failed to load track by source"
         ) {
             val existing = serverGateway.getJobBySource(baseUrl, provider, normalizedSourceId)
+            // A failed job is not written into the playlist; a retry looks the source up again.
+            if (existing?.status == "failed") {
+                // Only a YouTube source can be retried by its id; other sources retry by the job.
+                if (provider != SOURCE_PROVIDER_YOUTUBE) {
+                    return@launchServerTrackLoadWithCache remoteTrackLoadCoordinator.loadOrPoll(existing)
+                }
+                showSourceJobFailure(existing.error, existing.errorCode, existing.sourceProvider ?: provider)
+                return@launchServerTrackLoadWithCache true
+            }
             if (existing != null) {
                 val jobId = canonicalJobId(existing.id)
                     ?: return@launchServerTrackLoadWithCache false
-                migrateLegacyServerTrackId(
-                    normalizedSourceId,
-                    jobId,
-                    resolvedTitle,
-                    resolvedArtist,
-                    tuningParams
-                )
-                adoptLoadedTrackIntoPlaylist(
-                    playlistTrackForServerTrack(jobId, resolvedTitle, resolvedArtist, tuningParams)
-                )
+                adoptSourceEntryJob(normalizedSourceId, jobId, resolvedTitle, resolvedArtist, tuningParams)
                 return@launchServerTrackLoadWithCache remoteTrackLoadCoordinator.loadOrPoll(
                     existing,
                     fallbackJobId = jobId
@@ -2927,27 +2987,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 artist = resolvedArtist
             )
             if (started.status == "failed") {
-                playbackCoordinator.setAnalysisError(
-                    ErrorDisplay.describe(
-                        raw = started.error,
-                        errorCode = started.errorCode,
-                        sourceProvider = started.sourceProvider ?: provider,
-                        fallback = ErrorDisplay.LOADING_FAILED
-                    )
-                )
+                showSourceJobFailure(started.error, started.errorCode, started.sourceProvider ?: provider)
                 return@launchServerTrackLoadWithCache true
             }
             val responseId = canonicalJobId(started.id) ?: return@launchServerTrackLoadWithCache false
-            migrateLegacyServerTrackId(
-                normalizedSourceId,
-                responseId,
-                resolvedTitle,
-                resolvedArtist,
-                tuningParams
-            )
-            adoptLoadedTrackIntoPlaylist(
-                playlistTrackForServerTrack(responseId, resolvedTitle, resolvedArtist, tuningParams)
-            )
+            adoptSourceEntryJob(normalizedSourceId, responseId, resolvedTitle, resolvedArtist, tuningParams)
             playbackCoordinator.setAnalysisQueued(started.progress?.roundToInt(), started.message?.let(UiText::Raw))
             playbackCoordinator.setJobLoadingStep(started.status, started.progress, started.message)
             playbackCoordinator.setLastJobId(responseId)
@@ -2967,8 +3011,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // A cast receiver loads from the server, so the cast paths keep their own lookup.
         if (state.value.playback.isCasting) return null
         val jobId = playbackCoordinator.serverTrackCacheIndex.snapshot.value.jobIdFor(sourceId) ?: return null
-        migrateLegacyServerTrackId(sourceId, jobId, title, artist, tuningParams)
-        loadTrackByJobIdInternal(jobId, title, artist, tuningParams, playAfterLoaded, ignoreLoadingLock = true)
+        val jobEntry = migrateLegacyServerTrackId(sourceId, jobId, title, artist, tuningParams)
+        playWithJobEntrySettings(jobEntry)
+        val loadTuning = jobEntry.loadTuning(tuningParams)
+        loadTrackByJobIdInternal(jobId, title, artist, loadTuning, playAfterLoaded, ignoreLoadingLock = true)
         return jobId
     }
 
@@ -2996,7 +3042,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         artist: String? = null,
         tuningParams: String? = null,
         playAfterLoaded: Boolean = false,
-        ignoreLoadingLock: Boolean = false
+        ignoreLoadingLock: Boolean = false,
+        // Runs before the track loads, once the job is known to exist and has not failed.
+        onJobFound: () -> Unit = {}
     ) {
         if (!ignoreLoadingLock && blockPlaybackChangeWhileLoading()) return
         val baseUrl = state.value.baseUrl
@@ -3012,6 +3060,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val resolvedTitle = metadata.title
         val resolvedArtist = metadata.artist
         if (state.value.playback.isCasting) {
+            onJobFound()
             castPlaybackCoordinator.castTrackId(
                 jobId = normalizedJobId,
                 title = resolvedTitle,
@@ -3021,6 +3070,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             applyActiveTab(TabId.Play, recordHistory = true)
             return
         }
+        val cached = playbackCoordinator.serverTrackCacheIndex.snapshot.value.isCached(normalizedJobId)
+        if (cached) onJobFound()
         prepareServerTrackLoad(tuningParams = tuningParams) { current ->
             current.copy(
                 playback = current.playback.copy(
@@ -3046,6 +3097,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     serverGateway.retryJob(baseUrl, normalizedJobId)
                 }
             )
+            if (!cached && response.status != "failed") onJobFound()
             remoteTrackLoadCoordinator.loadOrPoll(response, fallbackJobId = normalizedJobId)
         }
     }
@@ -4061,7 +4113,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         navigateMethod: String? = null
     ) {
         val playlist = state.value.playlist
-        if (!playlist.canSelectTrackAt(index, state.value::isPlaylistTrackAvailable)) return
+        val loadFailed = currentLoadFailed(state.value.playback)
+        if (!playlist.canSelectTrackAt(index, state.value::isPlaylistTrackAvailable, loadFailed)) return
         if (blockPlaybackChangeWhileLoading()) return
         navigateMethod?.let(analytics::logPlaylistNavigate)
         val track = playlist.tracks[index]

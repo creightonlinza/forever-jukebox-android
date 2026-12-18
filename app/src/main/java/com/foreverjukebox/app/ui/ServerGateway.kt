@@ -18,7 +18,9 @@ data class RemoteMusicSearchItem(
     val name: String? = null,
     val artist: String? = null,
     val duration: Double? = null,
-    val image: String? = null
+    val image: String? = null,
+    // A job that already exists for this exact title and artist.
+    val jobId: String? = null
 )
 
 data class RemoteVideoSearchItem(

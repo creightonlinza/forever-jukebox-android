@@ -195,7 +195,8 @@ private fun SpotifySearchItem.toRemoteMusicSearchItem(): RemoteMusicSearchItem {
         name = name,
         artist = artist,
         duration = duration,
-        image = image
+        image = image,
+        jobId = jobId
     )
 }
 

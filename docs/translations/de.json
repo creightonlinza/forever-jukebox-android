@@ -1342,6 +1342,10 @@
    "t": "Playlist ist voll.",
    "src": "web"
   },
+  "main/strings_viewmodel.xml#playlist_replaced": {
+   "t": "%1$s in der Playlist ersetzt.",
+   "src": "a=b"
+  },
   "main/strings_viewmodel.xml#upload_uploading": {
    "t": "Wird hochgeladen…",
    "src": "a=b"

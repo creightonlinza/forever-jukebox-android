@@ -419,27 +419,7 @@ internal fun ResumeShortcutsRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showSavedPlaylist) {
-            Button(
-                onClick = onOpenPlaylist,
-                colors = pillButtonColors(),
-                border = pillButtonBorder(),
-                shape = PillShape,
-                contentPadding = SmallButtonPadding,
-                modifier = Modifier.height(SmallButtonHeight)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.QueueMusic,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.playlist_saved),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            PlaylistPillButton(label = stringResource(R.string.playlist_saved), onClick = onOpenPlaylist)
         }
         if (resumeTitle != null) {
             Button(
@@ -1083,5 +1063,30 @@ internal fun LoadingStatus(
                 onClick = onCancel
             )
         }
+    }
+}
+
+@Composable
+internal fun PlaylistPillButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        colors = pillButtonColors(),
+        border = pillButtonBorder(),
+        shape = PillShape,
+        contentPadding = SmallButtonPadding,
+        modifier = modifier.height(SmallButtonHeight)
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.QueueMusic,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

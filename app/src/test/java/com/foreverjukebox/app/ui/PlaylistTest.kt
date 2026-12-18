@@ -1121,6 +1121,98 @@ class PlaylistTest {
         assertEquals(captured.tracks, restored)
     }
 
+    @Test
+    fun addRefusalsWithoutATrackCoverOnlyTheChecksForAnyTrack() {
+        val playlist = initializePlaylist(track("current"), track("next"))
+        val full = JukeboxPlaylistState(tracks = (1..MAX_PLAYLIST_TRACKS).map { track("t$it") }, currentIndex = 0)
+
+        assertEquals(PlaylistAddRefusal.LoadTrackFirst, playlistAddRefusal(JukeboxPlaylistState(), null, null))
+        assertEquals(PlaylistAddRefusal.LoadTrackFirst, playlistAddRefusal(playlist.deactivate(), null, null))
+        assertEquals(PlaylistAddRefusal.Full, playlistAddRefusal(full, null, null))
+        assertNull(playlistAddRefusal(playlist, null, null))
+        assertNull(playlistAddRefusal(JukeboxPlaylistState(), track("current"), null))
+    }
+
+    @Test
+    fun addRefusalsForATrackReportADuplicateBeforeAFullPlaylist() {
+        val full = JukeboxPlaylistState(tracks = (1..MAX_PLAYLIST_TRACKS).map { track("t$it") }, currentIndex = 0)
+
+        assertEquals(PlaylistAddRefusal.AlreadyAdded, playlistAddRefusal(full, null, track("t2")))
+        assertEquals(PlaylistAddRefusal.Full, playlistAddRefusal(full, null, track("new")))
+        assertEquals(
+            PlaylistAddRefusal.AlreadyAdded,
+            playlistAddRefusal(JukeboxPlaylistState(), track("current"), track("current"))
+        )
+        assertNull(playlistAddRefusal(JukeboxPlaylistState(), track("current"), track("new")))
+    }
+
+    @Test
+    fun replacedTrackNamesTheCurrentEntryOfAnActivePlaylist() {
+        val playlist = initializePlaylist(track("current"), track("next"))
+
+        assertEquals("current", playlist.replacedTrackOrNull(track("other"), emptySet())?.title)
+        assertNull(playlist.replacedTrackOrNull(track("current"), emptySet()))
+        assertNull(playlist.deactivate().replacedTrackOrNull(track("other"), emptySet()))
+        assertNull(singleTrackPlaylist(track("current")).replacedTrackOrNull(track("other"), emptySet()))
+    }
+
+    @Test
+    fun replacedTrackIgnoresTheSameSongLoadedByAnotherId() {
+        val playlist = initializePlaylist(track("job-current"), track("next"))
+
+        val replaced = playlist.replacedTrackOrNull(track("source-current"), setOf("job-current", "source-current"))
+
+        assertNull(replaced)
+    }
+
+    @Test
+    fun currentEntryCanBePickedAgainOnlyAfterAFailedLoad() {
+        val playlist = initializePlaylist(track("current"), track("next"))
+
+        assertFalse(playlist.canSelectTrackAt(0, allAvailable))
+        assertTrue(playlist.canSelectTrackAt(0, allAvailable, currentEntryFailed = true))
+        assertTrue(playlist.canSelectTrackAt(1, allAvailable))
+    }
+
+    @Test
+    fun migratedEntryTakesTheSettingsOfTheEntryForTheSameJob() {
+        val jobId = "0123456789abcdef0123456789abcdef"
+        val videoId = "dQw4w9WgXcQ"
+        val playlist = JukeboxPlaylistState(
+            tracks = listOf(
+                track(jobId, tuningParams = "jb=1", playMode = FavoritePlayMode.Autocanonizer),
+                track(videoId)
+            ),
+            currentIndex = 1
+        )
+
+        val migrated = playlist.withServerTrackIdMigrated(videoId, jobId, "Spotify Song", "Spotify Artist", null)
+
+        assertEquals(1, migrated.tracks.size)
+        assertEquals(0, migrated.currentIndex)
+        val merged = migrated.tracks.single()
+        assertEquals(jobId, merged.id)
+        assertEquals("jb=1", merged.tuningParams)
+        assertEquals(FavoritePlayMode.Autocanonizer, merged.playMode)
+        assertEquals("Spotify Song", merged.title)
+    }
+
+    @Test
+    fun migratedEntryKeepsItsOwnSettingsWithoutAnEntryForTheJob() {
+        val jobId = "0123456789abcdef0123456789abcdef"
+        val videoId = "dQw4w9WgXcQ"
+        val playlist = initializePlaylist(
+            track("other"),
+            track(videoId, tuningParams = "jb=2", playMode = FavoritePlayMode.Autocanonizer)
+        )
+
+        val migrated = playlist.withServerTrackIdMigrated(videoId, jobId, null, null, null).tracks[1]
+
+        assertEquals(jobId, migrated.id)
+        assertEquals("jb=2", migrated.tuningParams)
+        assertEquals(FavoritePlayMode.Autocanonizer, migrated.playMode)
+    }
+
     private fun track(
         id: String,
         type: PlaylistTrackType = PlaylistTrackType.Server,

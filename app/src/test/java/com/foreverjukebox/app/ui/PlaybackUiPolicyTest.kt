@@ -682,4 +682,16 @@ class PlaybackUiPolicyTest {
 
         assertEquals(4, reset.playback.activeVizIndex)
     }
+
+    @Test
+    fun currentLoadFailedOnlyWhileTheTrackIsNeitherPlayableNorLoading() {
+        val error = UiText.Raw("boom")
+
+        assertTrue(currentLoadFailed(PlaybackState(analysisErrorMessage = error)))
+        assertFalse(currentLoadFailed(PlaybackState()))
+        assertFalse(
+            currentLoadFailed(PlaybackState(analysisErrorMessage = error, audioLoaded = true, analysisLoaded = true))
+        )
+        assertFalse(currentLoadFailed(PlaybackState(analysisErrorMessage = error, analysisInFlight = true)))
+    }
 }

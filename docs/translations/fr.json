@@ -1299,6 +1299,11 @@
    "t": "La playlist est pleine.",
    "src": "a=b"
   },
+  "main/strings_viewmodel.xml#playlist_replaced": {
+   "t": "%1$s remplacé dans la playlist.",
+   "src": "b",
+   "why": "Masculine participle as in playlist_added (track = morceau). Draft A used the noun form 'Remplacement de'."
+  },
   "main/strings_viewmodel.xml#upload_uploading": {
    "t": "Importation…",
    "src": "a"

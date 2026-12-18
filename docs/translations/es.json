@@ -1322,6 +1322,11 @@
    "t": "La playlist está llena.",
    "src": "web"
   },
+  "main/strings_viewmodel.xml#playlist_replaced": {
+   "t": "Se reemplazó %1$s en la playlist.",
+   "src": "a",
+   "why": "Impersonal 'se' avoids gender agreement with the song title. Glossary playlist = 'la playlist'; draft B used 'lista de reproducción'."
+  },
   "main/strings_viewmodel.xml#upload_uploading": {
    "t": "Subiendo…",
    "src": "a=b"

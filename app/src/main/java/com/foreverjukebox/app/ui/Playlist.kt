@@ -153,6 +153,36 @@ internal fun initializePlaylist(
     return JukeboxPlaylistState(tracks = listOf(current, next), currentIndex = 0)
 }
 
+// The entry an outside load replaces; ids in [loadedTrackIds] all name the playing song.
+internal fun JukeboxPlaylistState.replacedTrackOrNull(
+    track: PlaylistTrack,
+    loadedTrackIds: Set<String>
+): PlaylistTrack? {
+    if (!shouldShowActivePlaylistControls(this)) return null
+    val current = currentTrack() ?: return null
+    val sameSong = current.playlistKey == track.playlistKey ||
+        (current.id in loadedTrackIds && track.id in loadedTrackIds)
+    return if (sameSong) null else current
+}
+
+internal enum class PlaylistAddRefusal { LoadTrackFirst, AlreadyAdded, Full }
+
+// Why an add is refused, or null. Without a track only the checks that hold for any track run.
+internal fun playlistAddRefusal(
+    playlist: JukeboxPlaylistState,
+    current: PlaylistTrack?,
+    track: PlaylistTrack?
+): PlaylistAddRefusal? {
+    if (playlist.isInactiveSavedPlaylist()) return PlaylistAddRefusal.LoadTrackFirst
+    if (!playlist.isInitialized()) {
+        if (current == null) return PlaylistAddRefusal.LoadTrackFirst
+        val duplicate = track != null && (current == track || initializePlaylist(current, track).tracks.size < 2)
+        return if (duplicate) PlaylistAddRefusal.AlreadyAdded else null
+    }
+    if (track != null && playlist.containsTrack(track)) return PlaylistAddRefusal.AlreadyAdded
+    return if (playlist.tracks.size >= MAX_PLAYLIST_TRACKS) PlaylistAddRefusal.Full else null
+}
+
 internal fun JukeboxPlaylistState.appendTrack(track: PlaylistTrack): JukeboxPlaylistState {
     if (!isInitialized() || containsTrack(track) || tracks.size >= MAX_PLAYLIST_TRACKS) {
         return this
@@ -251,8 +281,13 @@ internal fun JukeboxPlaylistState.canRemoveTrackAt(index: Int): Boolean {
     return index in tracks.indices && index != currentIndex
 }
 
-internal fun JukeboxPlaylistState.canSelectTrackAt(index: Int, isAvailable: (PlaylistTrack) -> Boolean): Boolean {
-    return index in tracks.indices && index != currentIndex && isAvailable(tracks[index])
+// The current entry can be picked again only when its load failed.
+internal fun JukeboxPlaylistState.canSelectTrackAt(
+    index: Int,
+    isAvailable: (PlaylistTrack) -> Boolean,
+    currentEntryFailed: Boolean = false
+): Boolean {
+    return index in tracks.indices && (index != currentIndex || currentEntryFailed) && isAvailable(tracks[index])
 }
 
 internal fun JukeboxPlaylistState.removeTrackAt(index: Int): JukeboxPlaylistState {
@@ -308,6 +343,37 @@ private fun indexAfterMove(index: Int, from: Int, to: Int): Int = when {
     index in (from + 1)..to -> index - 1
     index in to until from -> index + 1
     else -> index
+}
+
+internal fun JukeboxPlaylistState.serverEntryFor(trackId: String): PlaylistTrack? =
+    tracks.firstOrNull { it.isServerTrack(trackId) }
+
+private fun PlaylistTrack.isServerTrack(trackId: String) =
+    type == PlaylistTrackType.Server && canonicalTrackId(id) == trackId
+
+// Renames entries stored under [legacyTrackId] to the job id; an existing job entry's settings win.
+internal fun JukeboxPlaylistState.withServerTrackIdMigrated(
+    legacyTrackId: String,
+    jobTrackId: String,
+    title: String?,
+    artist: String?,
+    tuningParams: String?
+): JukeboxPlaylistState {
+    val existingJobEntry = serverEntryFor(jobTrackId)
+    return copy(
+        tracks = tracks.map { track ->
+            if (!track.isServerTrack(legacyTrackId)) return@map track
+            val renamed = track.copy(
+                id = jobTrackId,
+                title = title.takeIfNotBlank() ?: track.title,
+                artist = artist.takeIfNotBlank() ?: track.artist,
+                tuningParams = tuningParams.takeIfNotBlank() ?: track.tuningParams
+            )
+            existingJobEntry?.let {
+                renamed.copy(tuningParams = it.tuningParams, playMode = it.playMode)
+            } ?: renamed
+        }
+    ).withoutDuplicateTracks()
 }
 
 /**
