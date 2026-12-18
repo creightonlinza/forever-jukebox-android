@@ -10,6 +10,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -43,7 +44,8 @@ class ApiClientUserSourceTest {
                       "status": "downloading",
                       "source_provider": "soundcloud",
                       "source_id": "sc:abc",
-                      "message": "Fetching audio"
+                      "message": "Fetching audio",
+                      "delete_token": "token-url"
                     }
                     """.trimIndent()
                 )
@@ -65,6 +67,7 @@ class ApiClientUserSourceTest {
         )
         assertEquals("job_url", response.id)
         assertEquals("downloading", response.status)
+        assertEquals("token-url", response.deleteToken)
     }
 
     @Test
@@ -90,6 +93,7 @@ class ApiClientUserSourceTest {
 
         assertEquals("complete", response.status)
         assertNotNull(response.result)
+        assertNull(response.deleteToken)
     }
 
     @Test
@@ -147,7 +151,8 @@ class ApiClientUserSourceTest {
                       "status": "queued",
                       "source_provider": "upload",
                       "source_id": null,
-                      "message": "Queued • Next in line"
+                      "message": "Queued • Next in line",
+                      "delete_token": "token-upload"
                     }
                     """.trimIndent()
                 )
@@ -178,6 +183,7 @@ class ApiClientUserSourceTest {
         assertEquals("job_upload", response.id)
         assertEquals("queued", response.status)
         assertEquals("upload", response.sourceProvider)
+        assertEquals("token-upload", response.deleteToken)
     }
 
     @Test

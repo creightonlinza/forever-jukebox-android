@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.data.DeleteTokenStore
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,7 +33,7 @@ class SearchCoordinatorStateGuardTest {
         val loggedErrors = mutableListOf<String>()
         val coordinator = SearchCoordinator(
             scope = this,
-            serverGateway = createServerGateway(),
+            serverGateway = createServerGateway(DeleteTokenStore()),
             getState = { currentState.copy(search = searchState) },
             updateSearchState = { transform ->
                 searchState = transform(searchState)
@@ -81,7 +82,7 @@ class SearchCoordinatorStateGuardTest {
             var searchState = SearchState()
             val coordinator = SearchCoordinator(
                 scope = this,
-                serverGateway = createServerGateway(),
+                serverGateway = createServerGateway(DeleteTokenStore()),
                 getState = { currentState.copy(search = searchState) },
                 updateSearchState = { transform ->
                     searchState = transform(searchState)
@@ -135,7 +136,7 @@ class SearchCoordinatorStateGuardTest {
             val loggedErrors = mutableListOf<String>()
             val coordinator = SearchCoordinator(
                 scope = this,
-                serverGateway = createServerGateway(),
+                serverGateway = createServerGateway(DeleteTokenStore()),
                 getState = { currentState.copy(search = searchState) },
                 updateSearchState = { transform ->
                     searchState = transform(searchState)
@@ -184,7 +185,7 @@ class SearchCoordinatorStateGuardTest {
             var searchState = SearchState(topSongs = existingItems)
             val coordinator = SearchCoordinator(
                 scope = this,
-                serverGateway = createServerGateway(),
+                serverGateway = createServerGateway(DeleteTokenStore()),
                 getState = { currentState.copy(search = searchState) },
                 updateSearchState = { transform ->
                     searchState = transform(searchState)
@@ -226,7 +227,7 @@ class SearchCoordinatorStateGuardTest {
             val loggedErrors = mutableListOf<String>()
             val coordinator = SearchCoordinator(
                 scope = this,
-                serverGateway = createServerGateway(),
+                serverGateway = createServerGateway(DeleteTokenStore()),
                 getState = { currentState.copy(search = searchState) },
                 updateSearchState = { transform ->
                     searchState = transform(searchState)

@@ -1,11 +1,14 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.data.DeleteTokenStore
 import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.ServerAppConfig
 import java.io.File
 import java.io.InputStream
 
-fun createServerGateway(): ServerGateway = PlayServerGateway
+// This build creates no server jobs, so it has no delete tokens.
+@Suppress("UNUSED_PARAMETER")
+fun createServerGateway(deleteTokens: DeleteTokenStore): ServerGateway = PlayServerGateway
 
 private object PlayServerGateway : ServerGateway {
     override val isAvailable: Boolean = false
