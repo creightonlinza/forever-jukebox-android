@@ -151,6 +151,7 @@ class AppPreferences(private val context: Context) {
         private val KEY_CAST_DEBUG_OVERLAY = booleanPreferencesKey("cast_debug_overlay")
         private val KEY_SAVED_PLAYLIST = stringPreferencesKey("saved_playlist")
         private val KEY_WHATS_NEW_VERSION_CODE = intPreferencesKey("whats_new_version_code")
+        private val KEY_DELETE_TOKENS = stringPreferencesKey("delete_tokens")
     }
 
     private val json = tolerantJson()
@@ -242,6 +243,10 @@ class AppPreferences(private val context: Context) {
 
     val whatsNewVersionCode: Flow<Int?> = context.dataStore.data.map { prefs ->
         prefs[KEY_WHATS_NEW_VERSION_CODE]
+    }
+
+    val deleteTokens: Flow<Map<String, SavedDeleteToken>> = context.dataStore.data.map { prefs ->
+        decodeDeleteTokens(prefs[KEY_DELETE_TOKENS], json)
     }
 
     suspend fun setBaseUrl(url: String) {
@@ -377,6 +382,16 @@ class AppPreferences(private val context: Context) {
     suspend fun setWhatsNewVersionCode(versionCode: Int) {
         context.dataStore.edit { prefs ->
             prefs[KEY_WHATS_NEW_VERSION_CODE] = versionCode
+        }
+    }
+
+    suspend fun setDeleteTokens(tokens: Map<String, SavedDeleteToken>) {
+        context.dataStore.edit { prefs ->
+            if (tokens.isEmpty()) {
+                prefs.remove(KEY_DELETE_TOKENS)
+            } else {
+                prefs[KEY_DELETE_TOKENS] = encodeDeleteTokens(tokens, json)
+            }
         }
     }
 

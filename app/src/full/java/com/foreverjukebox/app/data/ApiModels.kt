@@ -48,7 +48,9 @@ data class AnalysisStartResponse(
     @SerialName("source_id") val sourceId: String? = null,
     @SerialName("source_provider") val sourceProvider: String? = null,
     val error: String? = null,
-    @SerialName("error_code") val errorCode: String? = null
+    @SerialName("error_code") val errorCode: String? = null,
+    // Present only when the request created the job.
+    @SerialName("delete_token") val deleteToken: String? = null
 )
 
 @Serializable
@@ -64,7 +66,9 @@ data class AnalysisResponse(
     @SerialName("created_at") val createdAt: String? = null,
     val result: JsonElement? = null,
     val error: String? = null,
-    @SerialName("error_code") val errorCode: String? = null
+    @SerialName("error_code") val errorCode: String? = null,
+    // Present only when the request created the job.
+    @SerialName("delete_token") val deleteToken: String? = null
 )
 
 @Serializable

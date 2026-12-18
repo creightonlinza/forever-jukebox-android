@@ -1008,10 +1008,34 @@ class CastStatusReducerTest {
             activeVizIndex = 1,
         )
 
-        val next = reduceCastStatus(current, status)
+        val next = reduceCastStatus(current, status, hasDeleteToken = { it == jobId })
 
         assertTrue(next.playback.deleteEligible)
         assertEquals(jobId, next.playback.lastJobId)
+    }
+
+    @Test
+    fun reduceCastStatusDisablesDeleteForRecentJobWithoutToken() {
+        val jobId = "0123456789abcdef0123456789abcdef"
+        val current = UiState(playback = PlaybackState(isCasting = true))
+        val status = CastStatusMessage(
+            jobId = jobId,
+            createdAt = serverTimestampMinutesAgo(minutesAgo = 5),
+            title = "Track",
+            artist = "Artist",
+            trackDurationSeconds = 201.0,
+            totalBeats = 480,
+            totalBranches = 56,
+            isPlaying = true,
+            isLoading = false,
+            playbackState = "playing",
+            error = "",
+            activeVizIndex = 1,
+        )
+
+        val next = reduceCastStatus(current, status, hasDeleteToken = { false })
+
+        assertFalse(next.playback.deleteEligible)
     }
 
     @Test
@@ -1073,7 +1097,7 @@ class CastStatusReducerTest {
             activeVizIndex = 1,
         )
 
-        val next = reduceCastStatus(current, status)
+        val next = reduceCastStatus(current, status, hasDeleteToken = { it == jobId })
 
         assertTrue(next.playback.deleteEligible)
         assertEquals(jobId, next.playback.lastJobId)

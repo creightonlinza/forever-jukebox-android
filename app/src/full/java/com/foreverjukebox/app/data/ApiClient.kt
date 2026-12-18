@@ -215,10 +215,11 @@ class ApiClient(
     suspend fun deleteJob(
         baseUrl: String,
         jobId: String,
-        adminKey: String? = null
+        adminKey: String? = null,
+        deleteToken: String? = null
     ): DeleteJobResponse {
         val url = buildUrl(baseUrl, ApiPaths.job(jobId))
-        return deleteJson(url, adminKey).let { decodeServerJson(it) }
+        return deleteJson(url, adminKey, deleteToken).let { decodeServerJson(it) }
     }
 
     suspend fun reportTrack(baseUrl: String, jobId: String, reason: String) {
@@ -335,12 +336,16 @@ class ApiClient(
 
     private suspend fun deleteJson(
         url: String,
-        adminKey: String? = null
+        adminKey: String? = null,
+        deleteToken: String? = null
     ): String = withContext(Dispatchers.IO) {
         val requestBuilder = Request.Builder().url(url).delete()
         val trimmedAdminKey = adminKey?.trim()
         if (!trimmedAdminKey.isNullOrBlank()) {
             requestBuilder.header("X-Admin-Key", trimmedAdminKey)
+        }
+        if (!deleteToken.isNullOrBlank()) {
+            requestBuilder.header("X-Delete-Token", deleteToken)
         }
         val request = requestBuilder.build()
         client.newCall(request).execute().use { response ->

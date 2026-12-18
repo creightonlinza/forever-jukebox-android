@@ -8,6 +8,7 @@ import com.foreverjukebox.app.AppLog
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.audio.LoadingAudioFeedbackController
 import com.foreverjukebox.app.autocanonizer.AutocanonizerData
+import com.foreverjukebox.app.data.DeleteTokenStore
 import com.foreverjukebox.app.data.HttpStatusException
 import com.foreverjukebox.app.data.SOURCE_PROVIDER_YOUTUBE
 import com.foreverjukebox.app.data.canonicalJobId
@@ -28,8 +29,6 @@ import com.foreverjukebox.app.ui.loading.LoadingTask
 import com.foreverjukebox.app.ui.loading.serverJobLoadingStep
 import java.io.File
 import java.io.IOException
-import java.time.Duration
-import java.time.OffsetDateTime
 import kotlin.math.roundToInt
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -213,6 +212,7 @@ class PlaybackCoordinator(
     private val getState: () -> UiState,
     private val updateState: ((UiState) -> UiState) -> Unit,
     private val updatePlaybackState: ((PlaybackState) -> PlaybackState) -> Unit,
+    private val deleteTokens: DeleteTokenStore,
     private val onStableTrackLoaded: () -> Unit = {},
     private val onAnalysisResultApplied: (TrackAnalysisResult) -> Unit = {},
     private val audioLoadHold: AudioLoadHold = AudioLoadWakeLock(application)
@@ -582,11 +582,14 @@ class PlaybackCoordinator(
         serverTrackCacheIndex.onTrackRemoved(jobId)
     }
 
-    fun updateDeleteEligibility(response: TrackAnalysisResult) {
+    suspend fun updateDeleteEligibility(response: TrackAnalysisResult) {
         val jobId = canonicalJobId(response.id) ?: canonicalJobId(lastJobId) ?: return
         if (deleteEligibilityJobId == jobId) {
             return
         }
+        // Read before claiming the job, so a cancelled lookup leaves the decision to the next update.
+        val hasToken = deleteTokens.tokenFor(jobId) != null
+        if (deleteEligibilityJobId == jobId || !isActiveJobId(jobId)) return
         val createdAt = response.createdAt
         if (createdAt.isNullOrBlank()) {
             updatePlaybackState { it.copy(deleteEligible = false) }
@@ -594,12 +597,7 @@ class PlaybackCoordinator(
             return
         }
         deleteEligibilityJobId = jobId
-        val parsed = runCatching { OffsetDateTime.parse(createdAt).toInstant() }.getOrNull()
-        val eligible = if (parsed == null) {
-            false
-        } else {
-            Duration.between(parsed, OffsetDateTime.now().toInstant()).seconds <= 1800
-        }
+        val eligible = isDeleteEligible(parseCreatedAtEpochMs(createdAt), hasToken)
         updatePlaybackState { it.copy(deleteEligible = eligible) }
     }
 

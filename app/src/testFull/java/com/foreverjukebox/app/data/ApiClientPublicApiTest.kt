@@ -136,6 +136,25 @@ class ApiClientPublicApiTest {
         assertEquals("Artist", payload.getValue("artist").toString().trim('"'))
         assertEquals("job_start", response.id)
         assertEquals("queued", response.status)
+        assertNull(response.deleteToken)
+    }
+
+    @Test
+    fun startYoutubeAnalysisParsesDeleteTokenForNewJob() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(202)
+                .setBody("""{"id": "job_new", "status": "downloading", "delete_token": "token-new"}""")
+        )
+
+        val response = api.startYoutubeAnalysis(
+            baseUrl = server.url("/base/").toString(),
+            youtubeId = "dQw4w9WgXcQ",
+            title = null,
+            artist = null
+        )
+
+        assertEquals("token-new", response.deleteToken)
     }
 
     @Test
@@ -689,6 +708,7 @@ class ApiClientPublicApiTest {
         assertEquals("DELETE", request.method)
         assertEquals("/base/api/jobs/job_delete", request.path)
         assertNull(request.getHeader("X-Admin-Key"))
+        assertNull(request.getHeader("X-Delete-Token"))
         assertEquals("", request.body.readUtf8())
         assertEquals("deleted", response.status)
         assertEquals("job_delete", response.id)
@@ -718,6 +738,25 @@ class ApiClientPublicApiTest {
 
         val request = server.takeRequest()
         assertEquals("admin-secret", request.getHeader("X-Admin-Key"))
+    }
+
+    @Test
+    fun deleteJobSendsDeleteTokenHeaderWhenProvided() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody("""{"status": "deleted", "id": "job_delete"}""")
+        )
+
+        api.deleteJob(
+            baseUrl = server.url("/base/").toString(),
+            jobId = "job_delete",
+            deleteToken = "token-delete"
+        )
+
+        val request = server.takeRequest()
+        assertEquals("token-delete", request.getHeader("X-Delete-Token"))
+        assertNull(request.getHeader("X-Admin-Key"))
     }
 
     @Test

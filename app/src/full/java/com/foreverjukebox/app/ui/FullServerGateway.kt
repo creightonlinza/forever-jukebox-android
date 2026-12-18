@@ -4,6 +4,7 @@ import com.foreverjukebox.app.data.AnalysisResponse
 import com.foreverjukebox.app.data.AnalysisStartResponse
 import com.foreverjukebox.app.data.ApiClient
 import com.foreverjukebox.app.data.AppConfigResponse
+import com.foreverjukebox.app.data.DeleteTokenStore
 import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.FavoritesSyncResponse
 import com.foreverjukebox.app.data.GitHubReleaseResponse
@@ -15,11 +16,15 @@ import com.foreverjukebox.app.data.YoutubeSearchItem
 import java.io.File
 import java.io.InputStream
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
-fun createServerGateway(): ServerGateway = FullServerGateway()
+fun createServerGateway(deleteTokens: DeleteTokenStore): ServerGateway =
+    FullServerGateway(deleteTokens = deleteTokens)
 
 private class FullServerGateway(
-    private val api: ApiClient = ApiClient()
+    private val api: ApiClient = ApiClient(),
+    private val deleteTokens: DeleteTokenStore
 ) : ServerGateway {
     override val isAvailable: Boolean = true
 
@@ -50,6 +55,12 @@ private class FullServerGateway(
 
     private suspend fun <T> withReadRetry(baseUrl: String, block: suspend () -> T): T =
         reportReachability(baseUrl) { retryRead(block) }
+
+    // The job exists once the server answered, so a cancelled load still keeps its token.
+    private suspend fun saveDeleteToken(jobId: String?, token: String?) {
+        if (jobId.isNullOrBlank() || token.isNullOrBlank()) return
+        withContext(NonCancellable) { deleteTokens.put(jobId.trim(), token) }
+    }
 
     override suspend fun probe(baseUrl: String) {
         runCatching { reportReachability(baseUrl) { api.getAppConfig(baseUrl) } }
@@ -105,7 +116,9 @@ private class FullServerGateway(
         artist: String?
     ): TrackAnalysisStartResult =
         reportWrite(baseUrl) {
-            api.startYoutubeAnalysis(baseUrl, videoId, title, artist).toTrackAnalysisStartResult()
+            api.startYoutubeAnalysis(baseUrl, videoId, title, artist)
+                .also { saveDeleteToken(it.id, it.deleteToken) }
+                .toTrackAnalysisStartResult()
         }
 
     override suspend fun startUrlAnalysis(
@@ -114,7 +127,11 @@ private class FullServerGateway(
         title: String?,
         artist: String?
     ): TrackAnalysisResult =
-        reportWrite(baseUrl) { api.startUrlAnalysis(baseUrl, url, title, artist).toTrackAnalysisResult() }
+        reportWrite(baseUrl) {
+            api.startUrlAnalysis(baseUrl, url, title, artist)
+                .also { saveDeleteToken(it.id, it.deleteToken) }
+                .toTrackAnalysisResult()
+        }
 
     override suspend fun uploadTrack(
         baseUrl: String,
@@ -126,6 +143,7 @@ private class FullServerGateway(
     ): TrackAnalysisResult =
         reportWrite(baseUrl) {
             api.uploadTrack(baseUrl, fileName, sizeBytes, contentType, onBytesWritten, streamProvider)
+                .also { saveDeleteToken(it.id, it.deleteToken) }
                 .toTrackAnalysisResult()
         }
 
@@ -137,7 +155,8 @@ private class FullServerGateway(
         withReadRetry(baseUrl) { api.fetchAudioToFile(baseUrl, jobId, target) }
 
     override suspend fun deleteJob(baseUrl: String, jobId: String, adminKey: String?) {
-        reportWrite(baseUrl) { api.deleteJob(baseUrl, jobId, adminKey) }
+        reportWrite(baseUrl) { api.deleteJob(baseUrl, jobId, adminKey, deleteTokens.tokenFor(jobId)) }
+        deleteTokens.remove(jobId)
     }
 
     override suspend fun reportTrack(baseUrl: String, jobId: String, reason: TrackReportReason) {
