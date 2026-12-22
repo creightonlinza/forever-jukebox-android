@@ -172,6 +172,11 @@
    "t": "La diffusion Cast n'est pas disponible pour le moment.",
    "src": "a"
   },
+  "main/strings_common.xml#common_link_open_failed": {
+   "t": "Impossible d'ouvrir le lien.",
+   "src": "a=b",
+   "why": "Drafts and Google Translate agree."
+  },
   "main/strings_common.xml#common_favorites_removed": {
    "t": "Retiré des favoris",
    "src": "a=b"

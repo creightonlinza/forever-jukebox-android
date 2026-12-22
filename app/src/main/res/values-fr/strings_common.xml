@@ -18,6 +18,7 @@
     <string name="common_light">Clair</string>
     <string name="common_dark">Sombre</string>
     <string name="common_casting_unavailable">La diffusion Cast n\'est pas disponible pour le moment.</string>
+    <string name="common_link_open_failed">Impossible d\'ouvrir le lien.</string>
     <string name="common_favorites_removed">Retiré des favoris</string>
     <string name="common_link_not_allowed">Ce serveur n\'autorise pas l\'ajout de morceaux par lien.</string>
     <string name="common_upload_not_allowed">Ce serveur n\'autorise pas les importations.</string>

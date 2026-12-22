@@ -173,6 +173,11 @@
    "t": "現在キャストは利用できません。",
    "src": "b"
   },
+  "main/strings_common.xml#common_link_open_failed": {
+   "t": "リンクを開けませんでした。",
+   "src": "a=b",
+   "why": "Drafts and Google Translate agree; polite past form as in favorites_sync_failed."
+  },
   "main/strings_common.xml#common_favorites_removed": {
    "t": "お気に入りから削除しました",
    "src": "a=b"

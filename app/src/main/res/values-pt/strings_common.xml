@@ -18,6 +18,7 @@
     <string name="common_light">Claro</string>
     <string name="common_dark">Escuro</string>
     <string name="common_casting_unavailable">A transmissão não está disponível no momento.</string>
+    <string name="common_link_open_failed">Não foi possível abrir o link.</string>
     <string name="common_favorites_removed">Removida dos Favoritos</string>
     <string name="common_link_not_allowed">Este servidor não permite adicionar faixas por link.</string>
     <string name="common_upload_not_allowed">Este servidor não permite envios.</string>

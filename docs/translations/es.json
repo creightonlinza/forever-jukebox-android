@@ -179,6 +179,11 @@
    "t": "La transmisión no está disponible en este momento.",
    "src": "a=b"
   },
+  "main/strings_common.xml#common_link_open_failed": {
+   "t": "No se pudo abrir el enlace.",
+   "src": "a=b",
+   "why": "Drafts and Google Translate agree; 'enlace' as in common_link_not_allowed."
+  },
   "main/strings_common.xml#common_favorites_removed": {
    "t": "Eliminado de Favoritos",
    "src": "web"

@@ -175,6 +175,11 @@
    "src": "a",
    "why": "Google DE names the Cast action 'Streamen'."
   },
+  "main/strings_common.xml#common_link_open_failed": {
+   "t": "Link konnte nicht geöffnet werden.",
+   "src": "a=b",
+   "why": "Short toast form without article, as in favorites_sync_failed; Google Translate adds 'Der'."
+  },
   "main/strings_common.xml#common_favorites_removed": {
    "t": "Aus Favoriten entfernt",
    "src": "web"

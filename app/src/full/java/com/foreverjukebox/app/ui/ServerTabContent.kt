@@ -1,10 +1,8 @@
 package com.foreverjukebox.app.ui
 
-import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.net.toUri
+import androidx.compose.ui.platform.LocalUriHandler
 import coil3.compose.setSingletonImageLoaderFactory
 import com.foreverjukebox.app.data.TOP_SONGS_LIMIT
 
@@ -18,7 +16,7 @@ fun ServerTabContent(
     // setSafe under the hood, so this is idempotent across recompositions and runs before the
     // AsyncImage children in the Search tab compose. AsyncImage is only used within this subtree.
     setSingletonImageLoaderFactory(::guardedImageLoader)
-    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     when (tabId) {
         TabId.Top -> TopSongsPanel(
             items = state.search.topSongs,
@@ -74,15 +72,7 @@ fun ServerTabContent(
             onYoutubeSelect = viewModel::selectYoutubeTrack,
             onSpotifyAdd = viewModel::addSpotifyTrackToPlaylist,
             onYoutubeAdd = viewModel::addYoutubeTrackToPlaylist,
-            onOpenYoutube = { videoId ->
-                runCatching {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        youtubeWatchUrl(videoId).toUri()
-                    )
-                    context.startActivity(intent)
-                }
-            },
+            onOpenYoutube = { videoId -> uriHandler.openUri(youtubeWatchUrl(videoId)) },
             onSelectPanelTab = viewModel::setSearchPanelTab,
             onSubmitUrl = viewModel::submitTrackUrl,
             onClearUrlError = viewModel::clearUrlErrorMessage,
