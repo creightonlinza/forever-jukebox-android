@@ -357,8 +357,7 @@ class LocalAnalysisService(
             logWarn("Local analysis failed: ${error.message}", error)
             close(error)
         } catch (oom: OutOfMemoryError) {
-            // Backstop for any allocation that slips past the preemptive budget
-            // check (e.g. a native analysis buffer, or an under-estimated duration).
+            // Backstop for an allocation past the decode budget (e.g. a native analysis buffer).
             // Convert to a domain exception so it surfaces as a clean message
             // instead of escaping to the uncaught-exception handler and crashing.
             // error (not warn): closing with AudioTooLargeException surfaces as an

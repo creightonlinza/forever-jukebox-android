@@ -162,7 +162,14 @@ class LocalAudioDecoder(private val context: Context) : LocalAudioDecoderPort {
             extractor.release()
             throw tooLarge
         }
-        val monoSamples = FloatArrayAccumulator(estimateInitialSampleCapacity(durationUs, sampleRate))
+        // The container duration can be missing or short, so the budget also caps the decoded buffer.
+        val maxSamples = maxFullRateSamplesForHeap()
+        val monoSamples = FloatArrayAccumulator(
+            initialCapacity = estimateInitialSampleCapacity(durationUs, sampleRate),
+            maxSize = maxSamples.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        ) {
+            rejectTooLarge("decodedSamples=${maxSamples + 1}", maxSamples, sampleRate)
+        }
         var queuedInputBuffers = 0
         var drainedOutputBuffers = 0
         var zeroSampleReads = 0
@@ -276,6 +283,8 @@ class LocalAudioDecoder(private val context: Context) : LocalAudioDecoderPort {
                             0
                         }
                         downmixWeights = ffmpegMonoDownmixWeights(channelCount, channelMask)
+                        // HE-AAC can decode at twice the container's declared rate.
+                        assertWithinMemoryBudget(durationUs, sampleRate)
                         pcmEncoding = if (newFormat.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
                             newFormat.getInteger(MediaFormat.KEY_PCM_ENCODING)
                         } else {
@@ -433,14 +442,8 @@ class LocalAudioDecoder(private val context: Context) : LocalAudioDecoderPort {
     private fun estimateInitialSampleCapacity(durationUs: Long, sampleRate: Int): Int {
         if (durationUs <= 0L || sampleRate <= 0) return DEFAULT_INITIAL_CAPACITY
         val estimated = ((durationUs.toDouble() / 1_000_000.0) * sampleRate.toDouble()).toLong()
-        // Pre-size to the estimated sample count so the buffer is allocated once,
-        // avoiding the power-of-two doubling that briefly holds the old and new
-        // arrays simultaneously (the original OOM signature). Clamped to the heap
-        // budget; anything larger is rejected earlier by assertWithinMemoryBudget.
-        return estimated.coerceIn(
-            DEFAULT_INITIAL_CAPACITY.toLong(),
-            maxFullRateSamplesForHeap()
-        ).toInt()
+        // Pre-sized so the buffer is allocated once (doubling briefly holds two arrays); FloatArrayAccumulator caps it.
+        return estimated.coerceIn(DEFAULT_INITIAL_CAPACITY.toLong(), Int.MAX_VALUE.toLong()).toInt()
     }
 
     /**
@@ -448,25 +451,28 @@ class LocalAudioDecoder(private val context: Context) : LocalAudioDecoderPort {
      * would exceed the share of the heap we can safely devote to it. Sized from
      * the runtime heap limit so it adapts to the device and to largeHeap (no
      * fixed minute cap). When duration/sample-rate are unknown we let decoding
-     * proceed and rely on the in-pipeline OutOfMemoryError safety net.
+     * proceed; the FloatArrayAccumulator cap enforces the same budget.
      */
     private fun assertWithinMemoryBudget(durationUs: Long, sampleRate: Int) {
         if (durationUs <= 0L || sampleRate <= 0) return
         val estimatedSamples = (durationUs.toDouble() / 1_000_000.0) * sampleRate.toDouble()
         val maxSamples = maxFullRateSamplesForHeap()
         if (estimatedSamples > maxSamples.toDouble()) {
-            val maxMinutes = (maxSamples.toDouble() / sampleRate.toDouble() / 60.0)
-            AppLog.warn(
-                TAG,
-                "Rejecting track over memory budget: estSamples=${estimatedSamples.toLong()}, " +
-                    "maxSamples=$maxSamples, sampleRate=$sampleRate, heap=${heapSummary()}"
-            )
-            throw AudioTooLargeException(
-                "This track is too long to analyze on this device " +
-                    "(limit about ${maxMinutes.toInt()} minutes).",
-                maxMinutes = maxMinutes.toInt()
-            )
+            rejectTooLarge("estSamples=${estimatedSamples.toLong()}", maxSamples, sampleRate)
         }
+    }
+
+    private fun rejectTooLarge(detail: String, maxSamples: Long, sampleRate: Int): Nothing {
+        AppLog.warn(
+            TAG,
+            "Rejecting track over memory budget: $detail, maxSamples=$maxSamples, " +
+                "sampleRate=$sampleRate, heap=${heapSummary()}"
+        )
+        val maxMinutes = if (sampleRate > 0) (maxSamples / sampleRate / 60).toInt() else 0
+        throw AudioTooLargeException(
+            "This track is too long to analyze on this device (limit about $maxMinutes minutes).",
+            maxMinutes = maxMinutes.takeIf { it > 0 }
+        )
     }
 
     /**
@@ -515,17 +521,19 @@ class LocalAudioDecoder(private val context: Context) : LocalAudioDecoderPort {
     }
 }
 
-private class FloatArrayAccumulator(initialCapacity: Int = 4096) {
-    private var buffer = FloatArray(max(initialCapacity, 1))
+/** Mono sample buffer that never grows past [maxSize]; a sample past the cap calls [onLimitExceeded]. */
+internal class FloatArrayAccumulator(
+    initialCapacity: Int,
+    private val maxSize: Int,
+    private val onLimitExceeded: () -> Nothing
+) {
+    private var buffer = FloatArray(initialCapacity.coerceIn(1, maxSize))
     private var size = 0
 
     fun add(value: Float) {
         if (size >= buffer.size) {
-            val nextSize = if (buffer.size >= Int.MAX_VALUE / 2) Int.MAX_VALUE else buffer.size * 2
-            if (nextSize <= buffer.size) {
-                throw OutOfMemoryError("FloatArrayAccumulator overflow at size=$size")
-            }
-            buffer = buffer.copyOf(nextSize)
+            if (size >= maxSize) onLimitExceeded()
+            buffer = buffer.copyOf(min(buffer.size.toLong() * 2, maxSize.toLong()).toInt())
         }
         buffer[size] = value
         size += 1
