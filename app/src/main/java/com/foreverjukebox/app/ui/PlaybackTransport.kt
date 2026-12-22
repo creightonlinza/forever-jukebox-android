@@ -2,6 +2,7 @@ package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.engine.VisualizationData
 import com.foreverjukebox.app.playback.PlaybackController
+import com.foreverjukebox.app.playback.PlaybackStartResult
 
 internal interface TransportStopControls {
     fun stopJukeboxPlayback()
@@ -31,7 +32,6 @@ private class PlaybackControllerStopControls(
 }
 
 internal interface AutocanonizerTransportControls {
-    fun requestAudioFocus(): Boolean
     fun resetVisualization()
     fun startAtIndex(index: Int): Boolean
     fun startExternalPlayback(resetTimers: Boolean)
@@ -40,10 +40,6 @@ internal interface AutocanonizerTransportControls {
 private class PlaybackControllerAutocanonizerControls(
     private val controller: PlaybackController
 ) : AutocanonizerTransportControls {
-    override fun requestAudioFocus(): Boolean {
-        return controller.requestAudioFocusForLocalPlayback()
-    }
-
     override fun resetVisualization() {
         controller.autocanonizer.resetVisualization()
     }
@@ -60,7 +56,7 @@ private class PlaybackControllerAutocanonizerControls(
 internal interface JukeboxBeatSelectControls {
     fun seekToBeat(index: Int, data: VisualizationData?): Boolean
     fun isPlaying(): Boolean
-    fun startAtBeat(index: Int, data: VisualizationData?): Boolean
+    fun startAtBeat(index: Int, data: VisualizationData?): PlaybackStartResult?
 }
 
 private class PlaybackControllerJukeboxBeatSelectControls(
@@ -72,14 +68,15 @@ private class PlaybackControllerJukeboxBeatSelectControls(
 
     override fun isPlaying(): Boolean = controller.isPlaying()
 
-    override fun startAtBeat(index: Int, data: VisualizationData?): Boolean {
+    override fun startAtBeat(index: Int, data: VisualizationData?): PlaybackStartResult? {
         return controller.startAtBeat(index, data)
     }
 }
 
 internal data class JukeboxBeatSelectResult(
     val success: Boolean,
-    val startedPlayback: Boolean
+    val startedPlayback: Boolean,
+    val startResult: PlaybackStartResult? = null
 )
 
 internal fun stopAllPlaybackTransports(controls: TransportStopControls) {
@@ -93,36 +90,23 @@ internal fun stopAllPlaybackTransports(controller: PlaybackController) {
     stopAllPlaybackTransports(PlaybackControllerStopControls(controller))
 }
 
-internal enum class AutocanonizerStartResult {
-    Started,
-
-    /** Another app holds audio focus; the autocanonizer itself is able to play. */
-    NoAudioFocus,
-    NotReady
-}
-
+// Runs with audio focus already held; false when the autocanonizer is not ready.
 internal fun startAutocanonizerTransport(
     controls: AutocanonizerTransportControls,
     index: Int,
     resetTimers: Boolean
-): AutocanonizerStartResult {
-    if (!controls.requestAudioFocus()) {
-        return AutocanonizerStartResult.NoAudioFocus
-    }
+): Boolean {
     controls.resetVisualization()
     val started = controls.startAtIndex(index)
-    if (!started) {
-        return AutocanonizerStartResult.NotReady
-    }
-    controls.startExternalPlayback(resetTimers = resetTimers)
-    return AutocanonizerStartResult.Started
+    if (started) controls.startExternalPlayback(resetTimers = resetTimers)
+    return started
 }
 
 internal fun startAutocanonizerTransport(
     controller: PlaybackController,
     index: Int,
     resetTimers: Boolean
-): AutocanonizerStartResult {
+): Boolean {
     return startAutocanonizerTransport(
         controls = PlaybackControllerAutocanonizerControls(controller),
         index = index,
@@ -141,8 +125,9 @@ internal fun seekOrStartJukeboxAtBeat(
             startedPlayback = false
         )
     }
-    val started = controls.startAtBeat(index, data)
-    return JukeboxBeatSelectResult(success = started, startedPlayback = started)
+    val result = controls.startAtBeat(index, data)
+    val started = result == PlaybackStartResult.Started
+    return JukeboxBeatSelectResult(success = started, startedPlayback = started, startResult = result)
 }
 
 internal fun seekOrStartJukeboxAtBeat(

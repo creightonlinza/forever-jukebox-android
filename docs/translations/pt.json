@@ -1287,6 +1287,11 @@
    "t": "Não foi possível reportar a faixa",
    "src": "a"
   },
+  "main/strings_viewmodel.xml#toast_playback_start_unavailable": {
+   "t": "Não foi possível iniciar a reprodução.",
+   "src": "a=b",
+   "why": "Drafts and Google Translate agree; 'Não foi possível' as in toast_report_failed."
+  },
   "main/strings_viewmodel.xml#toast_feedback_sent": {
    "t": "Feedback enviado. Obrigado!",
    "src": "a=b"

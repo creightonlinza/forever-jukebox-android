@@ -50,6 +50,7 @@ import com.foreverjukebox.app.local.LocalAnalysisService
 import com.foreverjukebox.app.local.titleFromFileName
 import com.foreverjukebox.app.net.FeedbackClient
 import com.foreverjukebox.app.net.parseFeedbackForm
+import com.foreverjukebox.app.playback.FocusStartResult
 import com.foreverjukebox.app.playback.PlaybackBroadcasts
 import com.foreverjukebox.app.playback.PlaybackControllerHolder
 import com.foreverjukebox.app.playback.SleepTimer
@@ -349,7 +350,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var gatedSearch: Job? = null
     private val analytics = createAnalyticsGateway(application)
     private val diagnostics = createDiagnosticsGateway(application)
-    // A dedicated token, so the process-lived controller never references this ViewModel.
+    // A dedicated token; the process-lived controller holds this ViewModel only through a parked focus start.
     private val controllerOwnerToken = Any()
     private val controller = PlaybackControllerHolder.get(application).also {
         it.attachOwner(controllerOwnerToken)
@@ -3448,30 +3449,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 handleJukeboxPlaybackFailure("Wub Machine remix unavailable", WUB_MACHINE_FAILED_MESSAGE)
                 return@launch
             }
-            if (!controller.requestAudioFocusForLocalPlayback()) {
-                return@launch
-            }
             val resume = current.isPaused && from == null
-            val started = controller.wubMachine.play(from ?: if (resume) null else 0.0)
-            if (!started) {
-                handleJukeboxPlaybackFailure(
-                    reason = controller.wubMachine.player.describeLastStartFailure()
-                        ?: "Wub Machine player did not start"
-                )
-                return@launch
+            startWithAudioFocus {
+                val started = controller.wubMachine.play(from ?: if (resume) null else 0.0)
+                if (!started) {
+                    handleJukeboxPlaybackFailure(
+                        reason = controller.wubMachine.player.describeLastStartFailure()
+                            ?: "Wub Machine player did not start"
+                    )
+                    return@startWithAudioFocus
+                }
+                controller.startExternalPlayback(resetTimers = !resume)
+                playbackCoordinator.updateListenTimeDisplay()
+                _state.update {
+                    it.copy(
+                        playback = it.playback.copy(isRunning = true, isPaused = false)
+                    )
+                }
+                logPlayStarted()
+                playbackCoordinator.clearAnalysisErrorForPlaybackStart()
+                playbackCoordinator.startListenTimer()
+                syncPlaybackServiceSession()
             }
-            controller.startExternalPlayback(resetTimers = !resume)
-            playbackCoordinator.updateListenTimeDisplay()
-            _state.update {
-                it.copy(
-                    playback = it.playback.copy(isRunning = true, isPaused = false)
-                )
-            }
-            logPlayStarted()
-            playbackCoordinator.clearAnalysisErrorForPlaybackStart()
-            playbackCoordinator.startListenTimer()
-            syncPlaybackServiceSession()
         }
+    }
+
+    // Every mode's in-app start: at once on a focus grant, later on a delayed grant, or never when focus is refused.
+    private fun startWithAudioFocus(start: () -> Unit) {
+        when (controller.requestAudioFocusForStart(start)) {
+            FocusStartResult.Granted -> start()
+            FocusStartResult.Waiting -> syncPlaybackServiceSession()
+            FocusStartResult.Denied -> reportAudioFocusDenied()
+        }
+    }
+
+    // Another app or the system holds audio: the track stays as it is and the next press asks again.
+    private fun reportAudioFocusDenied() {
+        syncPlaybackServiceSession()
+        viewModelScope.launch { showToast(UiText.Res(R.string.toast_playback_start_unavailable)) }
     }
 
     /** A tap on the remix timeline plays from there. */
@@ -3593,6 +3608,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         playbackCoordinator.startListenTimer()
                         syncPlaybackServiceSession()
                     }
+                    result == PlaybackStartResult.FocusDenied -> reportAudioFocusDenied()
                     paused -> {
                         playbackCoordinator.stopListenTimer()
                         syncPlaybackServiceSession()
@@ -3679,35 +3695,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (!ensureAutocanonizerReady(current)) {
                 return@launch
             }
-            val resumed = controller.requestAudioFocusForLocalPlayback() &&
-                controller.autocanonizer.resume()
-            if (!resumed) {
-                val fallbackIndex = current.currentBeatIndex.takeIf { it >= 0 } ?: 0
-                val started = startAutocanonizerTransport(
-                    controller = controller,
-                    index = fallbackIndex,
-                    resetTimers = false
-                )
-                if (started != AutocanonizerStartResult.Started) {
-                    reportAutocanonizerStartFailure(started)
-                    return@launch
+            startWithAudioFocus {
+                if (controller.autocanonizer.resume()) {
+                    controller.startExternalPlayback(resetTimers = false)
+                } else {
+                    val fallbackIndex = current.currentBeatIndex.takeIf { it >= 0 } ?: 0
+                    if (!startAutocanonizerTransport(controller, index = fallbackIndex, resetTimers = false)) {
+                        reportAutocanonizerNotReady()
+                        return@startWithAudioFocus
+                    }
                 }
-            } else {
-                controller.startExternalPlayback(resetTimers = false)
-            }
-            playbackCoordinator.updateListenTimeDisplay()
-            _state.update {
-                it.copy(
-                    playback = it.playback.copy(
-                        isRunning = true,
-                        isPaused = false,
-                        canonizerOtherIndex = controller.autocanonizer.getForcedOtherIndex(),
-                        canonizerTileColorOverrides = controller.autocanonizer.getTileColorOverrides()
+                playbackCoordinator.updateListenTimeDisplay()
+                _state.update {
+                    it.copy(
+                        playback = it.playback.copy(
+                            isRunning = true,
+                            isPaused = false,
+                            canonizerOtherIndex = controller.autocanonizer.getForcedOtherIndex(),
+                            canonizerTileColorOverrides = controller.autocanonizer.getTileColorOverrides()
+                        )
                     )
-                )
+                }
+                playbackCoordinator.startListenTimer()
+                syncPlaybackServiceSession()
             }
-            playbackCoordinator.startListenTimer()
-            syncPlaybackServiceSession()
         }
     }
 
@@ -3717,41 +3728,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (!ensureAutocanonizerReady(current)) {
                 return@launch
             }
-            _state.update {
-                it.copy(
-                    playback = playbackStateAfterAutocanonizerStart(it.playback)
-                )
-            }
-            val started = startAutocanonizerTransport(
-                controller = controller,
-                index = index,
-                resetTimers = true
-            )
-            if (started != AutocanonizerStartResult.Started) {
-                reportAutocanonizerStartFailure(started)
-                return@launch
-            }
-            playbackCoordinator.updateListenTimeDisplay()
-            _state.update {
-                it.copy(
-                    playback = it.playback.copy(
-                        canonizerTileColorOverrides = controller.autocanonizer.getTileColorOverrides(),
-                        isRunning = true,
-                        isPaused = false
+            startWithAudioFocus {
+                _state.update {
+                    it.copy(
+                        playback = playbackStateAfterAutocanonizerStart(it.playback)
                     )
-                )
+                }
+                if (!startAutocanonizerTransport(controller, index = index, resetTimers = true)) {
+                    reportAutocanonizerNotReady()
+                    return@startWithAudioFocus
+                }
+                playbackCoordinator.updateListenTimeDisplay()
+                _state.update {
+                    it.copy(
+                        playback = it.playback.copy(
+                            canonizerTileColorOverrides = controller.autocanonizer.getTileColorOverrides(),
+                            isRunning = true,
+                            isPaused = false
+                        )
+                    )
+                }
+                logPlayStarted()
+                playbackCoordinator.startListenTimer()
+                syncPlaybackServiceSession()
             }
-            logPlayStarted()
-            playbackCoordinator.startListenTimer()
-            syncPlaybackServiceSession()
         }
     }
 
-    // A press with no audio focus leaves the track as it is, the same as Wub Machine.
-    private fun reportAutocanonizerStartFailure(result: AutocanonizerStartResult) {
-        if (result == AutocanonizerStartResult.NotReady) {
-            playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_autocanonizer_not_ready))
-        }
+    private fun reportAutocanonizerNotReady() {
+        playbackCoordinator.setAnalysisError(UiText.Res(R.string.error_autocanonizer_not_ready))
     }
 
     private suspend fun ensureAutocanonizerReady(current: PlaybackState): Boolean {
@@ -4202,6 +4207,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         val data = state.value.playback.vizData
         val selection = seekOrStartJukeboxAtBeat(controller, index, data)
+        when (selection.startResult) {
+            PlaybackStartResult.FocusDenied -> reportAudioFocusDenied()
+            PlaybackStartResult.WaitingForFocus -> syncPlaybackServiceSession()
+            else -> Unit
+        }
         if (!selection.success) return
         if (selection.startedPlayback) {
             logPlayStarted()

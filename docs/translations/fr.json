@@ -1275,6 +1275,11 @@
    "t": "Impossible de signaler le morceau",
    "src": "a=b"
   },
+  "main/strings_viewmodel.xml#toast_playback_start_unavailable": {
+   "t": "Impossible de lancer la lecture.",
+   "src": "a",
+   "why": "'lancer la lecture' as in toast_select_track_first; draft b and Google Translate 'démarrer'."
+  },
   "main/strings_viewmodel.xml#toast_feedback_sent": {
    "t": "Avis envoyé. Merci !",
    "src": "a=b"

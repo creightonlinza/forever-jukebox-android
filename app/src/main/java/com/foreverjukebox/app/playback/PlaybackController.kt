@@ -23,6 +23,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
+/** How a local start of any mode stands after its audio focus request. */
+enum class FocusStartResult { Granted, Waiting, Denied }
+
 sealed interface PlaybackStartResult {
     data object Started : PlaybackStartResult
 
@@ -64,9 +67,8 @@ class PlaybackController {
     private var playTimerMs = 0L
     private var lastPlayStamp: Long? = null
     private var transportState = TransportState.Stopped
-    // Non-null while a play request is parked on a delayed audio focus grant; the
-    // value is the resetFromStart flag to replay once the system grants focus.
-    private var pendingFocusPlayResetFromStart: Boolean? = null
+    // Non-null while a start of any mode is parked on a delayed audio focus grant.
+    private var pendingFocusStart: (() -> Unit)? = null
     private var pendingFocusStartBeat: Int? = null
     private var trackTitle: String? = null
     private var trackArtist: String? = null
@@ -96,23 +98,25 @@ class PlaybackController {
             context = appContext,
             onDuckingChanged = ::setDucking,
             onPlaybackFocusLost = ::pauseForAudioFocusLoss,
-            onPlaybackFocusGained = ::startPendingFocusPlayback
+            onPlaybackFocusGained = ::runPendingFocusStart
         )
     }
 
-    fun requestAudioFocusForLocalPlayback(): Boolean {
+    /** Asks focus for a local start of any mode; a delayed grant parks [onGrant] until the system grants focus. */
+    fun requestAudioFocusForStart(onGrant: () -> Unit): FocusStartResult {
+        pendingFocusStart = null
+        pendingFocusStartBeat = null
         return when (audioFocusController.requestAudioFocus()) {
-            AudioFocusRequestResult.Granted -> true
+            AudioFocusRequestResult.Granted -> FocusStartResult.Granted
             AudioFocusRequestResult.Delayed -> {
-                // These callers (autocanonizer/cast/service) have no pending-play
-                // machinery to replay on a later grant, so a delayed request would
-                // leave the app holding focus with nothing queued to start.
-                // Withdraw it rather than leak media focus.
-                audioFocusController.abandonAudioFocus()
-                AppLog.warn(TAG, "Local playback focus delayed with no pending play; abandoning request")
-                false
+                pendingFocusStart = onGrant
+                AppLog.warn(TAG, "Playback start waiting for delayed audio focus grant")
+                FocusStartResult.Waiting
             }
-            AudioFocusRequestResult.Denied -> false
+            AudioFocusRequestResult.Denied -> {
+                AppLog.warn(TAG, "Playback start refused: audio focus denied")
+                FocusStartResult.Denied
+            }
         }
     }
 
@@ -170,25 +174,17 @@ class PlaybackController {
             return PlaybackStartResult.NoAudio
         }
         if (requestFocus) {
-            when (audioFocusController.requestAudioFocus()) {
-                AudioFocusRequestResult.Granted -> Unit
-                AudioFocusRequestResult.Delayed -> {
-                    pendingFocusPlayResetFromStart = resetFromStart
+            val focus = requestAudioFocusForStart {
+                beginPlayback(resetFromStart = resetFromStart, requestFocus = false, startBeat = pendingFocusStartBeat)
+            }
+            // The engine has not started on Waiting or Denied, so transportState keeps its Paused or Stopped value.
+            when (focus) {
+                FocusStartResult.Granted -> Unit
+                FocusStartResult.Waiting -> {
                     pendingFocusStartBeat = startBeat
-                    // Leave transportState as-is (Paused or Stopped). The engine
-                    // hasn't started, so forcing Paused would strand a Stopped
-                    // track in Paused if the park is later cancelled, making the
-                    // next play take the resume path instead of restarting. Both
-                    // prior states already render a play button, so the UI is
-                    // unchanged either way.
-                    AppLog.warn(TAG, "Jukebox playback start waiting for delayed audio focus grant")
                     return PlaybackStartResult.WaitingForFocus
                 }
-                AudioFocusRequestResult.Denied -> {
-                    transportState = TransportState.Stopped
-                    AppLog.error(TAG, "Jukebox playback start failed: audio focus denied")
-                    return PlaybackStartResult.FocusDenied
-                }
+                FocusStartResult.Denied -> return PlaybackStartResult.FocusDenied
             }
         }
         // Guard against any leftover gain shaping from autocanonizer paths.
@@ -246,7 +242,7 @@ class PlaybackController {
         if (audioModePreparing) {
             return PlaybackStartResult.PreparingAudioMode
         }
-        if (pendingFocusPlayResetFromStart != null) {
+        if (pendingFocusStart != null) {
             startBeat?.let { pendingFocusStartBeat = it }
             return PlaybackStartResult.WaitingForFocus
         }
@@ -261,19 +257,18 @@ class PlaybackController {
         return playOrResumePlaybackResult() == PlaybackStartResult.Started
     }
 
-    private fun startPendingFocusPlayback() {
-        val resetFromStart = pendingFocusPlayResetFromStart ?: return
-        val startBeat = pendingFocusStartBeat
-        pendingFocusPlayResetFromStart = null
-        pendingFocusStartBeat = null
+    private fun runPendingFocusStart() {
+        val start = pendingFocusStart ?: return
+        pendingFocusStart = null
         AppLog.warn(TAG, "Delayed audio focus granted; starting pending playback")
-        beginPlayback(resetFromStart = resetFromStart, requestFocus = false, startBeat = startBeat)
+        start()
+        pendingFocusStartBeat = null
         playbackStateChangedBroadcaster?.invoke()
     }
 
-    private fun cancelPendingFocusPlay() {
-        if (pendingFocusPlayResetFromStart == null) return
-        pendingFocusPlayResetFromStart = null
+    fun cancelPendingFocusStart() {
+        if (pendingFocusStart == null) return
+        pendingFocusStart = null
         pendingFocusStartBeat = null
         // Withdraw the delayed focus request so a later grant doesn't leave the
         // app holding focus with nothing queued to play.
@@ -281,7 +276,7 @@ class PlaybackController {
     }
 
     fun pausePlayback() {
-        cancelPendingFocusPlay()
+        cancelPendingFocusStart()
         cowbellOverlay.cancelScheduledHits()
         if (transportState != TransportState.Playing) {
             return
@@ -303,7 +298,7 @@ class PlaybackController {
     }
 
     fun stopPlayback() {
-        cancelPendingFocusPlay()
+        cancelPendingFocusStart()
         cowbellOverlay.cancelScheduledHits()
         if (transportState == TransportState.Stopped) {
             return
@@ -319,7 +314,7 @@ class PlaybackController {
     }
 
     fun startExternalPlayback(resetTimers: Boolean = true) {
-        cancelPendingFocusPlay()
+        cancelPendingFocusStart()
         if (resetTimers) {
             playTimerMs = 0L
         }
@@ -328,14 +323,14 @@ class PlaybackController {
     }
 
     fun stopExternalPlayback() {
-        cancelPendingFocusPlay()
+        cancelPendingFocusStart()
         cowbellOverlay.cancelScheduledHits()
         markTransportStopped()
         audioFocusController.abandonAudioFocus()
     }
 
     fun pauseExternalPlayback() {
-        cancelPendingFocusPlay()
+        cancelPendingFocusStart()
         cowbellOverlay.cancelScheduledHits()
         markTransportPaused()
         audioFocusController.abandonAudioFocus()
@@ -358,12 +353,12 @@ class PlaybackController {
     }
 
     private fun pauseForAudioFocusLoss() {
-        val hadPendingFocusPlay = pendingFocusPlayResetFromStart != null
-        cancelPendingFocusPlay()
+        val hadPendingFocusStart = pendingFocusStart != null
+        cancelPendingFocusStart()
         if (transportState != TransportState.Playing) {
             setDucking(false)
-            if (hadPendingFocusPlay) {
-                // The media session shows a parked play as waiting on focus, which holds
+            if (hadPendingFocusStart) {
+                // The media session shows a parked start as waiting on focus, which holds
                 // the service in the foreground; tell it the wait is over.
                 playbackStateChangedBroadcaster?.invoke()
             }
@@ -391,8 +386,8 @@ class PlaybackController {
 
     fun isPaused(): Boolean = transportState == TransportState.Paused
 
-    /** True while a play request is parked on a delayed audio focus grant. */
-    fun isWaitingForFocus(): Boolean = pendingFocusPlayResetFromStart != null
+    /** True while a start is parked on a delayed audio focus grant. */
+    fun isWaitingForFocus(): Boolean = pendingFocusStart != null
 
     fun getListenTimeSeconds(): Double {
         val now = SystemClock.elapsedRealtime()
@@ -427,15 +422,15 @@ class PlaybackController {
         return true
     }
 
-    /** Starts or resumes the jukebox on a beat; false when it did not start playing. */
-    fun startAtBeat(index: Int, data: VisualizationData? = engine.getVisualizationData()): Boolean {
-        val beats = data?.beats ?: return false
-        if (index !in beats.indices) return false
+    /** Starts or resumes the jukebox on a beat; null for no such beat or a tap that pauses a playing track. */
+    fun startAtBeat(index: Int, data: VisualizationData? = engine.getVisualizationData()): PlaybackStartResult? {
+        val beats = data?.beats ?: return null
+        if (index !in beats.indices) return null
         if (transportState == TransportState.Playing) {
             pausePlayback()
-            return false
+            return null
         }
-        return playOrResumePlaybackResult(startBeat = index) == PlaybackStartResult.Started
+        return playOrResumePlaybackResult(startBeat = index)
     }
 
     fun syncAutocanonizerAudio(): Boolean {
@@ -445,6 +440,8 @@ class PlaybackController {
     // Ownership is by identity: a replacement ViewModel can attach before the previous
     // one is cleared, and that late detach must not release the replacement's audio.
     fun attachOwner(token: Any) {
+        // A start parked by an earlier owner must not run into this one.
+        if (owner !== token) cancelPendingFocusStart()
         owner = token
     }
 
@@ -459,7 +456,7 @@ class PlaybackController {
     fun detachOwner(token: Any) {
         if (owner !== token) return
         owner = null
-        cancelPendingFocusPlay()
+        cancelPendingFocusStart()
         audioFocusController.abandonAudioFocus()
         cowbellOverlay.cancelScheduledHits()
         autocanonizer.release()

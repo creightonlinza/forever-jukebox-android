@@ -1296,6 +1296,11 @@
    "t": "No se pudo reportar la pista",
    "src": "web"
   },
+  "main/strings_viewmodel.xml#toast_playback_start_unavailable": {
+   "t": "No se pudo iniciar la reproducción.",
+   "src": "a=b",
+   "why": "Past 'No se pudo' as in toast_report_failed and error_playback_failed; Google Translate present 'No se puede'."
+  },
   "main/strings_viewmodel.xml#toast_feedback_sent": {
    "t": "Comentarios enviados. ¡Gracias!",
    "src": "a=b"

@@ -1289,6 +1289,11 @@
    "t": "曲を報告できませんでした",
    "src": "a=b"
   },
+  "main/strings_viewmodel.xml#toast_playback_start_unavailable": {
+   "t": "再生を開始できませんでした。",
+   "src": "a=b",
+   "why": "Polite past form as in toast_report_failed; Google Translate present 'できません'."
+  },
   "main/strings_viewmodel.xml#toast_feedback_sent": {
    "t": "フィードバックを送信しました。ありがとうございます！",
    "src": "a=b"

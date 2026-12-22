@@ -10,6 +10,7 @@
     <string name="toast_nothing_to_retry">Nichts zu wiederholen.</string>
     <string name="toast_report_reported">Song gemeldet</string>
     <string name="toast_report_failed">Song konnte nicht gemeldet werden</string>
+    <string name="toast_playback_start_unavailable">Wiedergabe konnte nicht gestartet werden.</string>
     <string name="toast_feedback_sent">Feedback gesendet. Danke!</string>
     <string name="toast_feedback_failed">Feedback konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="playlist_load_track_first">Lade einen Song, bevor du eine Playlist startest.</string>

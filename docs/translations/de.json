@@ -1318,6 +1318,11 @@
    "src": "own",
    "why": "Web 'Titel konnte nicht gemeldet werden' changed to glossary 'Song'."
   },
+  "main/strings_viewmodel.xml#toast_playback_start_unavailable": {
+   "t": "Wiedergabe konnte nicht gestartet werden.",
+   "src": "a=b",
+   "why": "Short toast form without article, as in toast_report_failed; Google Translate adds 'Die' and uses present tense."
+  },
   "main/strings_viewmodel.xml#toast_feedback_sent": {
    "t": "Feedback gesendet. Danke!",
    "src": "a=b"

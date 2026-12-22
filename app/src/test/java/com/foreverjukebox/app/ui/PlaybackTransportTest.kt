@@ -1,5 +1,7 @@
 package com.foreverjukebox.app.ui
 
+import com.foreverjukebox.app.engine.VisualizationData
+import com.foreverjukebox.app.playback.PlaybackStartResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,8 +30,7 @@ class PlaybackTransportTest {
             resetTimers = true
         )
 
-        assertEquals(AutocanonizerStartResult.Started, started)
-        assertEquals(1, controls.requestFocusCalls)
+        assertTrue(started)
         assertEquals(1, controls.resetCalls)
         assertEquals(1, controls.startCalls)
         assertEquals(12, controls.lastStartIndex)
@@ -47,28 +48,10 @@ class PlaybackTransportTest {
             resetTimers = false
         )
 
-        assertEquals(AutocanonizerStartResult.NotReady, started)
-        assertEquals(1, controls.requestFocusCalls)
+        assertFalse(started)
         assertEquals(1, controls.resetCalls)
         assertEquals(1, controls.startCalls)
         assertEquals(7, controls.lastStartIndex)
-        assertEquals(0, controls.startExternalCalls)
-    }
-
-    @Test
-    fun startAutocanonizerTransportSkipsStartWhenFocusDenied() {
-        val controls = FakeAutocanonizerControls(startResult = true, focusResult = false)
-
-        val started = startAutocanonizerTransport(
-            controls = controls,
-            index = 7,
-            resetTimers = false
-        )
-
-        assertEquals(AutocanonizerStartResult.NoAudioFocus, started)
-        assertEquals(1, controls.requestFocusCalls)
-        assertEquals(0, controls.resetCalls)
-        assertEquals(0, controls.startCalls)
         assertEquals(0, controls.startExternalCalls)
     }
 
@@ -173,20 +156,13 @@ private class FakeStopControls : TransportStopControls {
 }
 
 private class FakeAutocanonizerControls(
-    private val startResult: Boolean,
-    private val focusResult: Boolean = true
+    private val startResult: Boolean
 ) : AutocanonizerTransportControls {
-    var requestFocusCalls = 0
     var resetCalls = 0
     var startCalls = 0
     var startExternalCalls = 0
     var lastStartIndex: Int? = null
     var lastResetTimers: Boolean? = null
-
-    override fun requestAudioFocus(): Boolean {
-        requestFocusCalls += 1
-        return focusResult
-    }
 
     override fun resetVisualization() {
         resetCalls += 1
@@ -214,7 +190,7 @@ private class FakeJukeboxBeatControls(
     val startIndexes = mutableListOf<Int>()
     var lastSeekIndex: Int? = null
 
-    override fun seekToBeat(index: Int, data: com.foreverjukebox.app.engine.VisualizationData?): Boolean {
+    override fun seekToBeat(index: Int, data: VisualizationData?): Boolean {
         seekCalls += 1
         lastSeekIndex = index
         return seekResults.removeFirstOrNull() ?: true
@@ -222,11 +198,10 @@ private class FakeJukeboxBeatControls(
 
     override fun isPlaying(): Boolean = playing
 
-    override fun startAtBeat(index: Int, data: com.foreverjukebox.app.engine.VisualizationData?): Boolean {
+    override fun startAtBeat(index: Int, data: VisualizationData?): PlaybackStartResult {
         startIndexes += index
-        if (startResult) {
-            playing = true
-        }
-        return startResult
+        if (!startResult) return PlaybackStartResult.NoAudio
+        playing = true
+        return PlaybackStartResult.Started
     }
 }

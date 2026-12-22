@@ -67,7 +67,7 @@ internal interface JukeboxTransportTarget {
     fun hasAudio(): Boolean
     fun hasOwner(): Boolean
     fun activeExternalTransport(): ExternalTransport?
-    fun requestAudioFocusForLocalPlayback(): Boolean
+    fun requestAudioFocusForStart(onGrant: () -> Unit): FocusStartResult
     fun startExternalPlayback(resetTimers: Boolean)
     fun playOrResumePlayback(): Boolean
     fun pausePlayback()
@@ -86,8 +86,8 @@ internal class PlaybackControllerTransportTarget(
 
     override fun activeExternalTransport(): ExternalTransport? = controller.activeExternalTransport()
 
-    override fun requestAudioFocusForLocalPlayback(): Boolean =
-        controller.requestAudioFocusForLocalPlayback()
+    override fun requestAudioFocusForStart(onGrant: () -> Unit): FocusStartResult =
+        controller.requestAudioFocusForStart(onGrant)
 
     override fun startExternalPlayback(resetTimers: Boolean) {
         controller.startExternalPlayback(resetTimers = resetTimers)
@@ -225,11 +225,10 @@ internal class JukeboxCommandHandler(
             PlaybackAction.Play -> when {
                 externalRunning -> Unit
                 externalPaused -> {
-                    val resumed = target.requestAudioFocusForLocalPlayback() &&
-                        external?.resume() == true
-                    if (resumed) {
-                        target.startExternalPlayback(resetTimers = false)
+                    val resume: () -> Unit = {
+                        if (external?.resume() == true) target.startExternalPlayback(resetTimers = false)
                     }
+                    if (target.requestAudioFocusForStart(resume) == FocusStartResult.Granted) resume()
                 }
                 !target.isPlaying() -> target.playOrResumePlayback()
             }
