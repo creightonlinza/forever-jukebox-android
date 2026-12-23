@@ -225,6 +225,7 @@ data class FailedLoadRetryRequest(
     val trackId: String,
     val title: String?,
     val artist: String?,
+    val tuningParams: String?,
     val playAfterLoaded: Boolean
 )
 
@@ -717,12 +718,18 @@ fun transportRetryPressAction(playback: PlaybackState): TransportRetryPressActio
     }
 }
 
-fun failedLoadRetryRequest(playback: PlaybackState): FailedLoadRetryRequest? {
+// An on-device load holds its tuning as pending until the analysis is loaded; a cast load has it live at once.
+fun failedLoadRetryRequest(
+    playback: PlaybackState,
+    pendingTuningParams: String?,
+    liveTuningParams: () -> String?
+): FailedLoadRetryRequest? {
     val trackId = playback.retryTrackIdOrNull() ?: return null
     return FailedLoadRetryRequest(
         trackId = trackId,
         title = playback.trackTitle,
         artist = playback.trackArtist,
+        tuningParams = if (playback.analysisLoaded || playback.isCasting) liveTuningParams() else pendingTuningParams,
         playAfterLoaded = playback.playAfterLoaded
     )
 }

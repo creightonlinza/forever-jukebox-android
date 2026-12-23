@@ -71,11 +71,7 @@ internal fun tuningParamsForCurrentTrack(
     savedParams: String? = null,
     engineTuningParams: () -> String?
 ): String? {
-    val playback = state.playback
-    if (playback.playMode != PlaybackMode.Jukebox) {
-        return null
-    }
-    if (!playback.isCasting) {
+    if (!state.playback.isCasting) {
         return engineTuningParams()
     }
     return liveTuningParams(state, savedParams)
@@ -182,9 +178,6 @@ internal fun autoFavoriteForUserSuppliedTrack(
 // [savedParams] counts as live, as a cast commit keeps it.
 internal fun liveTuningParams(state: UiState, savedParams: String? = null): String? {
     val playback = state.playback
-    if (playback.playMode != PlaybackMode.Jukebox) {
-        return null
-    }
     val audioMode = if (playback.isCasting) {
         castCommitAudioMode(
             wireValue = playback.castAudioModeWireValue,
@@ -217,6 +210,10 @@ internal fun hasFavoriteTuningDrift(state: UiState, favorite: FavoriteTrack?): B
     }
     if (favorite.playMode.toPlaybackMode() != playback.playMode) {
         return true
+    }
+    // The other modes keep the track's tuning but do not play it, so only the mode counts there.
+    if (playback.playMode != PlaybackMode.Jukebox) {
+        return false
     }
     return !TuningParamsCodec.savedTuningParamsEquivalent(
         liveTuningParams(state, favorite.tuningParams),

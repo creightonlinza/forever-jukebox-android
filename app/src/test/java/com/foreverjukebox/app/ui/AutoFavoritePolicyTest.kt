@@ -3,7 +3,6 @@ package com.foreverjukebox.app.ui
 import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -16,7 +15,6 @@ class AutoFavoritePolicyTest {
     private fun loadedState(
         favorites: List<FavoriteTrack> = emptyList(),
         maxFavorites: Int = 150,
-        playMode: PlaybackMode = PlaybackMode.Jukebox,
         trackTitle: String? = "Uploaded Song",
         trackArtist: String? = "Some Artist",
         lastYouTubeId: String? = null
@@ -25,7 +23,6 @@ class AutoFavoritePolicyTest {
             favorites = favorites,
             maxFavorites = maxFavorites,
             playback = PlaybackState(
-                playMode = playMode,
                 trackTitle = trackTitle,
                 trackArtist = trackArtist,
                 trackDurationSeconds = 123.5,
@@ -148,23 +145,8 @@ class AutoFavoritePolicyTest {
     }
 
     @Test
-    fun capturesTuningOnlyInJukeboxMode() {
-        val jukebox = autoFavorite(
-            loadedState(playMode = PlaybackMode.Jukebox),
-            engineTuningParams = { "sl=2" }
-        )
-        assertEquals("sl=2", jukebox?.tuningParams)
-
-        var engineConsulted = false
-        val autocanonizer = autoFavorite(
-            loadedState(playMode = PlaybackMode.Autocanonizer),
-            engineTuningParams = {
-                engineConsulted = true
-                "sl=2"
-            }
-        )
-        assertNull(autocanonizer?.tuningParams)
-        assertFalse(engineConsulted)
+    fun capturesTheEngineTuning() {
+        assertEquals("sl=2", autoFavorite(loadedState(), engineTuningParams = { "sl=2" })?.tuningParams)
     }
 
     @Test

@@ -272,8 +272,9 @@ class PlaybackUiPolicyTest {
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2",
                 trackTitle = "Track",
                 trackArtist = "Artist"
-            )
-        )
+            ),
+            null
+        ) { null }
 
         assertEquals("a3f3c0dc73c6476c9db95c227f9206f2", request?.trackId)
         assertEquals("Track", request?.title)
@@ -287,11 +288,25 @@ class PlaybackUiPolicyTest {
             PlaybackState(
                 playAfterLoaded = false,
                 lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
-            )
-        )
+            ),
+            null
+        ) { null }
 
         assertEquals("a3f3c0dc73c6476c9db95c227f9206f2", request?.trackId)
         assertFalse(request?.playAfterLoaded == true)
+    }
+
+    @Test
+    fun failedLoadRetryRequestCarriesTheTuningOfTheFailedLoad() {
+        val failed = PlaybackState(lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2")
+
+        val beforeAnalysis = failedLoadRetryRequest(failed, "jb=1") { "thresh=45" }
+        val afterAnalysis = failedLoadRetryRequest(failed.copy(analysisLoaded = true), null) { "thresh=45" }
+        val casting = failedLoadRetryRequest(failed.copy(isCasting = true), null) { "am=lofi" }
+
+        assertEquals("jb=1", beforeAnalysis?.tuningParams)
+        assertEquals("thresh=45", afterAnalysis?.tuningParams)
+        assertEquals("am=lofi", casting?.tuningParams)
     }
 
     @Test
@@ -301,8 +316,9 @@ class PlaybackUiPolicyTest {
                 PlaybackState(
                     playAfterLoaded = true,
                     analysisErrorMessage = ErrorDisplay.LOADING_FAILED
-                )
-            )
+                ),
+                null
+            ) { null }
         )
     }
 
@@ -416,8 +432,9 @@ class PlaybackUiPolicyTest {
             PlaybackState(
                 lastYouTubeId = "dQw4w9WgXcQ",
                 playAfterLoaded = true
-            )
-        )
+            ),
+            null
+        ) { null }
 
         assertEquals("dQw4w9WgXcQ", request?.trackId)
         assertTrue(request?.playAfterLoaded == true)

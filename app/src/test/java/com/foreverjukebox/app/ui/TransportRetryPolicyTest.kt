@@ -275,7 +275,7 @@ class TransportRetryPolicyTest {
             analysisErrorMessage = ErrorDisplay.LOADING_FAILED,
             lastJobId = "a3f3c0dc73c6476c9db95c227f9206f2"
         )
-        assertNotNull(failedLoadRetryRequest(failed))
+        assertNotNull(failedLoadRetryRequest(failed, null) { null })
         assertFalse(shouldBlockPlaybackChangeWhileLoading(failed))
 
         val reset = failed.resetForNewTrack(keepLoadVisible = true)

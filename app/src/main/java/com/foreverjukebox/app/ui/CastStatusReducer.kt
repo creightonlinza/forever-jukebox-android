@@ -221,8 +221,8 @@ fun reduceCastStatus(
         currentTransfer != null && status.jobId != currentTransfer.trackId -> currentPlayback.lastJobId
         else -> status.jobId
     }
-    val canCarryCreatedAtFromState = resolvedLastJobId == currentPlayback.lastJobId &&
-        !currentPlayback.isCastLoading
+    val keepsTrack = resolvedLastJobId == currentPlayback.lastJobId
+    val canCarryCreatedAtFromState = keepsTrack && !currentPlayback.isCastLoading
     val resolvedCreatedAtEpochMs = when {
         parsedCreatedAtEpochMs != null -> parsedCreatedAtEpochMs
         canCarryCreatedAtFromState -> currentPlayback.lastTrackCreatedAtEpochMs
@@ -250,20 +250,22 @@ fun reduceCastStatus(
         hasArtist && currentPlayback.trackArtist.isNullOrBlank() -> status.artist
         else -> currentPlayback.trackArtist
     }
-    // Tuning and audio mode are per-track: a status writes them only for the track id this state ends with.
+    // Per-track: a status writes tuning only for the track id this state ends with; a new track starts from defaults.
     val trackTuning = status.tuning?.takeIf {
         canApplyReceiverMetadata || (!status.jobId.isNullOrBlank() && status.jobId == resolvedLastJobId)
     }
     val statusAudioModeWireValue = trackTuning?.audioModeWireValue
     val resolvedCastAudioModeWireValue = statusAudioModeWireValue
-        ?: currentPlayback.castAudioModeWireValue
-    val resolvedAudioMode = if (statusAudioModeWireValue != null) {
-        JukeboxAudioMode.fromWireValue(statusAudioModeWireValue) ?: JukeboxAudioMode.Off
-    } else {
-        currentPlayback.jukeboxAudioMode
+        ?: if (keepsTrack) currentPlayback.castAudioModeWireValue else JukeboxAudioMode.Off.wireValue
+    val resolvedAudioMode = when {
+        statusAudioModeWireValue != null ->
+            JukeboxAudioMode.fromWireValue(statusAudioModeWireValue) ?: JukeboxAudioMode.Off
+        keepsTrack -> currentPlayback.jukeboxAudioMode
+        else -> JukeboxAudioMode.Off
     }
     val resolvedCastAudioModeIntensity = trackTuning?.audioModeIntensity
-        ?: currentPlayback.castAudioModeIntensity
+        ?: if (keepsTrack) currentPlayback.castAudioModeIntensity else AudioModeIntensity.DEFAULT
+    val baseTuning = if (keepsTrack) current.tuning else tuningForCastLoad(current.tuning, loadTuning = null)
     val resolvedSupportedAudioModes = status.supportedAudioModes
     val resolvedIsLoading = when (status.playbackState) {
         "loading" -> true
@@ -358,7 +360,7 @@ fun reduceCastStatus(
     )
     return current.copy(
         playback = nextPlayback,
-        tuning = resolveCastTuningState(current.tuning, trackTuning).copy(
+        tuning = resolveCastTuningState(baseTuning, trackTuning).copy(
             highlightUpcomingJump = status.upcomingJumpEnabled ?: current.tuning.highlightUpcomingJump,
             highlightAnchorBranch = status.anchorHighlightEnabled ?: current.tuning.highlightAnchorBranch
         )
