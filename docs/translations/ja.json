@@ -1283,6 +1283,11 @@
    "t": "Wub Machineのリミックスをエクスポート",
    "src": "merged"
   },
+  "main/strings_policies.xml#export_title_autocanonizer": {
+   "t": "Autocanonizerの音声をエクスポート",
+   "src": "a=b",
+   "why": "Matches 'Jukeboxの音声をエクスポート'."
+  },
   "main/strings_policies.xml#export_progress": {
    "t": "音声をエクスポート中（%1$d%%）",
    "src": "a"
@@ -1294,6 +1299,12 @@
   "main/strings_policies.xml#export_whole_remix_note": {
    "t": "リミックス全体を再生されるとおりにエクスポートします。",
    "src": "a"
+  },
+  "main/strings_policies.xml#export_canon_note": {
+   "t": "「%1$s」の現在の設定で、カノンを通しで1回分エクスポートします。",
+   "src": "merged",
+   "why": "Avoids a second '最後まで' next to the label 曲を最後まで再生; label first, so 現在の cannot attach to 曲.",
+   "flag": "Is '通しで1回分' natural for one complete pass of the canon, start to end?"
   },
   "main/strings_policies.xml#export_saves_m4a": {
    "t": "M4AファイルをMusicフォルダに保存します。",

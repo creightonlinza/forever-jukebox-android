@@ -9,35 +9,12 @@ import org.junit.Test
 class TuningCapturePolicyTest {
 
     @Test
-    fun capturesEngineTuningWhenPlayingJukeboxOnDevice() {
-        val state = UiState(
-            playback = PlaybackState(playMode = PlaybackMode.Jukebox, isCasting = false)
-        )
-        var engineCalls = 0
+    fun capturesEngineTuningOnDeviceInEveryMode() {
+        PlaybackMode.entries.forEach { mode ->
+            val state = UiState(playback = PlaybackState(playMode = mode, isCasting = false))
 
-        val params = tuningParamsForCurrentTrack(state) {
-            engineCalls++
-            "jb=1&thresh=45"
+            assertEquals(mode.name, "jb=1&thresh=45", tuningParamsForCurrentTrack(state) { "jb=1&thresh=45" })
         }
-
-        assertEquals("jb=1&thresh=45", params)
-        assertEquals(1, engineCalls)
-    }
-
-    @Test
-    fun capturesNoTuningForAutocanonizerTracks() {
-        val state = UiState(
-            playback = PlaybackState(playMode = PlaybackMode.Autocanonizer, isCasting = false)
-        )
-        var engineCalls = 0
-
-        val params = tuningParamsForCurrentTrack(state) {
-            engineCalls++
-            "jb=1"
-        }
-
-        assertNull(params)
-        assertEquals(0, engineCalls)
     }
 
     @Test
@@ -126,18 +103,6 @@ class TuningCapturePolicyTest {
                 castAudioModeWireValue = JukeboxAudioMode.Off.wireValue
             ),
             tuning = TuningState()
-        )
-
-        val params = tuningParamsForCurrentTrack(state) { "stale-engine-params" }
-
-        assertNull(params)
-    }
-
-    @Test
-    fun capturesNoTuningForAutocanonizerTracksWhileCasting() {
-        val state = UiState(
-            playback = PlaybackState(playMode = PlaybackMode.Autocanonizer, isCasting = true),
-            tuning = TuningState(justBackwards = true)
         )
 
         val params = tuningParamsForCurrentTrack(state) { "stale-engine-params" }

@@ -1302,6 +1302,11 @@
    "t": "Wub-Machine-Remix exportieren",
    "src": "b"
   },
+  "main/strings_policies.xml#export_title_autocanonizer": {
+   "t": "Autocanonizer-Audio exportieren",
+   "src": "a=b",
+   "why": "Matches 'Jukebox-Audio exportieren'."
+  },
   "main/strings_policies.xml#export_progress": {
    "t": "Audio wird exportiert (%1$d %%)",
    "src": "qa-fix",
@@ -1314,6 +1319,11 @@
   "main/strings_policies.xml#export_whole_remix_note": {
    "t": "Exportiert den gesamten Remix, so wie er abgespielt wird.",
    "src": "b"
+  },
+  "main/strings_policies.xml#export_canon_note": {
+   "t": "Exportiert einen vollständigen Durchlauf des Kanons mit der aktuellen Einstellung für „%1$s“.",
+   "src": "a=b",
+   "why": "Same terms as the web text; 'für' reads correctly for an on/off option."
   },
   "main/strings_policies.xml#export_saves_m4a": {
    "t": "Speichert eine M4A-Datei in deinem Musikordner.",

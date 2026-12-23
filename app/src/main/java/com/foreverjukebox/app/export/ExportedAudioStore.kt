@@ -17,8 +17,9 @@ object ExportedAudioStore {
 
     /**
      * Filename convention shared with the web app's export:
-     * `<sanitized base>_forever.m4a` for jukebox audio and `<sanitized base>_wub.m4a`
-     * for a Wub Machine remix, falling back to `jukebox`.
+     * `<sanitized base>_forever.m4a` for jukebox audio, `<sanitized base>_wub.m4a`
+     * for a Wub Machine remix and `<sanitized base>_canon.m4a` for an autocanonizer
+     * canon, falling back to `jukebox`.
      */
     fun buildDisplayName(trackTitle: String?, suffix: String = JUKEBOX_SUFFIX): String {
         val base = trackTitle.orEmpty()
@@ -31,6 +32,7 @@ object ExportedAudioStore {
 
     const val JUKEBOX_SUFFIX = "_forever"
     const val WUB_MACHINE_SUFFIX = "_wub"
+    const val AUTOCANONIZER_SUFFIX = "_canon"
 
     @RequiresApi(Build.VERSION_CODES.Q)
     fun insertPending(

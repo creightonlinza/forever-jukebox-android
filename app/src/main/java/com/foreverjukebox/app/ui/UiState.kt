@@ -225,6 +225,7 @@ data class FailedLoadRetryRequest(
     val trackId: String,
     val title: String?,
     val artist: String?,
+    val tuningParams: String?,
     val playAfterLoaded: Boolean
 )
 
@@ -717,12 +718,18 @@ fun transportRetryPressAction(playback: PlaybackState): TransportRetryPressActio
     }
 }
 
-fun failedLoadRetryRequest(playback: PlaybackState): FailedLoadRetryRequest? {
+// An on-device load holds its tuning as pending until the analysis is loaded; a cast load has it live at once.
+fun failedLoadRetryRequest(
+    playback: PlaybackState,
+    pendingTuningParams: String?,
+    liveTuningParams: () -> String?
+): FailedLoadRetryRequest? {
     val trackId = playback.retryTrackIdOrNull() ?: return null
     return FailedLoadRetryRequest(
         trackId = trackId,
         title = playback.trackTitle,
         artist = playback.trackArtist,
+        tuningParams = if (playback.analysisLoaded || playback.isCasting) liveTuningParams() else pendingTuningParams,
         playAfterLoaded = playback.playAfterLoaded
     )
 }
@@ -737,9 +744,8 @@ const val EXPORT_MAX_DURATION_SECONDS = 2 * 60 * 60
 
 /**
  * Whether the audio-export action is available: Local mode on a device with the
- * scoped-storage pending-entry flow (API 29+), jukebox playback or a rendered Wub
- * Machine remix (autocanonizer export is unsupported), and a fully loaded,
- * non-casting track.
+ * scoped-storage pending-entry flow (API 29+), and a fully loaded, non-casting
+ * track. Wub Machine mode also needs its rendered remix.
  */
 fun shouldShowExportAction(
     mode: AppMode?,
@@ -747,9 +753,8 @@ fun shouldShowExportAction(
     sdkInt: Int
 ): Boolean {
     val exportableMode = when (playback.playMode) {
-        PlaybackMode.Jukebox -> true
+        PlaybackMode.Jukebox, PlaybackMode.Autocanonizer -> true
         PlaybackMode.WubMachine -> playback.wubReady
-        PlaybackMode.Autocanonizer -> false
     }
     return mode == AppMode.Local &&
         sdkInt >= EXPORT_MIN_SDK &&

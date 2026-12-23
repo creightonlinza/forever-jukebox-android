@@ -86,18 +86,6 @@ class FavoriteTuningDriftPolicyTest {
     }
 
     @Test
-    fun reportsDriftWhenAnAutocanonizerRoundTripClearsTheAudioMode() {
-        // Switching to autocanonizer silences the audio mode, and switching back leaves it off.
-        val state = stateFor(
-            favorites = listOf(favorite(tuningParams = "thresh=45&am=nightcore")),
-            tuning = TuningState(threshold = 45, computedThreshold = 29),
-            playback = loadedPlayback().copy(jukeboxAudioMode = JukeboxAudioMode.Off)
-        )
-
-        assertTrue(hasFavoriteTuningDrift(state, favoriteForCurrentTrack(state)))
-    }
-
-    @Test
     fun reportsDriftWhenThePlayModeDiffersFromTheSavedPlayMode() {
         val state = stateFor(
             favorites = listOf(favorite(playMode = null)),
@@ -116,7 +104,7 @@ class FavoriteTuningDriftPolicyTest {
 
     @Test
     fun reportsNoDriftForAnAutocanonizerFavoritePlayedInAutocanonizer() {
-        // Autocanonizer carries no tuning, so live branch tuning is not part of the comparison.
+        // Autocanonizer ignores tuning, so live branch tuning is not part of the comparison.
         val state = stateFor(
             favorites = listOf(favorite(tuningParams = null, playMode = FavoritePlayMode.Autocanonizer)),
             tuning = TuningState(justBackwards = true),

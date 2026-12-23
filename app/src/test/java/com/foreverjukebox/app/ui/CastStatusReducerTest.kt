@@ -1337,6 +1337,26 @@ class CastStatusReducerTest {
     }
 
     @Test
+    fun reduceCastStatusStartsAnotherTrackWithoutReportedTuningFromTheDefaults() {
+        val current = UiState(
+            playback = PlaybackState(
+                isCasting = true,
+                lastJobId = "bbbb444455556666",
+                jukeboxAudioMode = JukeboxAudioMode.Nightcore,
+                castAudioModeWireValue = "nightcore",
+                castAudioModeIntensity = 150
+            ),
+            tuning = TuningState(threshold = 40, deletedEdgeIds = listOf(3))
+        )
+
+        val next = reduceCastStatus(current, vizOptionsStatus(jobId = "aaaa111122223333"))
+
+        assertNull(tuningParamsForCurrentTrack(next) { null })
+        assertEquals(JukeboxAudioMode.Off, next.playback.jukeboxAudioMode)
+        assertEquals(AudioModeIntensity.DEFAULT, next.playback.castAudioModeIntensity)
+    }
+
+    @Test
     fun reduceCastStatusIgnoresThePreviousTrackTuningDuringATransfer() {
         val current = UiState(
             playback = PlaybackState(

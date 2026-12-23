@@ -1278,6 +1278,11 @@
    "t": "Exportar remix da Wub Machine",
    "src": "a"
   },
+  "main/strings_policies.xml#export_title_autocanonizer": {
+   "t": "Exportar áudio do Autocanonizer",
+   "src": "a=b",
+   "why": "Matches 'Exportar áudio do Jukebox' and 'O Autocanonizer não está pronto'."
+  },
   "main/strings_policies.xml#export_progress": {
    "t": "Exportando áudio (%1$d%%)",
    "src": "a=b"
@@ -1289,6 +1294,11 @@
   "main/strings_policies.xml#export_whole_remix_note": {
    "t": "Exporta o remix inteiro do jeito que ele toca.",
    "src": "own"
+  },
+  "main/strings_policies.xml#export_canon_note": {
+   "t": "Exporta uma execução completa do cânone com o ajuste atual de “%1$s”.",
+   "src": "merged",
+   "why": "'ajuste' replaces 'configuração', which the glossary reserves for system Settings; curly quotes as in input_no_completed_match."
   },
   "main/strings_policies.xml#export_saves_m4a": {
    "t": "Salva um arquivo M4A na sua pasta Music.",

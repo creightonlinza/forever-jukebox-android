@@ -1691,7 +1691,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             title = playback.trackTitle,
             artist = playback.trackArtist,
             tuningParams = if (isServerTrack) {
-                capturedTuningParams(currentState, currentPlaylistServerTrackTuningParams(currentState))
+                capturedTuningParams(currentState)
             } else {
                 null
             },
@@ -1703,6 +1703,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    private fun capturedTuningParams(
+        state: UiState,
+        savedParams: String? = currentPlaylistServerTrackTuningParams(state)
+    ): String? {
+        return tuningParamsForCurrentTrack(state, savedParams, playbackCoordinator::buildTuningParamsString)
+    }
+
     /**
      * Writes tuning and play mode edited after load onto the active playlist entry, so
      * reopening a saved playlist replays what the track last sounded like rather than the
@@ -1711,10 +1718,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Local-cached entries are skipped: their tuning lives in the per-track file that
      * [LocalAnalysisService] writes and reads back on open.
      */
-    private fun capturedTuningParams(state: UiState, savedParams: String? = null): String? {
-        return tuningParamsForCurrentTrack(state, savedParams, playbackCoordinator::buildTuningParamsString)
-    }
-
     private fun captureActivePlaylistTrackSettings(tuningParams: String?) {
         val currentState = state.value
         if (!currentState.playlist.isActive()) return
@@ -1868,10 +1871,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     artist = artist,
                     duration = playback.trackDurationSeconds,
                     sourceType = if (playback.lastYouTubeId.isNullOrBlank()) null else FavoriteSourceType.Youtube,
-                    tuningParams = capturedTuningParams(
-                        currentState,
-                        currentPlaylistServerTrackTuningParams(currentState)
-                    ),
+                    tuningParams = capturedTuningParams(currentState),
                     playMode = playback.playMode.toFavoritePlayModeOrNull()
                 )
                 favoritesController.updateFavorites(
@@ -3924,7 +3924,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope.launch { showToast(UiText.Res(R.string.toast_set_base_url_first)) }
             return
         }
-        val retryRequest = failedLoadRetryRequest(state.value.playback)
+        val current = state.value
+        val retryRequest = failedLoadRetryRequest(current.playback, playbackCoordinator.getPendingTuningParams()) {
+            capturedTuningParams(current)
+        }
         if (retryRequest == null) {
             viewModelScope.launch { showToast(UiText.Res(R.string.toast_nothing_to_retry)) }
             return
@@ -3942,6 +3945,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             trackId = retryRequest.trackId,
             title = retryRequest.title,
             artist = retryRequest.artist,
+            tuningParams = retryRequest.tuningParams,
             playAfterLoaded = retryRequest.playAfterLoaded,
             ignoreLoadingLock = true
         )
@@ -4299,14 +4303,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun selectPlaybackMode(mode: PlaybackMode) {
         if (state.value.playback.playMode == mode) return
-        // The capture is null outside jukebox mode, and a null write clears the entry's
-        // saved tuning. Capturing on whichever side of the switch is in jukebox mode keeps
-        // the entry's tuning while its recorded play mode changes.
-        val tuningParamsBeforeSwitch = capturedTuningParams(state.value)
         setPlaybackMode(mode)
-        captureActivePlaylistTrackSettings(
-            tuningParamsBeforeSwitch ?: capturedTuningParams(state.value)
-        )
+        captureActivePlaylistTrackSettings(capturedTuningParams(state.value))
     }
 
     fun setPlaybackMode(mode: PlaybackMode) {
