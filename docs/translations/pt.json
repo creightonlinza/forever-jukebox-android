@@ -568,6 +568,11 @@
    "t": "Início",
    "src": "a=b"
   },
+  "main/strings_dialogs.xml#navigation_listen": {
+   "t": "Ouvir",
+   "src": "a=b",
+   "why": "MT agrees; Apple Music pt-BR had a tab 'Ouvir Agora'."
+  },
   "main/strings_dialogs.xml#input_add_audio": {
    "t": "Adicionar áudio",
    "src": "a=b"

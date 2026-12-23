@@ -563,6 +563,11 @@
    "t": "Accueil",
    "src": "a=b"
   },
+  "main/strings_dialogs.xml#navigation_listen": {
+   "t": "Écouter",
+   "src": "b",
+   "why": "MT agrees; Apple Podcasts FR labels its tab 'Écouter'. Draft A 'Écoute' also reads as the imperative."
+  },
   "main/strings_dialogs.xml#input_add_audio": {
    "t": "Ajouter de l'audio",
    "src": "a"

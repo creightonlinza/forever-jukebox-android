@@ -34,6 +34,7 @@ Address: informal (você + imperative): Spotify, YouTube Music and Android pt-BR
 Address: informal (du): the web app uses du ('versuche es', 'deine Favoriten'), as Spotify and YouTube Music DE do.
 
 - `main/strings_core.xml#audio_modes_cowbell` — “Mehr Kuhglocken” — Web uses plural 'Mehr Kuhglocken'; the German meme form is usually singular 'Mehr Kuhglocke'. Change both platforms?
+- `main/strings_dialogs.xml#navigation_listen` — “Anhören” — Is 'Anhören' clear as a tab name, or is 'Hören' better? Live web text, so change both platforms or neither.
 - `main/strings_dialogs.xml#tuning_ramp_speed` — “Sprungpfad-Rampengeschwindigkeit” — 32 characters as a slider label; check that it wraps cleanly on a narrow phone.
 - `main/strings_faq.xml#faq_playlists_intro` — “Mit Playlists kannst du mehrere Songs einreihen und auf dem Wiedergabebildschirm zwischen ihnen wechseln.” — 'Wiedergabebildschirm' stands for the 'Listen' screen; if the app shows a tab name for it, use that name.
 - `main/strings_faq.xml#faq_playlists_manage` — “Tippe auf dem Wiedergabebildschirm auf das Playlist-Symbol, um Songs auszuwählen, zu entfernen oder die Liste zu leeren. Mit den Zurück- und Vor-Tasten springst du durch die Playlist. Playlists werden automatisch gespeichert.” — Same 'Listen screen' question as faq_playlists_intro.
@@ -59,6 +60,7 @@ Address: formal (です・ます polite form): Spotify and YouTube Music JP writ
 
 - `main/strings_core.xml#audio_modes_vaporwave` — “Vaporwave” — Latin Vaporwave beside Nightcore/LoFi; is ヴェイパーウェイヴ expected by Japanese users?
 - `main/strings_core.xml#audio_modes_cowbell` — “カウベル増量” — Is カウベル増量 the right playful label for More Cowbell, or is モアカウベル preferred?
+- `main/strings_dialogs.xml#navigation_listen` — “聴く” — Is '聴く' natural as a tab label next to the nouns 'ホーム' and '検索'?
 - `main/strings_dialogs.xml#tuning_title` — “調整” — Tab title 調整: is it clear enough alone for the branch settings tab, or is チューニング preferred by users?
 
 ## From the device check (Pixel_8, 2026-12-01)

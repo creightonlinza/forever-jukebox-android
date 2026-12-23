@@ -38,6 +38,7 @@
     <string name="info_total_beats">Total de beats: %1$d</string>
     <string name="info_total_branches">Total de ramas: %1$d</string>
     <string name="navigation_home">Inicio</string>
+    <string name="navigation_listen">Escuchar</string>
     <string name="input_add_audio">Añadir audio</string>
     <string name="input_completed_analysis">Análisis completados</string>
     <string name="input_no_completed">Aún no hay análisis completados.</string>

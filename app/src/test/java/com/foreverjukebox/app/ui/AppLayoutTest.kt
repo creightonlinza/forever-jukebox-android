@@ -2,16 +2,22 @@ package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.data.AppMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AppLayoutTest {
 
     @Test
-    fun twoPaneNavBarLeavesOutJukeboxOnly() {
+    fun twoPaneNavBarLeavesOutListenOnly() {
         assertEquals(listOf(TabId.Input, TabId.Faq), navBarTabs(AppMode.Local, twoPane = true))
         assertEquals(tabsForMode(AppMode.Local), navBarTabs(AppMode.Local, twoPane = false))
         assertEquals(tabsForMode(AppMode.Server) - TabId.Play, navBarTabs(AppMode.Server, twoPane = true))
+    }
+
+    @Test
+    fun listenTabAndJukeboxModeHaveSeparateLabels() {
+        assertNotEquals(PlaybackMode.Jukebox.label, navLabelForTab(TabId.Play))
     }
 
     @Test

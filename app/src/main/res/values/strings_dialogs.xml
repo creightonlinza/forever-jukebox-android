@@ -62,6 +62,8 @@
 
     <!-- Bottom navigation tab that opens the start screen. -->
     <string name="navigation_home">Home</string>
+    <!-- Bottom navigation tab that opens the playback screen. -->
+    <string name="navigation_listen">Listen</string>
 
     <string name="input_add_audio">Add Audio</string>
     <string name="input_completed_analysis">Completed Analysis</string>

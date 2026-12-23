@@ -38,6 +38,7 @@
     <string name="info_total_beats">Beats gesamt: %1$d</string>
     <string name="info_total_branches">Sprungpfade gesamt: %1$d</string>
     <string name="navigation_home">Start</string>
+    <string name="navigation_listen">Anhören</string>
     <string name="input_add_audio">Audio hinzufügen</string>
     <string name="input_completed_analysis">Abgeschlossene Analysen</string>
     <string name="input_no_completed">Noch keine abgeschlossenen Analysen.</string>

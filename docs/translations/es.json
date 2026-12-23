@@ -572,6 +572,11 @@
    "t": "Inicio",
    "src": "web"
   },
+  "main/strings_dialogs.xml#navigation_listen": {
+   "t": "Escuchar",
+   "src": "web",
+   "why": "Tab label of the web app; both drafts and MT agree."
+  },
   "main/strings_dialogs.xml#input_add_audio": {
    "t": "Añadir audio",
    "src": "a"

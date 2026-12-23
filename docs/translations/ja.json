@@ -570,6 +570,12 @@
    "t": "ホーム",
    "src": "a=b"
   },
+  "main/strings_dialogs.xml#navigation_listen": {
+   "t": "聴く",
+   "src": "a",
+   "why": "The kanji for listening to music; Apple Music JP had a tab '今すぐ聴く'. Draft B '再生中' (now playing) is wrong when nothing plays; MT '聞く' is general hearing.",
+   "flag": "Is '聴く' natural as a tab label next to the nouns 'ホーム' and '検索'?"
+  },
   "main/strings_dialogs.xml#input_add_audio": {
    "t": "音声を追加",
    "src": "a=b"

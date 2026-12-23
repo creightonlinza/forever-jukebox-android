@@ -582,6 +582,12 @@
    "t": "Start",
    "src": "web"
   },
+  "main/strings_dialogs.xml#navigation_listen": {
+   "t": "Anhören",
+   "src": "web",
+   "why": "Tab label of the web app for the same screen. Both drafts and MT have 'Hören'; the web text wins for parity.",
+   "flag": "Is 'Anhören' clear as a tab name, or is 'Hören' better? Live web text, so change both platforms or neither."
+  },
   "main/strings_dialogs.xml#input_add_audio": {
    "t": "Audio hinzufügen",
    "src": "a=b"
