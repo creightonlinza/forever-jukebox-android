@@ -32,10 +32,13 @@
 
     <string name="export_title">Export Jukebox Audio</string>
     <string name="export_title_wub_machine">Export Wub Machine Remix</string>
+    <string name="export_title_autocanonizer">Export Autocanonizer Audio</string>
     <!-- %1$d: the percent of the export done. -->
     <string name="export_progress">Exporting audio (%1$d%%)</string>
     <string name="export_keeps_running">The export keeps running if you close this dialog.</string>
     <string name="export_whole_remix_note">Exports the whole remix as it plays.</string>
+    <!-- %1$s: the label of the checkbox option Finish out the track. -->
+    <string name="export_canon_note">Exports one full pass of the canon with the current \"%1$s\" setting.</string>
     <string name="export_saves_m4a">Saves an M4A file to your Music folder.</string>
     <string name="export_duration_seconds">Export duration (seconds)</string>
     <!-- %1$d and %2$d: the shortest and longest export duration in seconds; the quantity follows %2$d. -->

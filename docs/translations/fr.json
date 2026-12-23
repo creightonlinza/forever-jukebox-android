@@ -1116,6 +1116,11 @@
    "t": "Exporter le remix Wub Machine",
    "src": "a=b"
   },
+  "main/strings_policies.xml#export_title_autocanonizer": {
+   "t": "Exporter l'audio d'Autocanonizer",
+   "src": "b",
+   "why": "No article, as in the published 'Autocanonizer n'est pas prêt'."
+  },
   "main/strings_policies.xml#export_progress": {
    "t": "Export de l'audio (%1$d %%)",
    "src": "a=b"
@@ -1128,6 +1133,11 @@
    "t": "Exporte tout le remix tel qu'il est lu.",
    "src": "b",
    "why": "\"lu\" is the playback verb used elsewhere."
+  },
+  "main/strings_policies.xml#export_canon_note": {
+   "t": "Exporte une lecture complète du canon avec le réglage actuel de « %1$s ».",
+   "src": "merged",
+   "why": "'lecture complète' (a), because 'passage' can mean an excerpt; 'réglage actuel de' (b) reads better with the label; U+202F inside guillemets as in the published files."
   },
   "main/strings_policies.xml#export_saves_m4a": {
    "t": "Enregistre un fichier M4A dans ton dossier Music.",

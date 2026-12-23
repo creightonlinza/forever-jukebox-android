@@ -27,9 +27,11 @@
     <string name="error_analysis_missing">Falta el análisis</string>
     <string name="export_title">Exportar el audio del Jukebox</string>
     <string name="export_title_wub_machine">Exportar el remix de Wub Machine</string>
+    <string name="export_title_autocanonizer">Exportar el audio de Autocanonizer</string>
     <string name="export_progress">Exportando audio (%1$d\u00A0%%)</string>
     <string name="export_keeps_running">La exportación continúa aunque cierres esta ventana.</string>
     <string name="export_whole_remix_note">Exporta el remix completo tal como suena.</string>
+    <string name="export_canon_note">Exporta una pasada completa del canon con el ajuste actual de «%1$s».</string>
     <string name="export_saves_m4a">Guarda un archivo M4A en tu carpeta Music.</string>
     <string name="export_duration_seconds">Duración de la exportación (segundos)</string>
     <string name="export_duration_range">Introduce un valor entre %1$d y %2$d segundos</string>

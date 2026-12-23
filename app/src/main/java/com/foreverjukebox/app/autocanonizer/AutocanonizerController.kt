@@ -91,6 +91,9 @@ class AutocanonizerController(
 
     fun getData(): AutocanonizerData? = data
 
+    /** The canon as it plays from the top with the current finish-out setting; null without beats. */
+    fun planRender(): CanonizerRenderPlan? = data?.let { planCanonizerRender(it.beats, finishOutSong) }
+
     fun getForcedOtherIndex(): Int? = forcedOtherIndex
 
     fun getTileColorOverrides(): Map<Int, String> = tileColorOverrides.get()

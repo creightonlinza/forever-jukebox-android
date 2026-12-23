@@ -737,9 +737,8 @@ const val EXPORT_MAX_DURATION_SECONDS = 2 * 60 * 60
 
 /**
  * Whether the audio-export action is available: Local mode on a device with the
- * scoped-storage pending-entry flow (API 29+), jukebox playback or a rendered Wub
- * Machine remix (autocanonizer export is unsupported), and a fully loaded,
- * non-casting track.
+ * scoped-storage pending-entry flow (API 29+), and a fully loaded, non-casting
+ * track. Wub Machine mode also needs its rendered remix.
  */
 fun shouldShowExportAction(
     mode: AppMode?,
@@ -747,9 +746,8 @@ fun shouldShowExportAction(
     sdkInt: Int
 ): Boolean {
     val exportableMode = when (playback.playMode) {
-        PlaybackMode.Jukebox -> true
+        PlaybackMode.Jukebox, PlaybackMode.Autocanonizer -> true
         PlaybackMode.WubMachine -> playback.wubReady
-        PlaybackMode.Autocanonizer -> false
     }
     return mode == AppMode.Local &&
         sdkInt >= EXPORT_MIN_SDK &&

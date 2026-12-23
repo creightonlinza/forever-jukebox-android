@@ -5,7 +5,9 @@ import android.net.Uri
 import android.os.Build
 import com.foreverjukebox.app.R
 import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 import com.foreverjukebox.app.audio.BufferedAudioPlayer
+import com.foreverjukebox.app.autocanonizer.CanonizerRenderPlan
 import com.foreverjukebox.app.engine.AnchorEndpoints
 import com.foreverjukebox.app.engine.JukeboxConfig
 import com.foreverjukebox.app.engine.RandomMode
@@ -14,6 +16,7 @@ import com.foreverjukebox.app.engine.normalizeAnalysis
 import com.foreverjukebox.app.export.ExportedAudioStore
 import com.foreverjukebox.app.export.JukeboxPathGenerator
 import com.foreverjukebox.app.export.M4aExportEncoder
+import com.foreverjukebox.app.export.OfflineCanonizerRenderer
 import com.foreverjukebox.app.export.OfflineJukeboxRenderer
 import com.foreverjukebox.app.playback.PlaybackController
 import java.io.File
@@ -33,8 +36,9 @@ import kotlin.math.min
  * Owns the offline audio-export pipeline: plans a fresh jukebox path from the
  * cached local analysis, renders it through the native DSP on a second player
  * instance, encodes to M4A, and publishes the result to the Music collection.
- * In Wub Machine mode the rendered remix is encoded as is. Live playback is
- * untouched and keeps running throughout.
+ * In Wub Machine mode the rendered remix is encoded as is, and in Autocanonizer
+ * mode one pass of the canon is mixed from the track. Live playback is untouched
+ * and keeps running throughout.
  */
 class ExportCoordinator(
     private val scope: CoroutineScope,
@@ -64,10 +68,14 @@ class ExportCoordinator(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val state = getState()
         if (!shouldShowExportAction(state.appMode, state.playback, Build.VERSION.SDK_INT)) return
-        if (state.playback.playMode == PlaybackMode.WubMachine) {
-            startWubMachineExport(state)
-            return
+        when (state.playback.playMode) {
+            PlaybackMode.Jukebox -> startJukeboxExport(state, durationSeconds)
+            PlaybackMode.Autocanonizer -> startCanonizerExport(state)
+            PlaybackMode.WubMachine -> startWubMachineExport(state)
         }
+    }
+
+    private fun startJukeboxExport(state: UiState, durationSeconds: Int) {
         val jsonPath = state.localAnalysisJsonPath
         if (jsonPath.isNullOrBlank()) {
             setError(UiText.Res(R.string.export_analysis_unavailable))
@@ -77,17 +85,7 @@ class ExportCoordinator(
             setError(UiText.Res(R.string.export_analysis_not_cached))
             return
         }
-        val player = controller.player
-        if (!player.hasAudio()) {
-            setError(UiText.Res(R.string.export_audio_not_ready))
-            return
-        }
-        if (player.getSampleRate() > M4aExportEncoder.MAX_AAC_SAMPLE_RATE ||
-            player.getChannelCount() > M4aExportEncoder.MAX_AAC_CHANNELS
-        ) {
-            setError(UiText.Res(R.string.export_format_unsupported))
-            return
-        }
+        if (!checkExportable(controller.player, R.string.export_audio_not_ready)) return
         val request = buildRequest(state, jsonPath, clampExportDurationSeconds(durationSeconds))
         launchExport(request)
     }
@@ -95,17 +93,8 @@ class ExportCoordinator(
     // The remix is already rendered, so the export is a straight encode of its PCM.
     private fun startWubMachineExport(state: UiState) {
         val remix = controller.wubMachine.player.audioPlayer
-        if (!remix.hasAudio()) {
-            setError(UiText.Res(R.string.export_wub_machine_not_ready))
-            return
-        }
-        if (remix.getSampleRate() > M4aExportEncoder.MAX_AAC_SAMPLE_RATE ||
-            remix.getChannelCount() > M4aExportEncoder.MAX_AAC_CHANNELS
-        ) {
-            setError(UiText.Res(R.string.export_format_unsupported))
-            return
-        }
-        val title = state.playback.trackTitle?.takeIf { it.isNotBlank() } ?: state.localSelectedFileName
+        if (!checkExportable(remix, R.string.export_wub_machine_not_ready)) return
+        val title = exportTitle(state)
         launchExport(
             ExportRequest.WubMachine(
                 displayName = ExportedAudioStore.buildDisplayName(title, ExportedAudioStore.WUB_MACHINE_SUFFIX),
@@ -113,6 +102,40 @@ class ExportCoordinator(
                 artist = state.playback.trackArtist
             )
         )
+    }
+
+    // The plan is taken here, so a finish-out change during the export has no effect on it.
+    private fun startCanonizerExport(state: UiState) {
+        val plan = controller.autocanonizer.planRender()
+        if (plan == null) {
+            setError(UiText.Res(R.string.export_analysis_unavailable))
+            return
+        }
+        if (!checkExportable(controller.player, R.string.export_audio_not_ready)) return
+        val title = exportTitle(state)
+        launchExport(
+            ExportRequest.Autocanonizer(
+                plan = plan,
+                displayName = ExportedAudioStore.buildDisplayName(title, ExportedAudioStore.AUTOCANONIZER_SUFFIX),
+                title = title,
+                artist = state.playback.trackArtist
+            )
+        )
+    }
+
+    private fun exportTitle(state: UiState): String? {
+        return state.playback.trackTitle?.takeIf { it.isNotBlank() } ?: state.localSelectedFileName
+    }
+
+    private fun checkExportable(player: BufferedAudioPlayer, @StringRes notReadyMessage: Int): Boolean {
+        val problem = when {
+            !player.hasAudio() -> notReadyMessage
+            player.getSampleRate() > M4aExportEncoder.MAX_AAC_SAMPLE_RATE ||
+                player.getChannelCount() > M4aExportEncoder.MAX_AAC_CHANNELS -> R.string.export_format_unsupported
+            else -> return true
+        }
+        setError(UiText.Res(problem))
+        return false
     }
 
     private fun launchExport(request: ExportRequest) {
@@ -153,12 +176,8 @@ class ExportCoordinator(
             deletedEdgePairs = deletedPairs,
             userAnchor = engine.getUserAnchorEdgeEndpoints(),
             sectionStartBeatIndices = engine.getSectionStartBeatIndices(),
-            displayName = ExportedAudioStore.buildDisplayName(
-                state.playback.trackTitle?.takeIf { it.isNotBlank() }
-                    ?: state.localSelectedFileName
-            ),
-            title = state.playback.trackTitle?.takeIf { it.isNotBlank() }
-                ?: state.localSelectedFileName,
+            displayName = ExportedAudioStore.buildDisplayName(exportTitle(state)),
+            title = exportTitle(state),
             artist = state.playback.trackArtist
         )
     }
@@ -207,46 +226,36 @@ class ExportCoordinator(
         when (request) {
             is ExportRequest.Jukebox -> renderJukeboxToFile(request, tempFile, generation, extendTimeout)
             is ExportRequest.WubMachine -> renderWubMachineToFile(tempFile, generation, extendTimeout)
+            is ExportRequest.Autocanonizer ->
+                renderCanonizerToFile(request.plan, tempFile, generation, extendTimeout)
         }
     }
 
     private fun reportProgress(generation: Int, rendered: Long, total: Long, extendTimeout: () -> Unit) {
         val percent = if (total > 0) (rendered * 100 / total).toInt().coerceIn(0, 99) else 0
+        if (getState().export.progressPercent == percent) return
         extendTimeout()
-        updateExportState(generation) { if (it.progressPercent == percent) it else it.copy(progressPercent = percent) }
+        updateExportState(generation) { it.copy(progressPercent = percent) }
     }
 
-    // Pumps the remix through an offline clone with every effect off, so the file holds the
-    // remix exactly as it plays.
-    private suspend fun renderWubMachineToFile(
+    // Encodes what [render] writes from an offline clone of [source] at full, un-ducked
+    // volume. The encoder takes its format from the clone, so it always matches the PCM.
+    private suspend fun encodeClone(
+        source: BufferedAudioPlayer,
         tempFile: File,
-        generation: Int,
-        extendTimeout: () -> Unit
+        render: suspend (offline: BufferedAudioPlayer, encoder: M4aExportEncoder) -> Unit
     ) {
         val offline = BufferedAudioPlayer(offline = true)
         try {
-            check(offline.cloneAudioFrom(controller.wubMachine.player.audioPlayer)) { "No remix to export" }
+            check(offline.cloneAudioFrom(source)) { "No loaded audio to export" }
             offline.setDucking(false)
-            offline.setJukeboxAudioMode(JukeboxAudioMode.Off)
             val encoder = M4aExportEncoder(
                 sampleRate = offline.getSampleRate(),
                 channelCount = offline.getChannelCount(),
                 outputFile = tempFile
             )
             try {
-                val totalFrames = offline.getFrameCount().toLong()
-                val chunk = ShortArray(WUB_EXPORT_CHUNK_FRAMES * offline.getChannelCount())
-                var rendered = 0L
-                offline.seek(0.0)
-                while (rendered < totalFrames) {
-                    yield()
-                    val frames = min(WUB_EXPORT_CHUNK_FRAMES.toLong(), totalFrames - rendered).toInt()
-                    val got = offline.renderOffline(chunk, frames)
-                    check(got > 0) { "Export render made no progress" }
-                    encoder.writePcm(chunk, got)
-                    rendered += got
-                    reportProgress(generation, rendered, totalFrames, extendTimeout)
-                }
+                render(offline, encoder)
                 encoder.finish()
             } finally {
                 encoder.release()
@@ -254,6 +263,53 @@ class ExportCoordinator(
         } finally {
             offline.release()
         }
+    }
+
+    // Every effect is off, so the file holds the remix exactly as it plays.
+    private suspend fun renderWubMachineToFile(
+        tempFile: File,
+        generation: Int,
+        extendTimeout: () -> Unit
+    ) = encodeClone(controller.wubMachine.player.audioPlayer, tempFile) { offline, encoder ->
+        offline.setJukeboxAudioMode(JukeboxAudioMode.Off)
+        val totalFrames = offline.getFrameCount().toLong()
+        val chunk = ShortArray(WUB_EXPORT_CHUNK_FRAMES * offline.getChannelCount())
+        var rendered = 0L
+        offline.seek(0.0)
+        while (rendered < totalFrames) {
+            yield()
+            val frames = min(WUB_EXPORT_CHUNK_FRAMES.toLong(), totalFrames - rendered).toInt()
+            val got = offline.renderOffline(chunk, frames)
+            check(got > 0) { "Export render made no progress" }
+            encoder.writePcm(chunk, got)
+            rendered += got
+            reportProgress(generation, rendered, totalFrames, extendTimeout)
+        }
+    }
+
+    // The clone shares the track's PCM and has every effect off, so it only reads source audio.
+    private suspend fun renderCanonizerToFile(
+        plan: CanonizerRenderPlan,
+        tempFile: File,
+        generation: Int,
+        extendTimeout: () -> Unit
+    ) = encodeClone(controller.player, tempFile) { offline, encoder ->
+        offline.setJukeboxAudioMode(JukeboxAudioMode.Off)
+        val sampleRate = offline.getSampleRate()
+        val renderer = OfflineCanonizerRenderer(
+            plan = plan,
+            sampleRate = sampleRate,
+            channelCount = offline.getChannelCount(),
+            readSource = { startFrame, buffer, frames ->
+                // The seek truncates to a frame; aiming at its middle keeps rounding from losing one.
+                offline.seek((startFrame + 0.5) / sampleRate)
+                check(offline.renderOffline(buffer, frames) == frames) { "Export render made no progress" }
+            }
+        )
+        renderer.render(
+            onPcmChunk = encoder::writePcm,
+            onProgress = { rendered, total -> reportProgress(generation, rendered, total, extendTimeout) }
+        )
     }
 
     private suspend fun renderJukeboxToFile(
@@ -277,48 +333,18 @@ class ExportCoordinator(
             userAnchor = request.userAnchor,
             rng = createRng(RandomMode.Seeded, kotlin.random.Random.nextInt())
         )
-        val offline = BufferedAudioPlayer(offline = true)
-        try {
-            check(offline.cloneAudioFrom(controller.player)) { "No loaded audio to export" }
-            // The clone copies the live ducking flag; exports always run at
-            // full, un-ducked volume. The encoder is configured from the
-            // clone so its format always matches the PCM actually rendered.
-            offline.setDucking(false)
-            val encoder = M4aExportEncoder(
-                sampleRate = offline.getSampleRate(),
-                channelCount = offline.getChannelCount(),
-                outputFile = tempFile
+        encodeClone(controller.player, tempFile) { offline, encoder ->
+            val renderer = OfflineJukeboxRenderer(
+                context = application,
+                offlinePlayer = offline,
+                pathGenerator = generator,
+                sectionStartBeatIndices = request.sectionStartBeatIndices
             )
-            try {
-                val renderer = OfflineJukeboxRenderer(
-                    context = application,
-                    offlinePlayer = offline,
-                    pathGenerator = generator,
-                    sectionStartBeatIndices = request.sectionStartBeatIndices
-                )
-                var lastPercent = -1
-                renderer.render(
-                    targetDurationSeconds = request.durationSeconds.toDouble(),
-                    onPcmChunk = { buffer, frames -> encoder.writePcm(buffer, frames) },
-                    onProgress = { rendered, total ->
-                        val percent = if (total > 0) {
-                            (rendered * 100 / total).toInt().coerceIn(0, 99)
-                        } else {
-                            0
-                        }
-                        if (percent > lastPercent) {
-                            lastPercent = percent
-                            extendTimeout()
-                            updateExportState(generation) { it.copy(progressPercent = percent) }
-                        }
-                    }
-                )
-                encoder.finish()
-            } finally {
-                encoder.release()
-            }
-        } finally {
-            offline.release()
+            renderer.render(
+                targetDurationSeconds = request.durationSeconds.toDouble(),
+                onPcmChunk = encoder::writePcm,
+                onProgress = { rendered, total -> reportProgress(generation, rendered, total, extendTimeout) }
+            )
         }
     }
 
@@ -359,6 +385,13 @@ class ExportCoordinator(
         ) : ExportRequest
 
         data class WubMachine(
+            override val displayName: String,
+            override val title: String?,
+            override val artist: String?
+        ) : ExportRequest
+
+        data class Autocanonizer(
+            val plan: CanonizerRenderPlan,
             override val displayName: String,
             override val title: String?,
             override val artist: String?
