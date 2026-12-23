@@ -2,7 +2,7 @@ package com.foreverjukebox.app.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.AllInclusive
@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 
-val BottomNavBarHeight = 64.dp
+private val BottomNavBarMinHeight = 64.dp
 
 @Composable
 fun BottomNavBar(state: UiState, onTabSelected: (TabId) -> Unit, twoPane: Boolean = false) {
@@ -34,12 +34,14 @@ fun BottomNavBar(state: UiState, onTabSelected: (TabId) -> Unit, twoPane: Boolea
         contentColor = tokens.onBackground,
         // The app column already applies navigation-bar insets.
         windowInsets = WindowInsets(0.dp),
-        modifier = Modifier.height(BottomNavBarHeight)
+        modifier = Modifier.heightIn(min = BottomNavBarMinHeight)
     ) {
         tabs.forEach { tabId ->
             NavigationBarItem(
                 selected = state.activeTab == tabId,
                 onClick = { onTabSelected(tabId) },
+                // Without its own minimum, a Material item is at least 80dp high.
+                modifier = Modifier.heightIn(min = BottomNavBarMinHeight),
                 icon = {
                     Icon(
                         imageVector = navIconForTab(tabId),
@@ -50,7 +52,7 @@ fun BottomNavBar(state: UiState, onTabSelected: (TabId) -> Unit, twoPane: Boolea
                     Text(
                         text = stringResource(navLabelForTab(tabId)),
                         style = MaterialTheme.typography.labelSmall,
-                        // The bar has a fixed height, so a second line would be cut off.
+                        // The bar grows with its labels, so a second line would make it taller.
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
