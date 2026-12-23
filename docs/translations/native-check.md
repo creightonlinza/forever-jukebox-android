@@ -60,6 +60,7 @@ Address: formal (です・ます polite form): Spotify and YouTube Music JP writ
 - `main/strings_core.xml#audio_modes_vaporwave` — “Vaporwave” — Latin Vaporwave beside Nightcore/LoFi; is ヴェイパーウェイヴ expected by Japanese users?
 - `main/strings_core.xml#audio_modes_cowbell` — “カウベル増量” — Is カウベル増量 the right playful label for More Cowbell, or is モアカウベル preferred?
 - `main/strings_dialogs.xml#tuning_title` — “調整” — Tab title 調整: is it clear enough alone for the branch settings tab, or is チューニング preferred by users?
+- `main/strings_policies.xml#export_canon_note` — “「%1$s」の現在の設定で、カノンを通しで1回分エクスポートします。” — Is '通しで1回分' natural for one complete pass of the canon, start to end?
 
 ## From the device check (Pixel_8, 2026-12-01)
 

@@ -21,13 +21,11 @@ interface AutocanonizerPlayer {
 
 class BufferedAutocanonizerPlayer(
     private val mainPlayer: BufferedAudioPlayer,
-    private val secondaryPlayer: BufferedAudioPlayer = BufferedAudioPlayer(),
-    private val masterBlend: Double = 0.55
+    private val secondaryPlayer: BufferedAudioPlayer = BufferedAudioPlayer()
 ) : AutocanonizerPlayer {
     private var baseVolume = 1.0
     private var currentBeatIndex: Int? = null
     private var skewDelta = 0.0
-    private val maxSkewDelta = 0.05
     private var carrySecondaryOnNextSecondaryTick = false
     private var mainWasPlayingBeforePause = false
     private var secondaryWasPlayingBeforePause = false
@@ -124,7 +122,7 @@ class BufferedAutocanonizerPlayer(
             !secondaryPlayer.isPlaying() ||
             (!isTerminalBeat && (
                 currentOther?.nextIndex != beat.otherIndex ||
-                    abs(skewDelta) > maxSkewDelta
+                    abs(skewDelta) > CANONIZER_MAX_SKEW_DELTA
                 ))
         if (shouldResyncSecondary) {
             skewDelta = 0.0
@@ -169,7 +167,7 @@ class BufferedAutocanonizerPlayer(
 
     private fun applyGains(otherGain: Double = 1.0) {
         val clampedOtherGain = otherGain.coerceIn(0.0, 1.0)
-        mainPlayer.setGain(baseVolume * masterBlend)
-        secondaryPlayer.setGain(baseVolume * (1.0 - masterBlend) * clampedOtherGain)
+        mainPlayer.setGain(baseVolume * CANONIZER_MASTER_BLEND)
+        secondaryPlayer.setGain(baseVolume * (1.0 - CANONIZER_MASTER_BLEND) * clampedOtherGain)
     }
 }

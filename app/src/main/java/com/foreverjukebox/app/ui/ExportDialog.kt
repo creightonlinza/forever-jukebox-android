@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import com.foreverjukebox.app.R
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,8 @@ import androidx.compose.ui.unit.dp
  * Configures and tracks an audio export. Mirrors the web app's export dialog:
  * output duration in seconds (5 s to 2 h) defaulting to the track's length,
  * with the current tuning, deleted branches, and audio mode baked in. A Wub
- * Machine remix exports whole, so its dialog has no duration to set.
+ * Machine remix and an autocanonizer canon export whole, so their dialogs have
+ * no duration to set.
  */
 @Composable
 fun ExportDialog(
@@ -40,19 +42,19 @@ fun ExportDialog(
     onDismiss: () -> Unit,
     playMode: PlaybackMode = PlaybackMode.Jukebox
 ) {
-    val isRemix = playMode == PlaybackMode.WubMachine
+    val exportsWhole = playMode != PlaybackMode.Jukebox
     var durationText by rememberSaveable {
         mutableStateOf(defaultExportDurationSeconds(trackDurationSeconds).toString())
     }
     val parsedSeconds = durationText.trim().toIntOrNull()
-    val isDurationValid = isRemix || (
+    val isDurationValid = exportsWhole || (
         parsedSeconds != null &&
             parsedSeconds in EXPORT_MIN_DURATION_SECONDS..EXPORT_MAX_DURATION_SECONDS
         )
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (isRemix) R.string.export_title_wub_machine else R.string.export_title)) },
+        title = { Text(stringResource(exportDialogTitle(playMode))) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (export.isExporting) {
@@ -74,9 +76,16 @@ fun ExportDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                } else if (isRemix) {
+                } else if (exportsWhole) {
                     Text(
-                        stringResource(R.string.export_whole_remix_note),
+                        if (playMode == PlaybackMode.WubMachine) {
+                            stringResource(R.string.export_whole_remix_note)
+                        } else {
+                            stringResource(
+                                R.string.export_canon_note,
+                                stringResource(R.string.playback_finish_track)
+                            )
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -129,7 +138,7 @@ fun ExportDialog(
                     label = stringResource(R.string.export_action),
                     enabled = isDurationValid,
                     onClick = {
-                        if (isRemix) {
+                        if (exportsWhole) {
                             onStart(defaultExportDurationSeconds(trackDurationSeconds))
                         } else {
                             parsedSeconds?.let(onStart)
@@ -142,6 +151,13 @@ fun ExportDialog(
             SmallPillButton(stringResource(R.string.common_close), onDismiss)
         }
     )
+}
+
+@StringRes
+private fun exportDialogTitle(playMode: PlaybackMode): Int = when (playMode) {
+    PlaybackMode.Jukebox -> R.string.export_title
+    PlaybackMode.Autocanonizer -> R.string.export_title_autocanonizer
+    PlaybackMode.WubMachine -> R.string.export_title_wub_machine
 }
 
 internal fun exportContentsSummary(audioMode: JukeboxAudioMode, intensity: Int): UiText {

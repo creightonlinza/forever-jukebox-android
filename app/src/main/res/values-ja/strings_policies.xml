@@ -25,9 +25,11 @@
     <string name="error_analysis_missing">解析データがありません</string>
     <string name="export_title">Jukeboxの音声をエクスポート</string>
     <string name="export_title_wub_machine">Wub Machineのリミックスをエクスポート</string>
+    <string name="export_title_autocanonizer">Autocanonizerの音声をエクスポート</string>
     <string name="export_progress">音声をエクスポート中（%1$d%%）</string>
     <string name="export_keeps_running">このダイアログを閉じても、エクスポートは続行されます。</string>
     <string name="export_whole_remix_note">リミックス全体を再生されるとおりにエクスポートします。</string>
+    <string name="export_canon_note">「%1$s」の現在の設定で、カノンを通しで1回分エクスポートします。</string>
     <string name="export_saves_m4a">M4AファイルをMusicフォルダに保存します。</string>
     <string name="export_duration_seconds">エクスポートの長さ（秒）</string>
     <string name="export_duration_range">%1$d～%2$d秒の範囲で入力してください</string>

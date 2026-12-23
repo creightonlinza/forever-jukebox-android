@@ -38,9 +38,9 @@ class ExportUiPolicyTest {
     }
 
     @Test
-    fun hidesExportInAutocanonizerMode() {
+    fun showsExportInAutocanonizerMode() {
         val playback = exportablePlayback().copy(playMode = PlaybackMode.Autocanonizer)
-        assertFalse(shouldShowExportAction(AppMode.Local, playback, sdkInt = 29))
+        assertTrue(shouldShowExportAction(AppMode.Local, playback, sdkInt = 29))
     }
 
     @Test
@@ -80,8 +80,8 @@ class ExportUiPolicyTest {
         val casting = exportablePlayback().copy(isCasting = true)
         assertFalse(shouldShowExportControls(AppMode.Local, casting, isExporting = false, sdkInt = 29))
         assertTrue(shouldShowExportControls(AppMode.Local, casting, isExporting = true, sdkInt = 29))
-        val autocanonizer = exportablePlayback().copy(playMode = PlaybackMode.Autocanonizer)
-        assertTrue(shouldShowExportControls(AppMode.Local, autocanonizer, isExporting = true, sdkInt = 29))
+        val unrenderedRemix = exportablePlayback().copy(playMode = PlaybackMode.WubMachine)
+        assertTrue(shouldShowExportControls(AppMode.Local, unrenderedRemix, isExporting = true, sdkInt = 29))
         assertTrue(shouldShowExportControls(AppMode.Local, exportablePlayback(), isExporting = false, sdkInt = 29))
     }
 
