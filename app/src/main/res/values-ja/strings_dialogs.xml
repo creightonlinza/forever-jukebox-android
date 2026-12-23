@@ -38,6 +38,7 @@
     <string name="info_total_beats">ビート総数：%1$d</string>
     <string name="info_total_branches">分岐総数：%1$d</string>
     <string name="navigation_home">ホーム</string>
+    <string name="navigation_listen">聴く</string>
     <string name="input_add_audio">音声を追加</string>
     <string name="input_completed_analysis">解析済みの曲</string>
     <string name="input_no_completed">解析済みの曲はまだありません。</string>

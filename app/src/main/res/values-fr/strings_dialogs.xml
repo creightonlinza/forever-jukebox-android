@@ -38,6 +38,7 @@
     <string name="info_total_beats">Nombre total de temps\u202F: %1$d</string>
     <string name="info_total_branches">Nombre total de branches\u202F: %1$d</string>
     <string name="navigation_home">Accueil</string>
+    <string name="navigation_listen">Écouter</string>
     <string name="input_add_audio">Ajouter de l\'audio</string>
     <string name="input_completed_analysis">Analyses terminées</string>
     <string name="input_no_completed">Aucune analyse terminée pour l\'instant.</string>

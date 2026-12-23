@@ -157,8 +157,6 @@ private fun SocialLinkButton(
     }
 }
 
-internal fun Int.nextAccordionIndex(index: Int): Int = if (this == index) -1 else index
-
 @Composable
 internal fun BulletListItem(text: String) {
     Row(modifier = Modifier.fillMaxWidth()) {
@@ -177,6 +175,7 @@ internal const val INFINITE_JUKEBOX_URL =
 internal const val AUTOCANONIZER_URL =
     "https://musicmachinery.com/2014/03/18/how-the-autocanonizer-works/"
 internal const val CREIGHTON_URL = "https://creighton.dev/"
+internal const val WUB_MACHINE_URL = "https://github.com/psobot/wub-machine"
 private const val REDDIT_COMMUNITY_URL = "https://www.reddit.com/r/infinitejukebox/"
 private const val DISCORD_SERVER_URL = "https://discord.com/invite/KWN5BfD"
 internal const val GITHUB_PROJECT_URL = "https://github.com/creightonlinza/forever-jukebox-android/"

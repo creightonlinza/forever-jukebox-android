@@ -8,7 +8,7 @@ import org.junit.Test
 class AppLayoutTest {
 
     @Test
-    fun twoPaneNavBarLeavesOutJukeboxOnly() {
+    fun twoPaneNavBarLeavesOutListenOnly() {
         assertEquals(listOf(TabId.Input, TabId.Faq), navBarTabs(AppMode.Local, twoPane = true))
         assertEquals(tabsForMode(AppMode.Local), navBarTabs(AppMode.Local, twoPane = false))
         assertEquals(tabsForMode(AppMode.Server) - TabId.Play, navBarTabs(AppMode.Server, twoPane = true))

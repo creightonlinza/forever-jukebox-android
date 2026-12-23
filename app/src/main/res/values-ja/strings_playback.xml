@@ -14,7 +14,7 @@
     <string name="play_report_title">曲を報告</string>
     <string name="play_share_link">Forever Jukeboxのリンクを共有</string>
     <string name="play_favorites_maximum">お気に入りの上限（%1$d件）に達しました。</string>
-    <string name="play_favorite_tuning_updated">お気に入りの調整を更新しました</string>
+    <string name="play_favorite_tuning_updated">お気に入りを更新しました</string>
     <string name="play_favorites_added">お気に入りに追加しました</string>
     <string name="play_export_saved">Musicフォルダに%1$sとして保存しました</string>
     <string name="play_status_no_track">曲が選択されていません。</string>

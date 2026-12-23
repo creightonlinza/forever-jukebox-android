@@ -22,7 +22,7 @@
     <string name="play_share_link">Share Forever Jukebox link</string>
     <!-- %1$d: the largest number of favorites a user can save. -->
     <string name="play_favorites_maximum">Maximum favorites reached (%1$d).</string>
-    <string name="play_favorite_tuning_updated">Favorite tuning updated</string>
+    <string name="play_favorite_tuning_updated">Favorite updated</string>
     <string name="play_favorites_added">Added to Favorites</string>
     <!-- %1$s: the file name of the exported audio. -->
     <string name="play_export_saved">Saved to Music as %1$s</string>

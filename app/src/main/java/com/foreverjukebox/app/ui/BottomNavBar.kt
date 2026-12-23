@@ -69,7 +69,7 @@ fun BottomNavBar(state: UiState, onTabSelected: (TabId) -> Unit, twoPane: Boolea
     }
 }
 
-// Two-pane mode shows the Jukebox in its own pane, so the bar leaves it out.
+// Two-pane mode shows the Listen screen in its own pane, so the bar leaves it out.
 internal fun navBarTabs(mode: AppMode?, twoPane: Boolean): List<TabId> =
     if (twoPane) tabsForMode(mode) - TabId.Play else tabsForMode(mode)
 
@@ -78,7 +78,7 @@ internal fun navLabelForTab(tabId: TabId): Int {
     return when (tabId) {
         TabId.Input, TabId.Top -> R.string.navigation_home
         TabId.Search -> R.string.common_search
-        TabId.Play -> R.string.playback_jukebox
+        TabId.Play -> R.string.navigation_listen
         TabId.Faq -> R.string.common_faq
     }
 }

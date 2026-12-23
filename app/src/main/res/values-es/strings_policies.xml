@@ -50,7 +50,7 @@
     <string name="favorites_base_url_required">La URL base de la API es obligatoria.</string>
     <string name="favorites_synced">Favoritos sincronizados.</string>
     <string name="favorites_add">Añadir a favoritos</string>
-    <string name="favorites_update_saved_tuning">Actualizar ajuste guardado</string>
+    <string name="favorites_update_saved_tuning">Actualizar favorito</string>
     <string name="favorites_remove">Quitar favorito</string>
     <string name="upload_unsupported_type">Tipo de archivo no compatible. Permitidos: %1$s.</string>
     <string name="upload_file_too_large">Este archivo es demasiado grande para este servidor.</string>
