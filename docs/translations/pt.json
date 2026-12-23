@@ -811,7 +811,7 @@
    "src": "a"
   },
   "main/strings_faq.xml#faq_playlists_wub_machine": {
-   "t": "O Wub Machine passa para a próxima faixa quando o remix termina, a menos que a opção “%1$s” esteja ativada.",
+   "t": "A Wub Machine passa para a próxima faixa quando o remix termina, a menos que a opção “%1$s” esteja ativada.",
    "src": "b"
   },
   "main/strings_faq.xml#faq_playlists_autocanonizer": {
@@ -893,7 +893,7 @@
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_licenses_credits": {
-   "t": "O Forever Jukebox é uma reconstrução do <a href=\"%2$s\">Infinite Jukebox</a> e do <a href=\"%3$s\">Autocanonizer</a>, de Paul Lamere, feita por <a href=\"%1$s\">Creighton Linza</a>. O modo Wub Machine é baseado no <a href=\"%4$s\">Wub Machine</a>, de Peter Sobot.",
+   "t": "O Forever Jukebox é uma reconstrução do <a href=\"%2$s\">Infinite Jukebox</a> e do <a href=\"%3$s\">Autocanonizer</a>, de Paul Lamere, feita por <a href=\"%1$s\">Creighton Linza</a>. O modo Wub Machine é baseado na <a href=\"%4$s\">Wub Machine</a>, de Peter Sobot.",
    "src": "b"
   },
   "main/strings_faq.xml#faq_licenses_intro": {

@@ -31,7 +31,7 @@
     <string name="faq_playlists_add">Carregue uma faixa e depois mantenha outra pressionada para adicioná-la. Uma playlist comporta até %1$d faixas.</string>
     <string name="faq_playlists_manage">Toque no ícone da playlist na tela Ouvir para escolher, reordenar ou remover faixas, ou para limpar a lista.</string>
     <string name="faq_playlists_jukebox">No modo Jukebox, a faixa nunca termina. Toque no botão de próxima faixa para avançar.</string>
-    <string name="faq_playlists_wub_machine">O Wub Machine passa para a próxima faixa quando o remix termina, a menos que a opção “%1$s” esteja ativada.</string>
+    <string name="faq_playlists_wub_machine">A Wub Machine passa para a próxima faixa quando o remix termina, a menos que a opção “%1$s” esteja ativada.</string>
     <string name="faq_playlists_autocanonizer">O Autocanonizer repete a faixa, a menos que a opção “%1$s” esteja ativada.</string>
     <string name="faq_playlists_saved">As playlists são salvas automaticamente.</string>
     <string name="faq_favorites_title">Como funcionam os Favoritos?</string>
@@ -51,7 +51,7 @@
     <string name="faq_server_offline">As faixas do servidor que você já carregou ficam salvas neste dispositivo e podem tocar sem conexão. Limpar o cache remove essas faixas.</string>
     <string name="faq_server_switch">Para trocar, abra as Configurações e mude a opção %1$s.</string>
     <string name="faq_licenses_title">Código aberto e licenças</string>
-    <string name="faq_licenses_credits">O Forever Jukebox é uma reconstrução do &lt;a href=\"%2$s\">Infinite Jukebox&lt;/a> e do &lt;a href=\"%3$s\">Autocanonizer&lt;/a>, de Paul Lamere, feita por &lt;a href=\"%1$s\">Creighton Linza&lt;/a>. O modo Wub Machine é baseado no &lt;a href=\"%4$s\">Wub Machine&lt;/a>, de Peter Sobot.</string>
+    <string name="faq_licenses_credits">O Forever Jukebox é uma reconstrução do &lt;a href=\"%2$s\">Infinite Jukebox&lt;/a> e do &lt;a href=\"%3$s\">Autocanonizer&lt;/a>, de Paul Lamere, feita por &lt;a href=\"%1$s\">Creighton Linza&lt;/a>. O modo Wub Machine é baseado na &lt;a href=\"%4$s\">Wub Machine&lt;/a>, de Peter Sobot.</string>
     <string name="faq_licenses_intro">O Forever Jukebox é um software livre e de código aberto, licenciado sob a &lt;a href=\"%1$s\">GNU AGPL v3.0&lt;/a>. O código-fonte completo está disponível no &lt;a href=\"%2$s\">GitHub&lt;/a>.</string>
     <string name="faq_licenses_components">Este app usa os seguintes componentes de terceiros:</string>
     <string name="faq_license_essentia">Essentia — análise de áudio no dispositivo (AGPLv3).</string>
