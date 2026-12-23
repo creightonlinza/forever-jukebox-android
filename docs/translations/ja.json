@@ -380,17 +380,16 @@
    "src": "a=b"
   },
   "main/strings_core.xml#export_note": {
-   "t": "現在の調整と削除した分岐を反映してエクスポートします。",
-   "src": "a",
-   "why": "Glossary: tuning = 調整 (チューニング reads as instrument tuning in a music app). Glossary: export = エクスポート (Android Contacts uses エクスポート)."
+   "t": "現在の調整でエクスポートします。",
+   "src": "a=b"
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "現在の調整と削除した分岐を反映してエクスポートします。オーディオモード：%1$s。",
-   "src": "a"
+   "t": "現在の調整でエクスポートします。オーディオモード：%1$s。",
+   "src": "a=b"
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "現在の調整と削除した分岐を反映してエクスポートします。オーディオモード：%1$s（強さ %2$d）。",
-   "src": "a"
+   "t": "現在の調整でエクスポートします。オーディオモード：%1$s（強さ %2$d）。",
+   "src": "a=b"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "読み込み中",
@@ -693,67 +692,215 @@
    "t": "%1$sを折りたたむ",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_what_title": {
-   "t": "これって何？",
-   "src": "a"
-  },
   "main/strings_faq.xml#faq_how_title": {
    "t": "どんな仕組み？",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_source_repo_body": {
-   "t": "ソースコードは<a href=\"%1$s\">forever-jukebox-android</a>リポジトリで公開されています。",
+  "main/strings_faq.xml#faq_how_body": {
+   "t": "アプリが曲を聴き取り、ビートの位置を調べます。再生中は、あるビートから音の似た別のビートへジャンプすることがあり、音楽が途切れず続きます。ビジュアライザーには、ジャンプできる経路（分岐）が線で表示されます。ビートをタップすると、そこから再生できます。",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_how_analysis": {
+   "t": "似たビートを見つけるために、解析エンジンが音色、音の高さ、音量、長さ、小節内の位置を比べます。初代Infinite Jukeboxで使われていたEcho Nestの解析に近い結果を出します。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_how_classic": {
+   "t": "Classic表示では、ビートの色は音色によって決まります。再生された回数が多いビートほど、タイルが大きくなります。",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_modes_title": {
+   "t": "どんな再生モードがある？",
+   "src": "qa-fix",
+   "why": "Matches the title どんな仕組み？."
+  },
+  "main/strings_faq.xml#faq_modes_jukebox": {
+   "t": "%1$s：音の似たビートの間をジャンプしながら、いつまでも再生します。",
    "src": "b"
+  },
+  "main/strings_faq.xml#faq_modes_autocanonizer": {
+   "t": "%1$s：同じ曲どうしを重ねて、カノンとして再生します。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_modes_wub_machine": {
+   "t": "%1$s：曲をダブステップのリミックスに変えます。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_switch": {
+   "t": "モードを切り替えるには、「聴く」画面の左上にあるメニューを開きます。",
+   "src": "a=b"
   },
   "main/strings_faq.xml#faq_tune_title": {
    "t": "Jukeboxを調整するには？",
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_tune_open": {
-   "t": "「調整」ボタンをタップすると調整パネルが開きます。",
-   "src": "a"
+   "t": "Jukeboxモードで「%1$s」ボタンをタップすると、調整パネルが開きます。",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_tune_lower_threshold": {
-   "t": "しきい値を下げると音のつながりが自然になり、上げると分岐が増えます。",
-   "src": "a"
+  "main/strings_faq.xml#faq_tune_threshold": {
+   "t": "%1$s：低くすると特によく似たビートだけが残り、高くするとジャンプの候補が増えます。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_min_jump": {
+   "t": "%1$s：大きくすると、短いジャンプが除外されます。",
+   "src": "b"
   },
   "main/strings_faq.xml#faq_tune_probability": {
-   "t": "分岐確率の最小値/最大値と上昇速度を調整して、ジャンプの頻度を変えられます。",
+   "t": "%1$sと%2$s：ジャンプの頻度を決めます。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_only_reverse": {
+   "t": "%1$s：曲の前のほうへ戻るジャンプだけになります。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_remove_sequential": {
+   "t": "%1$s：連続するビートが同じ距離をジャンプする場合、最初のジャンプだけを残します。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_highlight_anchor": {
+   "t": "%1$s：必ず実行されるジャンプに印を付けます。このジャンプがあるため、曲は終わりません。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_highlight_upcoming": {
+   "t": "%1$s：次のジャンプを、実行される前に光らせます。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_reset": {
+   "t": "「%1$s」をタップすると、デフォルトの調整に戻ります。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_title": {
+   "t": "オーディオモードとは？",
    "src": "a"
   },
-  "main/strings_faq.xml#faq_tune_branch_types": {
-   "t": "チェックボックスで特定の種類の分岐を許可または制限できます。",
+  "main/strings_faq.xml#faq_audio_modes_open": {
+   "t": "オーディオモードは、曲の聞こえ方を変えるエフェクトです。Jukeboxモードで「%1$s」をタップしてから「%2$s」をタップします。",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_audio_modes_nightcore": {
+   "t": "Nightcore：速く、高い音になります。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_slow": {
+   "t": "DaycoreとVaporwave：遅く、低い音になります。最も遅いのはVaporwaveです。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_eight_d": {
+   "t": "8D Audio：音が自分の周りを動きます。ヘッドホンやイヤホンで聴いてください。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_tone": {
+   "t": "8-Bit、Lofi、Underwater、Cathedral：曲の音の質感が変わります。",
    "src": "a"
+  },
+  "main/strings_faq.xml#faq_audio_modes_beat": {
+   "t": "More CowbellとSwing：ビートに合わせて効果がかかります。",
+   "src": "a=b",
+   "flag": "Does 'ビートに合わせて効果がかかります' read well for a cowbell and a swing effect?"
+  },
+  "main/strings_faq.xml#faq_playlists_title": {
+   "t": "プレイリストの使い方は？",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_add": {
+   "t": "曲を読み込んでから別の曲を長押しすると、プレイリストに追加できます。プレイリストには最大%1$d曲まで入ります。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_manage": {
+   "t": "「聴く」画面のプレイリストアイコンをタップすると、曲の選択、並べ替え、削除、クリアができます。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_jukebox": {
+   "t": "Jukeboxモードでは曲が終わりません。次の曲に進むには、「次へ」ボタンをタップします。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_wub_machine": {
+   "t": "Wub Machineでは、「%1$s」がオンでない限り、リミックスが終わると次の曲に進みます。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_autocanonizer": {
+   "t": "Autocanonizerでは、「%1$s」がオンでない限り、同じ曲を繰り返します。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_saved": {
+   "t": "プレイリストは自動的に保存されます。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_title": {
+   "t": "お気に入りの使い方は？",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_star": {
+   "t": "サーバーモードで曲の星をタップすると、曲が再生モードや調整と一緒にお気に入りに保存されます。",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_favorites_changed": {
+   "t": "星に点が付いているときは、調整またはモードが変更されています。星をタップすると変更が保存されます。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_remove": {
+   "t": "点が付いていないときに星をタップすると、お気に入りから削除されます。",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_favorites_sync": {
+   "t": "お気に入りはこのデバイスに保存されます。サーバーで同期が許可されていれば、同期コードを使って別のデバイスにコピーできます。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tools_title": {
+   "t": "キャスト、エクスポート、スリープタイマーは使える？",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tools_cast": {
+   "t": "キャスト：「キャスト」ボタンをタップすると、Chromecastで再生できます。Chromecastのメモリには限りがあるため、長い曲はキャストできません。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tools_sleep_timer": {
+   "t": "%1$s：「設定」を開き、タイマーアイコンをタップします。",
+   "src": "b"
   },
   "main/strings_faq.xml#faq_loading_title": {
    "t": "読み込みが遅いのはなぜ？",
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_loading_decode": {
-   "t": "Jukeboxがすぐにジャンプできるよう、曲全体をデコードしてメモリに読み込む必要もあります。解析がキャッシュされていても、長い曲ほど時間がかかります。",
-   "src": "b"
-  },
-  "main/strings_faq.xml#faq_loading_screen_on": {
-   "t": "読み込みが終わるまで、画面をオンにしてアプリを開いたままにしておくのがおすすめです。デバイスがロックされているときやアプリがバックグラウンドにあるときは、読み込みが大幅に遅くなることがあります。",
-   "src": "a"
-  },
-  "main/strings_faq.xml#faq_playlists_title": {
-   "t": "プレイリストの使い方は？",
+   "t": "すぐにジャンプできるように、曲全体をメモリに読み込みます。長い曲ほど時間がかかります。",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_playlists_intro": {
-   "t": "プレイリストを使うと、複数の曲をキューに追加して、再生画面から曲を切り替えられます。",
-   "src": "a",
-   "why": "Listen screen rendered as 再生画面; no screen label Listen exists in the Japanese UI strings."
+  "main/strings_faq.xml#faq_loading_screen_on": {
+   "t": "読み込みが終わるまで、画面をオンにしてアプリを開いたままにしてください。",
+   "src": "a"
   },
-  "main/strings_faq.xml#faq_playlists_manage": {
-   "t": "再生画面のプレイリストアイコンをタップすると、曲の選択、削除、クリアができます。前へ/次へボタンでプレイリスト内を移動でき、プレイリストは自動的に保存されます。",
-   "src": "merged",
-   "why": "Uses クリア, the label of the playlist Clear button."
+  "main/strings_faq.xml#faq_server_title": {
+   "t": "ローカルモードとサーバーモードとは？",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_server_local": {
+   "t": "ローカル：このデバイスにある音声ファイルを再生します。解析もデバイス上で行います。",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_server_server": {
+   "t": "サーバー：Forever Jukeboxサーバーに接続して、曲の検索や人気の曲の表示ができます。サーバーが許可していれば、リンクの追加もできます。サーバーのアドレスが必要です。",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_server_offline": {
+   "t": "一度読み込んだサーバーの曲はこのデバイスに保存され、オフラインでも再生できます。キャッシュを削除すると、保存された曲も消えます。",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_server_switch": {
+   "t": "切り替えるには、「設定」を開いて「%1$s」を変更します。",
+   "src": "b"
   },
   "main/strings_faq.xml#faq_licenses_title": {
    "t": "オープンソースとライセンス",
    "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_licenses_credits": {
+   "t": "Forever Jukeboxは、Paul Lamereの<a href=\"%2$s\">Infinite Jukebox</a>と<a href=\"%3$s\">Autocanonizer</a>を<a href=\"%1$s\">Creighton Linza</a>が作り直したものです。Wub Machineモードは、Peter Sobotの<a href=\"%4$s\">Wub Machine</a>をもとにしています。",
+   "src": "a"
   },
   "main/strings_faq.xml#faq_licenses_intro": {
    "t": "Forever Jukeboxは、<a href=\"%1$s\">GNU AGPL v3.0</a>で提供される無料のオープンソースソフトウェアです。ソースコードの全体は<a href=\"%2$s\">GitHub</a>で公開されています。",
@@ -935,8 +1082,8 @@
    "src": "a"
   },
   "main/strings_playback.xml#play_favorite_tuning_updated": {
-   "t": "お気に入りの調整を更新しました",
-   "src": "a"
+   "t": "お気に入りを更新しました",
+   "src": "own"
   },
   "main/strings_playback.xml#play_favorites_added": {
    "t": "お気に入りに追加しました",
@@ -1218,8 +1365,8 @@
    "src": "a=b"
   },
   "main/strings_policies.xml#favorites_update_saved_tuning": {
-   "t": "保存した調整を更新",
-   "src": "a"
+   "t": "お気に入りを更新",
+   "src": "own"
   },
   "main/strings_policies.xml#favorites_remove": {
    "t": "お気に入りから削除",
@@ -1418,48 +1565,17 @@
    "t": "YouTube、SoundCloud、Bandcampのリンクを共有してください。",
    "src": "a=b"
   },
-  "full/strings_faq_full.xml#faq_what_body": {
-   "t": "Forever Jukeboxは、Paul Lamereの<a href=\"%1$s\">Infinite Jukebox</a>と<a href=\"%2$s\">Autocanonizer</a>をオープンソースで現代によみがえらせたもので、<a href=\"%3$s\">Creighton Linza</a>がゼロから作り直しました。どんな曲からでも、永遠に変化し続けるバージョンを生み出します。",
-   "src": "a"
+  "full/strings_faq_full.xml#faq_tune_saved": {
+   "t": "ローカルモードでは、調整が曲ごとに保存されます。サーバーモードでは、曲をお気に入りに追加すると調整が保存されます。",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_what_full_build": {
-   "t": "フル版では、このデバイスだけでローカルに動作させることも、Forever Jukeboxサーバーに接続して検索やサーバー経由の曲の読み込みを使うこともできます。",
-   "src": "a",
-   "why": "フル版 is the plain word for the full build."
-  },
-  "full/strings_faq_full.xml#faq_how_engine_body": {
-   "t": "音声はForever Jukebox解析エンジンで処理されます。このエンジンはビート、セグメント、関連する特徴を抽出し、Spotifyの旧Echo Nest解析（現在は廃止）に近い結果を出します。これらの特徴をもとに、フロントエンドでビートに同期した再生を行います。プレイヤーはビートごとに、音色、音量、セグメントの長さ、ビートの位置に基づいて、曲の中で音の似た別の位置へジャンプすることがあります。ビジュアライザーは、各ビートからのジャンプ候補の経路を表示します。",
-   "src": "merged",
-   "why": "Approximates rendered as 近い結果を出す; 再現 overclaims and 近似 is technical."
+  "full/strings_faq_full.xml#faq_tools_export": {
+   "t": "エクスポート：どの再生モードでも、曲を音声ファイルとしてMusicフォルダに保存できます。ローカルモードとAndroid 10以降が必要です。",
+   "src": "a=b"
   },
   "full/strings_faq_full.xml#faq_loading_analyze": {
-   "t": "再生する前に、曲をローカルまたはサーバーで解析する必要があります。",
-   "src": "a=b"
-  },
-  "full/strings_faq_full.xml#faq_playlists_add": {
-   "t": "まず曲を読み込み、別の曲を長押しするとプレイリストに追加できます。短くタップした場合は、これまでどおりその曲に切り替えて読み込みを開始します。",
-   "src": "a"
-  },
-  "main/strings_faq.xml#faq_favorites_title": {
-   "t": "お気に入りの使い方は？",
-   "src": "a=b"
-  },
-  "main/strings_faq.xml#faq_favorites_star": {
-   "t": "曲の星アイコンをタップすると、お気に入りに追加または削除でき、このデバイスに保存されます。",
+   "t": "曲を再生する前に、アプリで解析する必要があります。サーバーモードでは、サーバーが解析します。結果は保存されるので、次回の読み込みは速くなります。",
    "src": "b"
-  },
-  "main/strings_faq.xml#faq_favorites_sync": {
-   "t": "サーバーモードでは、サーバーで同期が有効になっていれば、お気に入りの同期メニューの同期コードを使って、デバイス間でお気に入りを同期することもできます。",
-   "src": "a"
-  },
-  "main/strings_faq.xml#faq_favorites_tuning_saved": {
-   "t": "曲をお気に入りに追加すると調整も保存されるので、次に読み込んだときに選んだ値が復元されます。",
-   "src": "merged",
-   "why": "設定 is kept for Settings, so parameters = 値."
-  },
-  "main/strings_faq.xml#faq_favorites_reset_tuning": {
-   "t": "調整パネルの「リセット」で、デフォルトの調整に戻せます（変更を保存するには、もう一度お気に入りに追加する必要があります）。",
-   "src": "a"
   },
   "full/strings_faq_full.xml#faq_license_apache": {
    "t": "Oboe、AndroidX/Jetpack Compose、OkHttp、Coil、kotlinx、Google Cast、Firebaseのクラッシュレポートとアナリティクス（Apache-2.0）。",
@@ -1661,22 +1777,17 @@
    "src": "a=b",
    "why": "MT 'トラック' rejected by glossary (曲)."
   },
-  "play/strings_faq_play.xml#faq_what_body": {
-   "t": "Forever Jukeboxは、Paul Lamereの<a href=\"%1$s\">Infinite Jukebox</a>と<a href=\"%2$s\">Autocanonizer</a>をオープンソースで現代によみがえらせたもので、<a href=\"%3$s\">Creighton Linza</a>がゼロから作り直しました。このビルドはデバイス上でのローカル再生に特化しており、デバイス内の対応する音声ファイルから、永遠に変化し続けるバージョンを生み出します。",
-   "src": "a"
+  "play/strings_faq_play.xml#faq_tune_saved": {
+   "t": "調整は曲ごとに保存されます。",
+   "src": "a=b"
   },
-  "play/strings_faq_play.xml#faq_how_engine_body": {
-   "t": "音声はこのデバイス上で、Forever Jukebox解析エンジンによって処理されます。このエンジンはビート、セグメント、関連する特徴を抽出し、Spotifyの旧Echo Nest解析（現在は廃止）に近い結果を出します。これらの特徴をもとに、ビートに合わせた再生を行います。プレイヤーはビートごとに、音色、音量、セグメントの長さ、ビートの位置に基づいて、曲の中で音の似た別の位置へジャンプすることがあります。ビジュアライザーは、各ビートからのジャンプ候補の経路を表示します。",
-   "src": "merged",
-   "why": "Same wording as the full-build engine text."
+  "play/strings_faq_play.xml#faq_tools_export": {
+   "t": "エクスポート：どの再生モードでも、曲を音声ファイルとしてMusicフォルダに保存できます。Android 10以降が必要です。",
+   "src": "a=b"
   },
   "play/strings_faq_play.xml#faq_loading_analyze": {
-   "t": "再生する前に、このデバイスで曲をローカルに解析する必要があります。",
-   "src": "a"
-  },
-  "play/strings_faq_play.xml#faq_playlists_add": {
-   "t": "まず曲を読み込み、キャッシュ済みの別の曲を長押しするとプレイリストに追加できます。短くタップした場合は、これまでどおりその曲に切り替えて読み込みを開始します。",
-   "src": "a"
+   "t": "曲を再生する前に、アプリで解析する必要があります。結果は保存されるので、次回の読み込みは速くなります。",
+   "src": "b"
   },
   "play/strings_faq_play.xml#faq_license_apache": {
    "t": "Oboe、AndroidX/Jetpack Compose、OkHttp、kotlinx、Google Cast、Firebaseのクラッシュレポートとアナリティクス（Apache-2.0）。",

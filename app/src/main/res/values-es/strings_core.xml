@@ -51,9 +51,9 @@
     <string name="error_native_analysis_unavailable">El análisis local nativo no está disponible.</string>
     <string name="error_local_source_unlinked">Este análisis no está vinculado a un archivo de origen. Usa Añadir audio para volver a vincularlo.</string>
     <string name="error_local_source_missing">El archivo de audio de origen ya no está disponible. Usa Añadir audio para volver a analizarlo.</string>
-    <string name="export_note">Se exporta con el ajuste actual y sin las ramas eliminadas.</string>
-    <string name="export_note_mode">Se exporta con el ajuste actual y sin las ramas eliminadas. Modo de audio: %1$s.</string>
-    <string name="export_note_mode_intensity">Se exporta con el ajuste actual y sin las ramas eliminadas. Modo de audio: %1$s (intensidad %2$d).</string>
+    <string name="export_note">Se exporta con el ajuste actual.</string>
+    <string name="export_note_mode">Se exporta con el ajuste actual. Modo de audio: %1$s.</string>
+    <string name="export_note_mode_intensity">Se exporta con el ajuste actual. Modo de audio: %1$s (intensidad %2$d).</string>
     <string name="notification_loading">Cargando</string>
     <string name="notification_loading_progress">Cargando - %1$d\u00A0%%</string>
     <string name="notification_loading_failed">Error al cargar</string>

@@ -14,7 +14,7 @@
     <string name="play_report_title">Signaler le morceau</string>
     <string name="play_share_link">Partager le lien Forever Jukebox</string>
     <string name="play_favorites_maximum">Nombre maximal de favoris atteint (%1$d).</string>
-    <string name="play_favorite_tuning_updated">Réglages du favori mis à jour</string>
+    <string name="play_favorite_tuning_updated">Favori mis à jour</string>
     <string name="play_favorites_added">Ajouté aux favoris</string>
     <string name="play_export_saved">Enregistré dans le dossier Music sous le nom %1$s</string>
     <string name="play_status_no_track">Aucun morceau sélectionné.</string>

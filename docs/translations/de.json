@@ -388,17 +388,16 @@
    "src": "b"
   },
   "main/strings_core.xml#export_note": {
-   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade.",
-   "src": "web"
+   "t": "Exportiert mit dem aktuellen Tuning.",
+   "src": "a=b"
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s.",
-   "src": "merged",
-   "why": "Web sentence plus the mode suffix."
+   "t": "Exportiert mit dem aktuellen Tuning. Audio-Modus: %1$s.",
+   "src": "a=b"
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s (Intensität %2$d).",
-   "src": "merged"
+   "t": "Exportiert mit dem aktuellen Tuning. Audio-Modus: %1$s (Intensität %2$d).",
+   "src": "a=b"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "Wird geladen",
@@ -706,71 +705,213 @@
    "t": "%1$s einklappen",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_what_title": {
-   "t": "Was ist das?",
-   "src": "web"
-  },
   "main/strings_faq.xml#faq_how_title": {
    "t": "Wie funktioniert das?",
    "src": "web"
   },
-  "main/strings_faq.xml#faq_source_repo_body": {
-   "t": "Den Quellcode findest du im Repository <a href=\"%1$s\">forever-jukebox-android</a>.",
-   "src": "b"
+  "main/strings_faq.xml#faq_how_body": {
+   "t": "Die App hört sich einen Song an und erfasst seine Beats. Während der Song läuft, kann sie von einem Beat zu einem anderen springen, der ähnlich klingt. So läuft die Musik immer weiter. Die Visualisierung zeigt die möglichen Sprünge, die Sprungpfade, als Linien. Tippe auf einen Beat, um den Song ab dort abzuspielen.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_how_analysis": {
+   "t": "Um ähnliche Beats zu finden, vergleicht die Analyse-Engine Klangfarbe, Tonhöhe, Lautstärke, Länge und Position im Takt. Sie bildet annähernd die Echo-Nest-Analyse nach, auf der die ursprüngliche Infinite Jukebox beruhte.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_how_classic": {
+   "t": "In der Ansicht „Classic“ ergibt sich die Farbe eines Beats aus seiner Klangfarbe. Beats, die öfter gespielt wurden, haben größere Kacheln.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_modes_title": {
+   "t": "Welche Wiedergabemodi gibt es?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_jukebox": {
+   "t": "%1$s: springt endlos zwischen ähnlich klingenden Beats.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_modes_autocanonizer": {
+   "t": "%1$s: spielt den Song als Kanon mit sich selbst.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_wub_machine": {
+   "t": "%1$s: macht aus dem Song einen Dubstep-Remix.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_switch": {
+   "t": "Um den Modus zu wechseln, öffne das Menü oben links auf dem Bildschirm „Anhören“.",
+   "src": "a=b"
   },
   "main/strings_faq.xml#faq_tune_title": {
    "t": "Wie kann ich die Jukebox tunen?",
    "src": "web"
   },
   "main/strings_faq.xml#faq_tune_open": {
-   "t": "Tippe auf „Tuning“, um das Tuning-Panel zu öffnen.",
-   "src": "merged",
-   "why": "Web says 'Klicke auf den Tuning-Button'; a phone user taps."
+   "t": "Tippe im Jukebox-Modus auf „%1$s“, um das Tuning-Panel zu öffnen.",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_tune_lower_threshold": {
-   "t": "Senke die Schwelle für einen flüssigeren Klang; erhöhe sie für mehr Sprungpfade.",
+  "main/strings_faq.xml#faq_tune_threshold": {
+   "t": "%1$s: Ein niedrigerer Wert behält nur die ähnlichsten Beats, ein höherer findet mehr Sprünge.",
    "src": "merged"
+  },
+  "main/strings_faq.xml#faq_tune_min_jump": {
+   "t": "%1$s: Erhöhe den Wert, um kurze Sprünge wegzulassen.",
+   "src": "a=b"
   },
   "main/strings_faq.xml#faq_tune_probability": {
-   "t": "Passe die minimale/maximale Sprungpfad-Wahrscheinlichkeit und die Rampengeschwindigkeit an, um zu steuern, wie oft Sprünge auftreten.",
+   "t": "%1$s und %2$s: legen fest, wie oft gesprungen wird.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_only_reverse": {
+   "t": "%1$s: Sprünge führen nur an eine frühere Stelle zurück.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tune_remove_sequential": {
+   "t": "%1$s: Wenn aufeinanderfolgende Beats gleich weit springen, bleibt nur der erste Sprung erhalten.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_highlight_anchor": {
+   "t": "%1$s: markiert den Sprung, der immer ausgeführt wird und dafür sorgt, dass der Song nicht endet.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_highlight_upcoming": {
+   "t": "%1$s: lässt den nächsten Sprung aufleuchten, bevor er passiert.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_reset": {
+   "t": "Tippe auf „%1$s“, um das Standard-Tuning wiederherzustellen.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_title": {
+   "t": "Was sind die Audio-Modi?",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_audio_modes_open": {
+   "t": "Audio-Modi sind Effekte, die den Klang des Songs verändern. Tippe im Jukebox-Modus auf „%1$s“ und dann auf „%2$s“.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_audio_modes_nightcore": {
+   "t": "Nightcore: schneller und höher.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_slow": {
+   "t": "Daycore und Vaporwave: langsamer und tiefer. Vaporwave ist am langsamsten.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_eight_d": {
+   "t": "8D Audio: lässt den Klang um dich herum wandern. Am besten mit Kopfhörern.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_tone": {
+   "t": "8-Bit, Lofi, Underwater und Cathedral: verändern den Klang des Songs.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_beat": {
+   "t": "More Cowbell und Swing: folgen dem Beat.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_title": {
+   "t": "Wie funktionieren Playlists?",
    "src": "web"
   },
-  "main/strings_faq.xml#faq_tune_branch_types": {
-   "t": "Mit den Kontrollkästchen kannst du bestimmte Arten von Sprungpfaden erlauben oder einschränken.",
+  "main/strings_faq.xml#faq_playlists_add": {
+   "t": "Lade einen Song und halte dann einen anderen gedrückt, um ihn hinzuzufügen. Eine Playlist fasst bis zu %1$d Songs.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_playlists_manage": {
+   "t": "Tippe auf dem Bildschirm „Anhören“ auf das Playlist-Symbol, um Songs auszuwählen, umzusortieren oder zu entfernen oder um die Playlist zu leeren.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_jukebox": {
+   "t": "Im Jukebox-Modus endet ein Song nie. Tippe auf die Weiter-Taste, um zum nächsten zu wechseln.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_wub_machine": {
+   "t": "Die Wub Machine wechselt zum nächsten Song, wenn der Remix endet, außer wenn „%1$s“ aktiviert ist.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_autocanonizer": {
+   "t": "Der Autocanonizer wiederholt den Song, außer wenn „%1$s“ aktiviert ist.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_saved": {
+   "t": "Playlists werden automatisch gespeichert.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_title": {
+   "t": "Wie funktionieren Favoriten?",
+   "src": "web"
+  },
+  "main/strings_faq.xml#faq_favorites_star": {
+   "t": "Tippe im Server-Modus auf den Stern eines Songs, um ihn mit Wiedergabemodus und Tuning zu speichern.",
    "src": "merged"
+  },
+  "main/strings_faq.xml#faq_favorites_changed": {
+   "t": "Ein Punkt am Stern bedeutet, dass sich das Tuning oder der Modus geändert hat. Tippe auf den Stern, um die Änderung zu speichern.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_remove": {
+   "t": "Ist kein Punkt zu sehen, entfernst du den Favoriten mit einem Tippen auf den Stern.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_favorites_sync": {
+   "t": "Favoriten werden auf diesem Gerät gespeichert. Wenn der Server die Synchronisierung erlaubt, kannst du sie mit einem Synchronisierungscode auf ein anderes Gerät kopieren.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tools_title": {
+   "t": "Kann ich streamen, exportieren oder einen Sleep-Timer stellen?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tools_cast": {
+   "t": "Streamen: Tippe auf „Streamen“, um den Song auf einem Chromecast abzuspielen. Lange Songs können nicht gestreamt werden, weil der Speicher des Chromecast begrenzt ist.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_tools_sleep_timer": {
+   "t": "%1$s: Öffne die Einstellungen und tippe auf das Timer-Symbol.",
+   "src": "a=b"
   },
   "main/strings_faq.xml#faq_loading_title": {
    "t": "Warum dauert das Laden so lange?",
    "src": "a"
   },
   "main/strings_faq.xml#faq_loading_decode": {
-   "t": "Außerdem muss der ganze Song dekodiert und in den Speicher geladen werden, damit die Jukebox sofort springen kann. Längere Songs brauchen länger, auch wenn die Analyse schon im Cache liegt.",
-   "src": "merged",
-   "why": "Glossary: track = 'Song' (web term)."
+   "t": "Der ganze Song wird in den Speicher geladen, damit Sprünge ohne Verzögerung klappen. Bei längeren Songs dauert das länger.",
+   "src": "a"
   },
   "main/strings_faq.xml#faq_loading_screen_on": {
-   "t": "Am besten lässt du den Bildschirm an und die App geöffnet, bis das Laden abgeschlossen ist. Das Laden kann sich deutlich verlangsamen, wenn das Gerät gesperrt ist oder die App im Hintergrund läuft.",
-   "src": "b"
+   "t": "Lass den Bildschirm an und die App geöffnet, bis das Laden abgeschlossen ist.",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_playlists_title": {
-   "t": "Wie funktionieren Playlists?",
-   "src": "web"
+  "main/strings_faq.xml#faq_server_title": {
+   "t": "Was sind die Modi „Lokal“ und „Server“?",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_playlists_intro": {
-   "t": "Mit Playlists kannst du mehrere Songs einreihen und auf dem Wiedergabebildschirm zwischen ihnen wechseln.",
-   "src": "merged",
-   "why": "'Listen screen' has no translated label in the packet.",
-   "flag": "'Wiedergabebildschirm' stands for the 'Listen' screen; if the app shows a tab name for it, use that name."
+  "main/strings_faq.xml#faq_server_local": {
+   "t": "Lokal: spielt Audiodateien von diesem Gerät ab. Die Analyse läuft auf dem Gerät.",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_playlists_manage": {
-   "t": "Tippe auf dem Wiedergabebildschirm auf das Playlist-Symbol, um Songs auszuwählen, zu entfernen oder die Liste zu leeren. Mit den Zurück- und Vor-Tasten springst du durch die Playlist. Playlists werden automatisch gespeichert.",
-   "src": "qa-fix",
-   "flag": "Same 'Listen screen' question as faq_playlists_intro.",
-   "why": "QA: the text quoted button names „Zurück“ and „Weiter“ that the app does not show; the controls are icons labeled 'Vorheriger Song' / 'Nächster Song'. Source says 'Previous and next controls', unquoted."
+  "main/strings_faq.xml#faq_server_server": {
+   "t": "Server: verbindet sich mit einem Forever-Jukebox-Server, um Songs zu suchen und die meistgespielten Songs zu sehen. Wenn der Server es erlaubt, kannst du auch Links hinzufügen. Für diesen Modus brauchst du eine Serveradresse.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_server_offline": {
+   "t": "Songs vom Server, die du schon geladen hast, werden auf diesem Gerät gespeichert und lassen sich offline abspielen. Wenn du den Cache leerst, werden sie entfernt.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_server_switch": {
+   "t": "Zum Wechseln öffne die Einstellungen und ändere „%1$s“.",
+   "src": "a=b"
   },
   "main/strings_faq.xml#faq_licenses_title": {
    "t": "Open Source & Lizenzen",
    "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_licenses_credits": {
+   "t": "Forever Jukebox ist <a href=\"%1$s\">Creighton Linzas</a> Neuentwicklung von Paul Lameres <a href=\"%2$s\">Infinite Jukebox</a> und <a href=\"%3$s\">Autocanonizer</a>. Der Wub-Machine-Modus basiert auf Peter Sobots <a href=\"%4$s\">Wub Machine</a>.",
+   "src": "a"
   },
   "main/strings_faq.xml#faq_licenses_intro": {
    "t": "Forever Jukebox ist freie Open-Source-Software unter der Lizenz <a href=\"%1$s\">GNU AGPL v3.0</a>. Den vollständigen Quellcode findest du auf <a href=\"%2$s\">GitHub</a>.",
@@ -957,9 +1098,8 @@
    "src": "a=b"
   },
   "main/strings_playback.xml#play_favorite_tuning_updated": {
-   "t": "Tuning des Favoriten aktualisiert",
-   "src": "own",
-   "why": "The tuning saved in the favorite was updated."
+   "t": "Favorit aktualisiert",
+   "src": "web"
   },
   "main/strings_playback.xml#play_favorites_added": {
    "t": "Zu Favoriten hinzugefügt",
@@ -1247,8 +1387,8 @@
    "why": "Pairs with web 'Favorit entfernen'."
   },
   "main/strings_policies.xml#favorites_update_saved_tuning": {
-   "t": "Gespeichertes Tuning aktualisieren",
-   "src": "b"
+   "t": "Favorit aktualisieren",
+   "src": "web"
   },
   "main/strings_policies.xml#favorites_remove": {
    "t": "Favorit entfernen",
@@ -1450,48 +1590,18 @@
    "t": "Teile einen YouTube-, SoundCloud- oder Bandcamp-Link.",
    "src": "b"
   },
-  "full/strings_faq_full.xml#faq_what_body": {
-   "t": "Die Forever Jukebox ist eine Open-Source-Modernisierung von Paul Lameres <a href=\"%1$s\">Infinite Jukebox</a> und <a href=\"%2$s\">Autocanonizer</a> – komplett neu entwickelt von <a href=\"%3$s\">Creighton Linza</a>. Sie generiert eine sich ewig weiterentwickelnde Version jedes Songs.",
-   "src": "web",
-   "why": "Web text with Android link tags; 'Autocanonizer' kept in English per the brief (web says 'Autokanonisierer')."
+  "full/strings_faq_full.xml#faq_tune_saved": {
+   "t": "Im lokalen Modus speichert die App dein Tuning zu jedem Song. Im Server-Modus speicherst du das Tuning, indem du den Song zu den Favoriten hinzufügst.",
+   "src": "a",
+   "flag": "'Im lokalen Modus' inflects the mode label 'Lokal'. Is that clear, or is 'Im Modus „Lokal“' better? Also in faq_tools_export."
   },
-  "main/strings_faq.xml#faq_what_full_build": {
-   "t": "Die Vollversion kann rein lokal auf diesem Gerät laufen oder sich mit einem Forever-Jukebox-Server verbinden, um Songs zu suchen und über den Server zu laden.",
-   "src": "merged"
-  },
-  "full/strings_faq_full.xml#faq_how_engine_body": {
-   "t": "Audio wird von der Forever Jukebox Analysis Engine verarbeitet. Sie bildet die alte (inzwischen eingestellte) Echo-Nest-Analyse von Spotify nach, indem sie Beats, Segmente und verwandte Merkmale extrahiert. Diese Merkmale steuern im Frontend die beatsynchrone Wiedergabe. Bei jedem Beat kann der Player an eine andere, klanglich ähnliche Stelle im Song springen – basierend auf Klangfarbe, Lautstärke, Segmentdauer und Beat-Position. Die Visualisierungen zeigen diese möglichen Sprungpfade für jeden Beat.",
-   "src": "merged"
+  "full/strings_faq_full.xml#faq_tools_export": {
+   "t": "Exportieren: speichert den Song als Audiodatei in deinem Musikordner, in jedem Wiedergabemodus. Erfordert den lokalen Modus und Android 10 oder höher.",
+   "src": "a=b"
   },
   "full/strings_faq_full.xml#faq_loading_analyze": {
-   "t": "Der Song muss lokal oder vom Server analysiert werden, bevor er abgespielt werden kann.",
-   "src": "merged"
-  },
-  "full/strings_faq_full.xml#faq_playlists_add": {
-   "t": "Lade zuerst einen Song und halte dann einen anderen Song gedrückt, um ihn zur Playlist hinzuzufügen. Kurzes Tippen wechselt weiterhin zu diesem Song und startet das Laden.",
-   "src": "merged"
-  },
-  "main/strings_faq.xml#faq_favorites_title": {
-   "t": "Wie funktionieren Favoriten?",
-   "src": "web"
-  },
-  "main/strings_faq.xml#faq_favorites_star": {
-   "t": "Tippe auf das Sternsymbol eines Songs, um ihn als Favorit zu speichern oder zu entfernen. Favoriten werden auf diesem Gerät gespeichert.",
-   "src": "merged",
-   "why": "'clicking' rendered as tapping."
-  },
-  "main/strings_faq.xml#faq_favorites_sync": {
-   "t": "Im Server-Modus lassen sich Favoriten optional mit einem Synchronisierungscode aus dem Menü „Favoriten-Synchronisierung“ geräteübergreifend synchronisieren, wenn der Server die Synchronisierung aktiviert hat.",
-   "src": "merged",
-   "why": "Menu name matches favorites_sync."
-  },
-  "main/strings_faq.xml#faq_favorites_tuning_saved": {
-   "t": "Wenn du einen Song als Favorit speicherst, wird auch sein Tuning gespeichert, sodass beim nächsten Laden deine gewählten Parameter wiederhergestellt werden.",
-   "src": "merged"
-  },
-  "main/strings_faq.xml#faq_favorites_reset_tuning": {
-   "t": "Mit „Zurücksetzen“ im Tuning-Panel stellst du das Standard-Tuning wieder her (um die Änderung zu speichern, musst du den Song erneut als Favorit speichern).",
-   "src": "merged"
+   "t": "Die App muss einen Song analysieren, bevor sie ihn abspielen kann. Im Server-Modus übernimmt das der Server. Das Ergebnis wird gespeichert, daher geht das Laden beim nächsten Mal schneller.",
+   "src": "a=b"
   },
   "full/strings_faq_full.xml#faq_license_apache": {
    "t": "Oboe, AndroidX/Jetpack Compose, OkHttp, Coil, kotlinx, Google Cast sowie Firebase-Absturzberichte und -Analysen (Apache-2.0).",
@@ -1699,22 +1809,17 @@
    "src": "merged",
    "why": "Draft A structure with glossary track = Song (both drafts used 'Titel', which the glossary reserves for the title field). 'im Cache' as in export_analysis_not_cached; web PWA has 'gecachte Songs'."
   },
-  "play/strings_faq_play.xml#faq_what_body": {
-   "t": "Die Forever Jukebox ist eine Open-Source-Modernisierung von Paul Lameres <a href=\"%1$s\">Infinite Jukebox</a> und <a href=\"%2$s\">Autocanonizer</a> – komplett neu entwickelt von <a href=\"%3$s\">Creighton Linza</a>. Diese Version konzentriert sich auf die lokale Wiedergabe auf dem Gerät und erzeugt aus kompatiblen Audiodateien auf deinem Gerät eine sich ewig weiterentwickelnde Version.",
-   "src": "merged",
-   "why": "First sentence as the full-build FAQ (web text)."
+  "play/strings_faq_play.xml#faq_tune_saved": {
+   "t": "Die App speichert dein Tuning zu jedem Song.",
+   "src": "a=b"
   },
-  "play/strings_faq_play.xml#faq_how_engine_body": {
-   "t": "Audio wird auf diesem Gerät von der Forever Jukebox Analysis Engine verarbeitet. Sie bildet die alte (inzwischen eingestellte) Echo-Nest-Analyse von Spotify nach, indem sie Beats, Segmente und verwandte Merkmale extrahiert. Diese Merkmale steuern die beatgenaue Wiedergabe. Bei jedem Beat kann der Player an eine andere, klanglich ähnliche Stelle im Song springen – basierend auf Klangfarbe, Lautstärke, Segmentdauer und Beat-Position. Die Visualisierungen zeigen diese möglichen Sprungpfade für jeden Beat.",
-   "src": "merged"
+  "play/strings_faq_play.xml#faq_tools_export": {
+   "t": "Exportieren: speichert den Song als Audiodatei in deinem Musikordner, in jedem Wiedergabemodus. Erfordert Android 10 oder höher.",
+   "src": "a=b"
   },
   "play/strings_faq_play.xml#faq_loading_analyze": {
-   "t": "Der Song muss lokal auf diesem Gerät analysiert werden, bevor er abgespielt werden kann.",
-   "src": "merged"
-  },
-  "play/strings_faq_play.xml#faq_playlists_add": {
-   "t": "Lade zuerst einen Song und halte dann einen anderen Song aus dem Cache gedrückt, um ihn zur Playlist hinzuzufügen. Kurzes Tippen wechselt weiterhin zu diesem Song und startet das Laden.",
-   "src": "merged"
+   "t": "Die App muss einen Song analysieren, bevor sie ihn abspielen kann. Das Ergebnis wird gespeichert, daher geht das Laden beim nächsten Mal schneller.",
+   "src": "a=b"
   },
   "play/strings_faq_play.xml#faq_license_apache": {
    "t": "Oboe, AndroidX/Jetpack Compose, OkHttp, kotlinx, Google Cast sowie Firebase-Absturzberichte und -Analysen (Apache-2.0).",

@@ -373,16 +373,16 @@
    "src": "a"
   },
   "main/strings_core.xml#export_note": {
-   "t": "L'export tient compte des réglages actuels et des branches supprimées.",
-   "src": "a"
+   "t": "L'export utilise les réglages actuels.",
+   "src": "a=b"
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "L'export tient compte des réglages actuels et des branches supprimées. Mode audio : %1$s.",
-   "src": "a"
+   "t": "L'export utilise les réglages actuels. Mode audio : %1$s.",
+   "src": "a=b"
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "L'export tient compte des réglages actuels et des branches supprimées. Mode audio : %1$s (intensité %2$d).",
-   "src": "a"
+   "t": "L'export utilise les réglages actuels. Mode audio : %1$s (intensité %2$d).",
+   "src": "a=b"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "Chargement",
@@ -678,17 +678,42 @@
    "t": "Réduire %1$s",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_what_title": {
-   "t": "Kézako ?",
-   "src": "a",
-   "why": "Playful colloquial match for the joke title."
-  },
   "main/strings_faq.xml#faq_how_title": {
    "t": "Comment ça marche ?",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_source_repo_body": {
-   "t": "Le code source est disponible dans le dépôt <a href=\"%1$s\">forever-jukebox-android</a>.",
+  "main/strings_faq.xml#faq_how_body": {
+   "t": "L'appli écoute un morceau et en repère les temps (beats). Pendant la lecture, elle peut sauter d'un temps à un autre au son similaire, et la musique continue sans s'arrêter. La visualisation représente les sauts possibles, appelés branches, par des lignes. Appuie sur un temps pour lancer la lecture à partir de là.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_how_analysis": {
+   "t": "Pour trouver des temps similaires, le moteur d'analyse compare le timbre, la hauteur, le volume, la durée et la position dans la mesure. Il reproduit approximativement l'analyse Echo Nest sur laquelle reposait l'Infinite Jukebox d'origine.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_how_classic": {
+   "t": "Dans la vue Classic, la couleur d'un temps dépend de son timbre. Les temps les plus joués ont une case plus grande.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_modes_title": {
+   "t": "Quels sont les modes de lecture ?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_jukebox": {
+   "t": "%1$s : saute sans fin entre des temps qui se ressemblent.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_autocanonizer": {
+   "t": "%1$s : joue le morceau en canon avec lui-même.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_wub_machine": {
+   "t": "%1$s : transforme le morceau en remix dubstep.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_switch": {
+   "t": "Pour changer de mode, ouvre le menu en haut à gauche de l'écran « Écouter ».",
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_tune_title": {
@@ -696,49 +721,171 @@
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_tune_open": {
-   "t": "Appuie sur le bouton « Régler » pour ouvrir le panneau de réglages.",
-   "src": "a"
+   "t": "En mode Jukebox, appuie sur le bouton « %1$s » pour ouvrir le panneau de réglages.",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_tune_lower_threshold": {
-   "t": "Baisse le seuil pour une meilleure continuité audio ; augmente-le pour avoir plus de branches.",
+  "main/strings_faq.xml#faq_tune_threshold": {
+   "t": "%1$s : une valeur plus basse ne garde que les temps les plus similaires ; une valeur plus haute trouve plus de sauts.",
+   "src": "qa-fix",
+   "why": "'proches' reads as near in time."
+  },
+  "main/strings_faq.xml#faq_tune_min_jump": {
+   "t": "%1$s : augmente la valeur pour écarter les sauts courts.",
    "src": "a"
   },
   "main/strings_faq.xml#faq_tune_probability": {
-   "t": "Ajuste les valeurs min./max. de probabilité de branche et la vitesse de montée pour régler la fréquence des sauts.",
+   "t": "%1$s et %2$s : règlent la fréquence des sauts.",
    "src": "a"
   },
-  "main/strings_faq.xml#faq_tune_branch_types": {
-   "t": "Utilise les cases à cocher pour autoriser ou restreindre certains types de branches.",
-   "src": "b",
-   "why": "\"restreindre\" is closer to \"restrict\"."
+  "main/strings_faq.xml#faq_tune_only_reverse": {
+   "t": "%1$s : les sauts reviennent uniquement à un point antérieur.",
+   "src": "own",
+   "why": "Both drafts said 'toujours' (always); the switch allows only backward jumps."
+  },
+  "main/strings_faq.xml#faq_tune_remove_sequential": {
+   "t": "%1$s : quand des temps qui se suivent sautent de la même distance, seul le premier saut est conservé.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_tune_highlight_anchor": {
+   "t": "%1$s : signale le saut qui est toujours effectué et qui empêche le morceau de se terminer.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_highlight_upcoming": {
+   "t": "%1$s : illumine le prochain saut avant qu'il ait lieu.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_reset": {
+   "t": "Appuie sur « %1$s » pour rétablir les réglages par défaut.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_audio_modes_title": {
+   "t": "Que sont les modes audio ?",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_open": {
+   "t": "Les modes audio sont des effets qui changent le son du morceau. En mode Jukebox, appuie sur « %1$s », puis sur « %2$s ».",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_audio_modes_nightcore": {
+   "t": "Nightcore : plus rapide et plus aigu.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_slow": {
+   "t": "Daycore et Vaporwave : plus lents et plus graves. Vaporwave est le plus lent.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_eight_d": {
+   "t": "8D Audio : déplace le son autour de toi. Utilise un casque ou des écouteurs.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_audio_modes_tone": {
+   "t": "8-Bit, Lofi, Underwater et Cathedral : changent le son du morceau.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_beat": {
+   "t": "More Cowbell et Swing : suivent le rythme.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_title": {
+   "t": "Comment fonctionnent les playlists ?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_add": {
+   "t": "Charge un morceau, puis appuie de manière prolongée sur un autre pour l'ajouter. Une playlist peut contenir jusqu'à %1$d morceaux.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_manage": {
+   "t": "Appuie sur l'icône de playlist de l'écran « Écouter » pour choisir, réorganiser ou retirer des morceaux, ou pour vider la playlist.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_jukebox": {
+   "t": "En mode Jukebox, un morceau ne se termine jamais. Appuie sur le bouton Suivant pour passer à un autre.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_wub_machine": {
+   "t": "Wub Machine passe au morceau suivant à la fin du remix, sauf si l'option « %1$s » est activée.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_autocanonizer": {
+   "t": "Autocanonizer répète le morceau, sauf si l'option « %1$s » est activée.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_saved": {
+   "t": "Les playlists sont enregistrées automatiquement.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_title": {
+   "t": "Comment fonctionnent les favoris ?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_star": {
+   "t": "En mode serveur, appuie sur l'étoile d'un morceau pour l'enregistrer avec son mode de lecture et ses réglages.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_favorites_changed": {
+   "t": "Un point sur l'étoile indique que les réglages ou le mode ont changé. Appuie sur l'étoile pour enregistrer la modification.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_remove": {
+   "t": "S'il n'y a pas de point, appuyer sur l'étoile retire le morceau des favoris.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_sync": {
+   "t": "Les favoris sont stockés sur cet appareil. Si le serveur autorise la synchronisation, utilise un code de synchronisation pour les copier sur un autre appareil.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tools_title": {
+   "t": "Peut-on caster, exporter ou programmer un minuteur de veille ?",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tools_cast": {
+   "t": "Caster : appuie sur le bouton « Caster » pour écouter sur un Chromecast. Les morceaux longs ne peuvent pas être castés, car la mémoire du Chromecast est limitée.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tools_sleep_timer": {
+   "t": "%1$s : ouvre les Paramètres et appuie sur l'icône du minuteur.",
+   "src": "merged"
   },
   "main/strings_faq.xml#faq_loading_title": {
    "t": "Pourquoi le chargement est-il si lent ?",
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_loading_decode": {
-   "t": "Le morceau entier doit aussi être décodé et chargé en mémoire pour que le Jukebox puisse sauter instantanément. Les morceaux longs prennent plus de temps, même quand l'analyse est en cache.",
-   "src": "a"
+   "t": "Le morceau entier est chargé en mémoire pour que les sauts soient instantanés. Plus un morceau est long, plus le chargement prend du temps.",
+   "src": "b"
   },
   "main/strings_faq.xml#faq_loading_screen_on": {
-   "t": "Pour de meilleurs résultats, garde l'écran allumé et l'appli ouverte jusqu'à la fin du chargement. Le chargement peut ralentir considérablement quand l'appareil est verrouillé ou que l'appli est en arrière-plan.",
-   "src": "a"
-  },
-  "main/strings_faq.xml#faq_playlists_title": {
-   "t": "Comment fonctionnent les playlists ?",
+   "t": "Garde l'écran allumé et l'appli ouverte jusqu'à la fin du chargement.",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_playlists_intro": {
-   "t": "Les playlists te permettent de mettre plusieurs morceaux en file d'attente et de passer de l'un à l'autre depuis l'écran d'écoute.",
-   "src": "a"
+  "main/strings_faq.xml#faq_server_title": {
+   "t": "À quoi correspondent les modes Local et Serveur ?",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_playlists_manage": {
-   "t": "Appuie sur l'icône de playlist sur l'écran d'écoute pour choisir ou retirer des morceaux, ou vider la playlist. Les commandes Précédent et Suivant parcourent la playlist, et les playlists sont enregistrées automatiquement.",
-   "src": "merged",
-   "why": "\"Clear\" empties the playlist (button \"Vider\"); \"effacer des morceaux\" was wrong."
+  "main/strings_faq.xml#faq_server_local": {
+   "t": "Local : lit les fichiers audio de cet appareil. L'analyse se fait sur l'appareil.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_server_server": {
+   "t": "Serveur : se connecte à un serveur Forever Jukebox pour rechercher des morceaux et voir les plus écoutés. Tu peux aussi ajouter des liens si le serveur l'autorise. Il faut indiquer l'adresse d'un serveur.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_server_offline": {
+   "t": "Les morceaux du serveur que tu as déjà chargés sont enregistrés sur cet appareil et peuvent être lus hors connexion. Vider le cache les supprime.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_server_switch": {
+   "t": "Pour changer de mode, ouvre les Paramètres et modifie « %1$s ».",
+   "src": "b"
   },
   "main/strings_faq.xml#faq_licenses_title": {
    "t": "Open source et licences",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_licenses_credits": {
+   "t": "Forever Jukebox est une reconstruction, par <a href=\"%1$s\">Creighton Linza</a>, de l'<a href=\"%2$s\">Infinite Jukebox</a> et de l'<a href=\"%3$s\">Autocanonizer</a> de Paul Lamere. Le mode Wub Machine est basé sur la <a href=\"%4$s\">Wub Machine</a> de Peter Sobot.",
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_licenses_intro": {
@@ -917,8 +1064,8 @@
    "src": "a=b"
   },
   "main/strings_playback.xml#play_favorite_tuning_updated": {
-   "t": "Réglages du favori mis à jour",
-   "src": "a"
+   "t": "Favori mis à jour",
+   "src": "own"
   },
   "main/strings_playback.xml#play_favorites_added": {
    "t": "Ajouté aux favoris",
@@ -1203,10 +1350,8 @@
    "src": "a=b"
   },
   "main/strings_policies.xml#favorites_update_saved_tuning": {
-   "t": "Mettre à jour les réglages",
-   "src": "own",
-   "why": "Button; \"enregistrés\" dropped for length (context is the favorite).",
-   "flag": "Is the shorter label clear enough in the favorite menu?"
+   "t": "Mettre à jour le favori",
+   "src": "own"
   },
   "main/strings_policies.xml#favorites_remove": {
    "t": "Retirer des favoris",
@@ -1404,45 +1549,16 @@
    "t": "Partage un lien YouTube, SoundCloud ou Bandcamp.",
    "src": "a=b"
   },
-  "full/strings_faq_full.xml#faq_what_body": {
-   "t": "Forever Jukebox est une modernisation open source de l'<a href=\"%1$s\">Infinite Jukebox</a> et de l'<a href=\"%2$s\">Autocanonizer</a> de Paul Lamere, entièrement reconstruite par <a href=\"%3$s\">Creighton Linza</a>. Il génère une version en constante évolution de n'importe quel morceau.",
-   "src": "a"
+  "full/strings_faq_full.xml#faq_tune_saved": {
+   "t": "En mode local, l'appli enregistre tes réglages avec chaque morceau. En mode serveur, ajoute le morceau aux favoris pour enregistrer ses réglages.",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_what_full_build": {
-   "t": "La version complète peut fonctionner uniquement en local sur cet appareil ou se connecter à un serveur Forever Jukebox pour la recherche et le chargement de morceaux via le serveur.",
-   "src": "a"
-  },
-  "full/strings_faq_full.xml#faq_how_engine_body": {
-   "t": "L'audio est traité par le moteur d'analyse Forever Jukebox, qui reproduit approximativement l'ancienne analyse Echo Nest de Spotify (désormais obsolète) en extrayant les temps, les segments et d'autres caractéristiques associées. Ces caractéristiques pilotent une lecture synchronisée sur les temps dans l'interface. À chaque temps, le lecteur peut sauter vers un autre point du morceau au son similaire, selon le timbre, l'intensité sonore, la durée des segments et la position du temps. Les visualisations représentent ces chemins de saut possibles pour chaque temps.",
-   "src": "a"
+  "full/strings_faq_full.xml#faq_tools_export": {
+   "t": "Exporter : enregistre le morceau dans ton dossier Music sous forme de fichier audio, quel que soit le mode de lecture. Nécessite le mode local et Android 10 ou version ultérieure.",
+   "src": "a=b"
   },
   "full/strings_faq_full.xml#faq_loading_analyze": {
-   "t": "Le morceau doit être analysé en local ou par le serveur avant de pouvoir être lu.",
-   "src": "a=b"
-  },
-  "full/strings_faq_full.xml#faq_playlists_add": {
-   "t": "Charge d'abord un morceau, puis appuie de manière prolongée sur un autre morceau pour l'ajouter à la playlist. Un appui court remplace toujours le morceau en cours et lance son chargement.",
-   "src": "a"
-  },
-  "main/strings_faq.xml#faq_favorites_title": {
-   "t": "Comment fonctionnent les favoris ?",
-   "src": "a=b"
-  },
-  "main/strings_faq.xml#faq_favorites_star": {
-   "t": "Pour ajouter ou retirer un favori, appuie sur l'icône en forme d'étoile d'un morceau. Les favoris sont stockés sur cet appareil.",
-   "src": "a"
-  },
-  "main/strings_faq.xml#faq_favorites_sync": {
-   "t": "En mode serveur, si le serveur active la synchronisation, tu peux synchroniser tes favoris entre appareils avec un code de synchronisation depuis le menu de synchronisation des favoris.",
-   "src": "a"
-  },
-  "main/strings_faq.xml#faq_favorites_tuning_saved": {
-   "t": "Quand tu ajoutes un morceau aux favoris, ses réglages sont aussi enregistrés : les prochains chargements restaurent les réglages que tu as choisis.",
-   "src": "qa-fix",
-   "why": "Glossary: tuning = réglages; 'paramètres' is reserved for system Settings (Paramètres) and made the restored values read as app settings."
-  },
-  "main/strings_faq.xml#faq_favorites_reset_tuning": {
-   "t": "Utilise « Réinitialiser » dans le panneau de réglages pour restaurer les réglages par défaut (ajoute à nouveau le morceau aux favoris pour enregistrer les modifications).",
+   "t": "L'appli doit analyser un morceau avant de pouvoir le lire. En mode serveur, c'est le serveur qui s'en charge. Le résultat est enregistré, donc le prochain chargement est plus rapide.",
    "src": "a"
   },
   "full/strings_faq_full.xml#faq_license_apache": {
@@ -1644,20 +1760,16 @@
    "src": "merged",
    "why": "A=B with glossary track = morceau (drafts used 'titres', which collides with the 'Titre' field). 'être lu' as in faq_loading_analyze. MT 'Hors ligne' rejected for Android FR 'Hors connexion'."
   },
-  "play/strings_faq_play.xml#faq_what_body": {
-   "t": "Forever Jukebox est une modernisation open source de l'<a href=\"%1$s\">Infinite Jukebox</a> et de l'<a href=\"%2$s\">Autocanonizer</a> de Paul Lamere, entièrement reconstruite par <a href=\"%3$s\">Creighton Linza</a>. Cette édition privilégie la lecture locale, sur l'appareil, et génère une version en constante évolution des fichiers audio compatibles présents sur ton appareil.",
-   "src": "a"
-  },
-  "play/strings_faq_play.xml#faq_how_engine_body": {
-   "t": "L'audio est traité sur cet appareil par le moteur d'analyse Forever Jukebox, qui reproduit approximativement l'ancienne analyse Echo Nest de Spotify (désormais obsolète) en extrayant les temps, les segments et d'autres caractéristiques associées. Ces caractéristiques pilotent une lecture calée sur les temps. À chaque temps, le lecteur peut sauter vers un autre point du morceau au son similaire, selon le timbre, l'intensité sonore, la durée des segments et la position du temps. Les visualisations représentent ces chemins de saut possibles pour chaque temps.",
-   "src": "a"
-  },
-  "play/strings_faq_play.xml#faq_loading_analyze": {
-   "t": "Le morceau doit être analysé en local sur cet appareil avant de pouvoir être lu.",
+  "play/strings_faq_play.xml#faq_tune_saved": {
+   "t": "L'appli enregistre tes réglages avec chaque morceau.",
    "src": "a=b"
   },
-  "play/strings_faq_play.xml#faq_playlists_add": {
-   "t": "Charge d'abord un morceau, puis appuie de manière prolongée sur un autre morceau en cache pour l'ajouter à la playlist. Un appui court remplace toujours le morceau en cours et lance son chargement.",
+  "play/strings_faq_play.xml#faq_tools_export": {
+   "t": "Exporter : enregistre le morceau dans ton dossier Music sous forme de fichier audio, quel que soit le mode de lecture. Nécessite Android 10 ou version ultérieure.",
+   "src": "a=b"
+  },
+  "play/strings_faq_play.xml#faq_loading_analyze": {
+   "t": "L'appli doit analyser un morceau avant de pouvoir le lire. Le résultat est enregistré, donc le prochain chargement est plus rapide.",
    "src": "a"
   },
   "play/strings_faq_play.xml#faq_license_apache": {

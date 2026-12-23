@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Text with a link holds an HTML <a> tag rendered by AnnotatedString.fromHtml; each %n$s is a link URL. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="faq_link_reddit" translatable="false">Reddit</string>
     <string name="faq_link_discord" translatable="false">Discord</string>
     <string name="faq_link_github" translatable="false">GitHub</string>
@@ -9,34 +9,77 @@
     <!-- %1$s: the FAQ section title. Screen reader label for the button that closes the section. -->
     <string name="faq_collapse_section">Collapse %1$s</string>
 
-    <string name="faq_what_title">What the what?</string>
-    <string name="faq_what_full_build">The full build can run local-only on this device or connect to a Forever Jukebox server for search and server-backed track loading.</string>
-
     <string name="faq_how_title">How does it work?</string>
-    <!-- forever-jukebox-android is the repository name; keep it as written. -->
-    <string name="faq_source_repo_body">The source code is available in the &lt;a href=\"%1$s\">forever-jukebox-android&lt;/a> repository.</string>
+    <string name="faq_how_body">The app listens to a song and maps out its beats. As the song plays, it can jump from one beat to another that sounds similar, so the music keeps going. The visualization draws the possible jumps, called branches, as lines. Tap a beat to play from there.</string>
+    <string name="faq_how_analysis">To find similar beats, the analysis engine compares timbre, pitch, loudness, length and position in the bar. It approximates the Echo Nest analysis that powered the original Infinite Jukebox.</string>
+    <!-- Classic is the name of a visualization; it stays in English. -->
+    <string name="faq_how_classic">In the Classic view, a beat\'s color comes from its timbre. Beats that have played more have larger tiles.</string>
 
+    <!-- In this section, %1$s is the name of the playback mode. -->
+    <string name="faq_modes_title">What are the playback modes?</string>
+    <string name="faq_modes_jukebox">%1$s: jumps between beats that sound alike, forever.</string>
+    <string name="faq_modes_autocanonizer">%1$s: plays the song against itself as a canon.</string>
+    <string name="faq_modes_wub_machine">%1$s: turns the song into a dubstep remix.</string>
+    <string name="faq_modes_switch">To switch modes, open the menu at the top left of the Listen screen.</string>
+
+    <!-- In this section, %1$s and %2$s are the labels of the buttons, sliders and switches that the text describes. -->
     <string name="faq_tune_title">How can I tune the Jukebox?</string>
-    <string name="faq_tune_open">Click the Tune button to open the tuning panel.</string>
-    <string name="faq_tune_lower_threshold">Lower the threshold for higher audio continuity; raise it for more branches.</string>
-    <string name="faq_tune_probability">Adjust branch probability min/max and ramp speed to shape how often jumps happen.</string>
-    <string name="faq_tune_branch_types">Use the checkboxes to allow or restrict certain branch types.</string>
+    <string name="faq_tune_open">In Jukebox mode, tap the %1$s button to open the tuning panel.</string>
+    <string name="faq_tune_threshold">%1$s: lower keeps only the closest matches; higher finds more jumps.</string>
+    <string name="faq_tune_min_jump">%1$s: raise it to leave out short jumps.</string>
+    <string name="faq_tune_probability">%1$s and %2$s: set how often jumps happen.</string>
+    <string name="faq_tune_only_reverse">%1$s: jumps only go back to an earlier point.</string>
+    <string name="faq_tune_remove_sequential">%1$s: when beats in a row jump the same distance, keeps only the first jump.</string>
+    <string name="faq_tune_highlight_anchor">%1$s: marks the jump that is always taken, so the track does not end.</string>
+    <string name="faq_tune_highlight_upcoming">%1$s: lights the next jump before it happens.</string>
+    <string name="faq_tune_reset">Tap %1$s to restore the default tuning.</string>
 
-    <string name="faq_loading_title">Why is loading so slow?</string>
-    <string name="faq_loading_decode">The entire track must also be decoded and loaded into memory so the Jukebox can jump instantly. Longer tracks take longer, even when analysis is cached.</string>
-    <string name="faq_loading_screen_on">For best results, keep the screen on and the app open until loading finishes. Loading may slow considerably when the device is locked or the app is in the background.</string>
+    <!-- Audio mode names stay in English. -->
+    <string name="faq_audio_modes_title">What are the audio modes?</string>
+    <!-- %1$s: the label of the Tune button; %2$s: the label of the Audio Mode tab. -->
+    <string name="faq_audio_modes_open">Audio modes are effects that change how the track sounds. In Jukebox mode, tap %1$s, then %2$s.</string>
+    <string name="faq_audio_modes_nightcore">Nightcore: faster and higher.</string>
+    <string name="faq_audio_modes_slow">Daycore and Vaporwave: slower and deeper. Vaporwave is the slowest.</string>
+    <string name="faq_audio_modes_eight_d">8D Audio: moves the sound around you. Use headphones.</string>
+    <string name="faq_audio_modes_tone">8-Bit, Lofi, Underwater and Cathedral: change the sound of the track.</string>
+    <string name="faq_audio_modes_beat">More Cowbell and Swing: follow the beat.</string>
 
     <string name="faq_playlists_title">How do Playlists work?</string>
-    <string name="faq_playlists_intro">Playlists let you queue up multiple tracks and move between them from the Listen screen.</string>
-    <string name="faq_playlists_manage">Tap the playlist icon on the Listen screen to pick, remove, or clear tracks. Previous and next controls skip through the playlist, and playlists are automatically saved.</string>
+    <!-- %1$d: the most tracks a playlist can hold. -->
+    <string name="faq_playlists_add" tools:ignore="PluralsCandidate">Load a track, then long-press another track to add it. A playlist holds up to %1$d tracks.</string>
+    <string name="faq_playlists_manage">Tap the playlist icon on the Listen screen to pick, reorder, remove or clear tracks.</string>
+    <string name="faq_playlists_jukebox">Jukebox mode never ends a track. Tap the next button to move on.</string>
+    <!-- %1$s: the label of the checkbox option Loop the track. -->
+    <string name="faq_playlists_wub_machine">Wub Machine moves to the next track when the remix ends, unless \"%1$s\" is on.</string>
+    <!-- %1$s: the label of the checkbox option Finish out the track. -->
+    <string name="faq_playlists_autocanonizer">Autocanonizer repeats the track, unless \"%1$s\" is on.</string>
+    <string name="faq_playlists_saved">Playlists are saved automatically.</string>
 
     <string name="faq_favorites_title">How do Favorites work?</string>
-    <string name="faq_favorites_star">Favorites are saved/unsaved by clicking the star icon on a track and stored on this device.</string>
-    <string name="faq_favorites_sync">In server mode, Favorites can optionally sync across devices using a sync code from the Favorites sync menu when the server enables sync.</string>
-    <string name="faq_favorites_tuning_saved">When you favorite a track, its tuning is saved too, so future loads restore your chosen parameters.</string>
-    <string name="faq_favorites_reset_tuning">Use Reset in the Tune panel to restore default tuning (must be re-favorited to save changes).</string>
+    <string name="faq_favorites_star">In Server mode, tap the star on a track to save it with its playback mode and tuning.</string>
+    <string name="faq_favorites_changed">A dot on the star means the tuning or mode has changed. Tap the star to save the change.</string>
+    <string name="faq_favorites_remove">With no dot, a tap removes the favorite.</string>
+    <string name="faq_favorites_sync">Favorites are stored on this device. If the server allows sync, use a sync code to copy them to another device.</string>
+
+    <string name="faq_tools_title">Can I cast, export or set a sleep timer?</string>
+    <string name="faq_tools_cast">Cast: tap the Cast button to play on a Chromecast. Long tracks cannot be cast because Chromecast memory is limited.</string>
+    <!-- %1$s: the label Sleep Timer. -->
+    <string name="faq_tools_sleep_timer">%1$s: open Settings and tap the timer icon.</string>
+
+    <string name="faq_loading_title">Why is loading so slow?</string>
+    <string name="faq_loading_decode">The whole track is loaded into memory so that jumps are instant. Longer tracks take longer.</string>
+    <string name="faq_loading_screen_on">Keep the screen on and the app open until loading finishes.</string>
+
+    <string name="faq_server_title">What are Local and Server modes?</string>
+    <string name="faq_server_local">Local: plays audio files from this device. Analysis runs on the device.</string>
+    <string name="faq_server_server">Server: connects to a Forever Jukebox server to search for songs and see top tracks. You can also add links if the server allows it. This mode needs a server address.</string>
+    <string name="faq_server_offline">Server tracks you have loaded are saved on this device and can play offline. Clearing the cache removes them.</string>
+    <!-- %1$s: the label of the setting App Mode. -->
+    <string name="faq_server_switch">To switch, open Settings and change %1$s.</string>
 
     <string name="faq_licenses_title">Open source &amp; licenses</string>
+    <!-- Infinite Jukebox, Autocanonizer and Wub Machine are names. -->
+    <string name="faq_licenses_credits">Forever Jukebox is &lt;a href=\"%1$s\">Creighton Linza&lt;/a>\'s rebuild of Paul Lamere\'s &lt;a href=\"%2$s\">Infinite Jukebox&lt;/a> and &lt;a href=\"%3$s\">Autocanonizer&lt;/a>. Wub Machine mode is based on Peter Sobot\'s &lt;a href=\"%4$s\">Wub Machine&lt;/a>.</string>
     <string name="faq_licenses_intro">Forever Jukebox is free, open-source software licensed under the &lt;a href=\"%1$s\">GNU AGPL v3.0&lt;/a>. The complete source code is available on &lt;a href=\"%2$s\">GitHub&lt;/a>.</string>
     <string name="faq_licenses_components">This app uses the following third-party components:</string>
     <string name="faq_license_essentia">Essentia — on-device audio analysis (AGPLv3).</string>

@@ -47,9 +47,9 @@
     <string name="error_native_analysis_unavailable">ネイティブのローカル解析は利用できません。</string>
     <string name="error_local_source_unlinked">この解析は元のファイルにリンクされていません。「音声を追加」で再リンクしてください。</string>
     <string name="error_local_source_missing">元の音声ファイルが見つかりません。「音声を追加」でもう一度解析してください。</string>
-    <string name="export_note">現在の調整と削除した分岐を反映してエクスポートします。</string>
-    <string name="export_note_mode">現在の調整と削除した分岐を反映してエクスポートします。オーディオモード：%1$s。</string>
-    <string name="export_note_mode_intensity">現在の調整と削除した分岐を反映してエクスポートします。オーディオモード：%1$s（強さ %2$d）。</string>
+    <string name="export_note">現在の調整でエクスポートします。</string>
+    <string name="export_note_mode">現在の調整でエクスポートします。オーディオモード：%1$s。</string>
+    <string name="export_note_mode_intensity">現在の調整でエクスポートします。オーディオモード：%1$s（強さ %2$d）。</string>
     <string name="notification_loading">読み込み中</string>
     <string name="notification_loading_progress">読み込み中 - %1$d%%</string>
     <string name="notification_loading_failed">読み込み失敗</string>

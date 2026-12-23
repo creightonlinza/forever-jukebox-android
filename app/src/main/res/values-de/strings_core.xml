@@ -49,9 +49,9 @@
     <string name="error_native_analysis_unavailable">Die native lokale Analyse ist nicht verfügbar.</string>
     <string name="error_local_source_unlinked">Diese Analyse ist mit keiner Quelldatei verknüpft. Verknüpfe sie über „Audio hinzufügen“ neu.</string>
     <string name="error_local_source_missing">Die Quell-Audiodatei ist nicht mehr verfügbar. Analysiere sie über „Audio hinzufügen“ erneut.</string>
-    <string name="export_note">Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade.</string>
-    <string name="export_note_mode">Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s.</string>
-    <string name="export_note_mode_intensity">Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s (Intensität %2$d).</string>
+    <string name="export_note">Exportiert mit dem aktuellen Tuning.</string>
+    <string name="export_note_mode">Exportiert mit dem aktuellen Tuning. Audio-Modus: %1$s.</string>
+    <string name="export_note_mode_intensity">Exportiert mit dem aktuellen Tuning. Audio-Modus: %1$s (Intensität %2$d).</string>
     <string name="notification_loading">Wird geladen</string>
     <string name="notification_loading_progress">Wird geladen – %1$d\u00A0%%</string>
     <string name="notification_loading_failed">Laden fehlgeschlagen</string>

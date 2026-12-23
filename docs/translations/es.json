@@ -383,17 +383,16 @@
    "src": "a"
   },
   "main/strings_core.xml#export_note": {
-   "t": "Se exporta con el ajuste actual y sin las ramas eliminadas.",
-   "src": "merged",
-   "why": "Web says 'ajustes' (Settings in es-ES Android) and is ambiguous; the deleted branches stay out of the export."
+   "t": "Se exporta con el ajuste actual.",
+   "src": "a=b"
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "Se exporta con el ajuste actual y sin las ramas eliminadas. Modo de audio: %1$s.",
-   "src": "merged"
+   "t": "Se exporta con el ajuste actual. Modo de audio: %1$s.",
+   "src": "a=b"
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "Se exporta con el ajuste actual y sin las ramas eliminadas. Modo de audio: %1$s (intensidad %2$d).",
-   "src": "merged"
+   "t": "Se exporta con el ajuste actual. Modo de audio: %1$s (intensidad %2$d).",
+   "src": "a=b"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "Cargando",
@@ -692,16 +691,42 @@
    "t": "Contraer %1$s",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_what_title": {
-   "t": "¿Qué es Forever Jukebox?",
-   "src": "web"
-  },
   "main/strings_faq.xml#faq_how_title": {
    "t": "¿Cómo funciona?",
    "src": "web"
   },
-  "main/strings_faq.xml#faq_source_repo_body": {
-   "t": "El código fuente está disponible en el repositorio <a href=\"%1$s\">forever-jukebox-android</a>.",
+  "main/strings_faq.xml#faq_how_body": {
+   "t": "La app escucha una canción y detecta sus beats. Mientras suena, puede saltar de un beat a otro que suene parecido, y así la música sigue sin parar. La visualización dibuja los saltos posibles, llamados ramas, como líneas. Toca un beat para reproducir desde ahí.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_how_analysis": {
+   "t": "Para encontrar beats parecidos, el motor de análisis compara el timbre, el tono, el volumen, la duración y la posición en el compás. Es una aproximación al análisis de Echo Nest que usaba el Infinite Jukebox original.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_how_classic": {
+   "t": "En la vista Classic, el color de cada beat depende de su timbre. Los beats que más han sonado tienen fichas más grandes.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_modes_title": {
+   "t": "¿Qué modos de reproducción hay?",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_modes_jukebox": {
+   "t": "%1$s: salta entre beats que suenan parecido, sin fin.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_modes_autocanonizer": {
+   "t": "%1$s: reproduce la canción en canon consigo misma.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_wub_machine": {
+   "t": "%1$s: convierte la canción en un remix de dubstep.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_modes_switch": {
+   "t": "Para cambiar de modo, abre el menú de la parte superior izquierda de la pantalla Escuchar.",
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_tune_title": {
@@ -709,51 +734,170 @@
    "src": "web"
   },
   "main/strings_faq.xml#faq_tune_open": {
-   "t": "Toca el botón Ajustar para abrir el panel de ajuste fino.",
-   "src": "merged",
-   "why": "Web text with 'Haz clic' changed to 'Toca' (phone) and 'ajustes' to the tab name."
-  },
-  "main/strings_faq.xml#faq_tune_lower_threshold": {
-   "t": "Baja el umbral para que el audio suene más continuo; súbelo para obtener más ramas.",
-   "src": "merged"
-  },
-  "main/strings_faq.xml#faq_tune_probability": {
-   "t": "Ajusta la probabilidad mínima/máxima de rama y la velocidad de transición para controlar la frecuencia de los saltos.",
-   "src": "web"
-  },
-  "main/strings_faq.xml#faq_tune_branch_types": {
-   "t": "Usa las casillas para permitir o restringir ciertos tipos de ramas.",
-   "src": "merged"
-  },
-  "main/strings_faq.xml#faq_loading_title": {
-   "t": "¿Por qué tarda tanto en cargar?",
+   "t": "En el modo Jukebox, toca el botón %1$s para abrir el panel de ajuste fino.",
    "src": "a=b"
   },
-  "main/strings_faq.xml#faq_loading_decode": {
-   "t": "Además, toda la pista debe decodificarse y cargarse en la memoria para que el Jukebox pueda saltar al instante. Las pistas más largas tardan más, incluso cuando el análisis está en caché.",
-   "src": "merged"
+  "main/strings_faq.xml#faq_tune_threshold": {
+   "t": "%1$s: un valor más bajo deja solo los beats más parecidos; uno más alto encuentra más saltos.",
+   "src": "a"
   },
-  "main/strings_faq.xml#faq_loading_screen_on": {
-   "t": "Para obtener mejores resultados, mantén la pantalla encendida y la app abierta hasta que termine la carga. La carga puede ser mucho más lenta si el dispositivo está bloqueado o la app está en segundo plano.",
+  "main/strings_faq.xml#faq_tune_min_jump": {
+   "t": "%1$s: auméntala para descartar los saltos cortos.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_probability": {
+   "t": "%1$s y %2$s: controlan con qué frecuencia hay saltos.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tune_only_reverse": {
+   "t": "%1$s: los saltos solo vuelven a un punto anterior.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_tune_remove_sequential": {
+   "t": "%1$s: cuando varios beats seguidos saltan la misma distancia, conserva solo el primer salto.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_highlight_anchor": {
+   "t": "%1$s: marca el salto que siempre se realiza y que evita que la pista termine.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tune_highlight_upcoming": {
+   "t": "%1$s: ilumina el siguiente salto antes de que ocurra.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tune_reset": {
+   "t": "Toca %1$s para volver al ajuste predeterminado.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_title": {
+   "t": "¿Qué son los modos de audio?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_open": {
+   "t": "Los modos de audio son efectos que cambian cómo suena la pista. En el modo Jukebox, toca %1$s y luego %2$s.",
+   "src": "own",
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_audio_modes_nightcore": {
+   "t": "Nightcore: más rápido y más agudo.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_slow": {
+   "t": "Daycore y Vaporwave: más lentos y más graves. Vaporwave es el más lento.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_eight_d": {
+   "t": "8D Audio: mueve el sonido a tu alrededor. Usa auriculares.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_tone": {
+   "t": "8-Bit, Lofi, Underwater y Cathedral: cambian el sonido de la pista.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_audio_modes_beat": {
+   "t": "More Cowbell y Swing: siguen el ritmo.",
    "src": "b"
   },
   "main/strings_faq.xml#faq_playlists_title": {
    "t": "¿Cómo funcionan las playlists?",
    "src": "web"
   },
-  "main/strings_faq.xml#faq_playlists_intro": {
-   "t": "Las playlists te permiten poner varias pistas en cola y pasar de una a otra desde la pantalla Escuchar.",
-   "src": "merged",
-   "flag": "'Escuchar' must equal the label of the Listen screen or tab; that label is not in this packet."
+  "main/strings_faq.xml#faq_playlists_add": {
+   "t": "Carga una pista y luego mantén presionada otra para añadirla. Una playlist admite hasta %1$d pistas.",
+   "src": "a=b"
   },
   "main/strings_faq.xml#faq_playlists_manage": {
-   "t": "Toca el icono de la playlist en la pantalla Escuchar para elegir pistas, quitarlas o vaciar la lista. Los controles de anterior y siguiente recorren la playlist, y las playlists se guardan automáticamente.",
+   "t": "Toca el icono de la playlist en la pantalla Escuchar para elegir, reordenar o quitar pistas, o para vaciar la lista.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_jukebox": {
+   "t": "En el modo Jukebox, las pistas nunca terminan. Toca el botón Siguiente para pasar a otra.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_playlists_wub_machine": {
+   "t": "Wub Machine pasa a la pista siguiente cuando termina el remix, a menos que la opción «%1$s» esté activada.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_autocanonizer": {
+   "t": "Autocanonizer repite la pista, a menos que la opción «%1$s» esté activada.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_playlists_saved": {
+   "t": "Las playlists se guardan automáticamente.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_title": {
+   "t": "¿Cómo funcionan los Favoritos?",
+   "src": "web"
+  },
+  "main/strings_faq.xml#faq_favorites_star": {
+   "t": "En el modo servidor, toca la estrella de una pista para guardarla con su modo de reproducción y su ajuste.",
+   "src": "merged"
+  },
+  "main/strings_faq.xml#faq_favorites_changed": {
+   "t": "Un punto en la estrella indica que el ajuste o el modo ha cambiado. Toca la estrella para guardar el cambio.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_favorites_remove": {
+   "t": "Si no hay punto, al tocar la estrella la pista se quita de Favoritos.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_favorites_sync": {
+   "t": "Los favoritos se guardan en este dispositivo. Si el servidor permite la sincronización, usa un código de sincronización para copiarlos a otro dispositivo.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tools_title": {
+   "t": "¿Puedo transmitir, exportar o poner un temporizador?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_tools_cast": {
+   "t": "Transmitir: toca el botón Transmitir para reproducir en un Chromecast. Las pistas largas no se pueden transmitir porque la memoria de Chromecast es limitada.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_tools_sleep_timer": {
+   "t": "%1$s: abre Configuración y toca el icono del temporizador.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_loading_title": {
+   "t": "¿Por qué tarda tanto en cargar?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_loading_decode": {
+   "t": "La pista se carga entera en la memoria para que los saltos sean instantáneos. Las pistas más largas tardan más.",
+   "src": "b"
+  },
+  "main/strings_faq.xml#faq_loading_screen_on": {
+   "t": "Mantén la pantalla encendida y la app abierta hasta que termine la carga.",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_server_title": {
+   "t": "¿Qué son los modos Local y Servidor?",
+   "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_server_local": {
+   "t": "Local: reproduce archivos de audio de este dispositivo. El análisis se hace en el dispositivo.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_server_server": {
+   "t": "Servidor: se conecta a un servidor de Forever Jukebox para buscar canciones y ver las pistas más escuchadas. También puedes añadir enlaces si el servidor lo permite. Este modo necesita la dirección de un servidor.",
    "src": "own",
-   "flag": "'Escuchar' must equal the Listen screen label."
+   "why": "Built from the wording of both drafts and the other FAQ strings."
+  },
+  "main/strings_faq.xml#faq_server_offline": {
+   "t": "Las pistas del servidor que ya has cargado se guardan en este dispositivo y se pueden reproducir sin conexión. Si borras la caché, se eliminan.",
+   "src": "a"
+  },
+  "main/strings_faq.xml#faq_server_switch": {
+   "t": "Para cambiar de modo, abre Configuración y cambia la opción %1$s.",
+   "src": "b"
   },
   "main/strings_faq.xml#faq_licenses_title": {
    "t": "Código abierto y licencias",
    "src": "a=b"
+  },
+  "main/strings_faq.xml#faq_licenses_credits": {
+   "t": "Forever Jukebox es una reconstrucción de <a href=\"%2$s\">Infinite Jukebox</a> y <a href=\"%3$s\">Autocanonizer</a>, de Paul Lamere, creada por <a href=\"%1$s\">Creighton Linza</a>. El modo Wub Machine está basado en <a href=\"%4$s\">Wub Machine</a>, de Peter Sobot.",
+   "src": "b"
   },
   "main/strings_faq.xml#faq_licenses_intro": {
    "t": "Forever Jukebox es software libre y de código abierto con licencia <a href=\"%1$s\">GNU AGPL v3.0</a>. El código fuente completo está disponible en <a href=\"%2$s\">GitHub</a>.",
@@ -933,8 +1077,8 @@
    "src": "web"
   },
   "main/strings_playback.xml#play_favorite_tuning_updated": {
-   "t": "Ajuste del favorito actualizado",
-   "src": "a=b"
+   "t": "Favorito actualizado",
+   "src": "web"
   },
   "main/strings_playback.xml#play_favorites_added": {
    "t": "Añadido a Favoritos",
@@ -1224,8 +1368,8 @@
    "src": "a"
   },
   "main/strings_policies.xml#favorites_update_saved_tuning": {
-   "t": "Actualizar ajuste guardado",
-   "src": "a=b"
+   "t": "Actualizar favorito",
+   "src": "web"
   },
   "main/strings_policies.xml#favorites_remove": {
    "t": "Quitar favorito",
@@ -1427,46 +1571,17 @@
    "t": "Comparte un enlace de YouTube, SoundCloud o Bandcamp.",
    "src": "a=b"
   },
-  "full/strings_faq_full.xml#faq_what_body": {
-   "t": "Forever Jukebox es una modernización de código abierto, basada en <a href=\"%1$s\">Infinite Jukebox</a> y <a href=\"%2$s\">Autocanonizer</a> de Paul Lamere — reconstruida desde cero por <a href=\"%3$s\">Creighton Linza</a>. Genera una versión que evoluciona infinitamente de cualquier canción.",
-   "src": "web",
-   "why": "Web text with its tags converted to the Android links."
+  "full/strings_faq_full.xml#faq_tune_saved": {
+   "t": "En el modo local, la app guarda tu ajuste con cada pista. En el modo servidor, añade la pista a Favoritos para guardar su ajuste.",
+   "src": "a=b"
   },
-  "main/strings_faq.xml#faq_what_full_build": {
-   "t": "La versión completa puede funcionar solo de forma local en este dispositivo o conectarse a un servidor de Forever Jukebox para buscar pistas y cargarlas desde el servidor.",
-   "src": "merged"
-  },
-  "full/strings_faq_full.xml#faq_how_engine_body": {
-   "t": "El audio lo procesa el motor de análisis de Forever Jukebox, que se aproxima al antiguo análisis de Echo Nest de Spotify (ya obsoleto) extrayendo beats, segmentos y características relacionadas. Esas características guían la reproducción sincronizada con los beats en la interfaz. En cada beat, el reproductor puede saltar a otro punto de la pista que suene parecido, según el timbre, el volumen, la duración del segmento y la posición del beat. Las visualizaciones muestran estas posibles rutas de salto para cada beat.",
-   "src": "merged"
+  "full/strings_faq_full.xml#faq_tools_export": {
+   "t": "Exportar: guarda la pista en tu carpeta Music como archivo de audio, en cualquier modo de reproducción. Requiere el modo local y Android 10 o posterior.",
+   "src": "a=b"
   },
   "full/strings_faq_full.xml#faq_loading_analyze": {
-   "t": "La pista debe analizarse de forma local o en el servidor antes de poder reproducirse.",
-   "src": "merged"
-  },
-  "full/strings_faq_full.xml#faq_playlists_add": {
-   "t": "Primero carga una pista y luego mantén presionada otra para añadirla a la playlist. Con un toque breve, en cambio, se sustituye la pista actual y empieza a cargarse la nueva.",
-   "src": "merged"
-  },
-  "main/strings_faq.xml#faq_favorites_title": {
-   "t": "¿Cómo funcionan los Favoritos?",
-   "src": "web"
-  },
-  "main/strings_faq.xml#faq_favorites_star": {
-   "t": "Para guardar o quitar una pista de favoritos, toca su icono de estrella. Los favoritos se guardan en este dispositivo.",
-   "src": "merged"
-  },
-  "main/strings_faq.xml#faq_favorites_sync": {
-   "t": "En el modo servidor, si el servidor tiene la sincronización activada, puedes sincronizar tus favoritos entre dispositivos con un código de sincronización del menú Sincronización de favoritos.",
-   "src": "own"
-  },
-  "main/strings_faq.xml#faq_favorites_tuning_saved": {
-   "t": "Cuando marcas una pista como favorita, también se guarda su ajuste, así que al volver a cargarla se restauran los parámetros que elegiste.",
-   "src": "merged"
-  },
-  "main/strings_faq.xml#faq_favorites_reset_tuning": {
-   "t": "Usa Restablecer en el panel de ajuste fino para volver al ajuste predeterminado (para guardar los cambios, debes volver a marcar la pista como favorita).",
-   "src": "merged"
+   "t": "La app debe analizar cada pista antes de poder reproducirla. En el modo servidor, lo hace el servidor. El resultado se guarda, así que la próxima carga es más rápida.",
+   "src": "a=b"
   },
   "full/strings_faq_full.xml#faq_license_apache": {
    "t": "Oboe, AndroidX/Jetpack Compose, OkHttp, Coil, kotlinx, Google Cast y los informes de fallos y la analítica de Firebase (Apache-2.0).",
@@ -1667,22 +1782,17 @@
    "src": "b",
    "why": "Glossary: track = pista, cached = en caché; draft A used 'canción'. 'Sin conexión' = Android ES and web es 'App sin conexión'. MT 'Desconectado. Sólo … almacenadas en caché' longer, old accent on 'solo'."
   },
-  "play/strings_faq_play.xml#faq_what_body": {
-   "t": "Forever Jukebox es una modernización de código abierto, basada en <a href=\"%1$s\">Infinite Jukebox</a> y <a href=\"%2$s\">Autocanonizer</a> de Paul Lamere — reconstruida desde cero por <a href=\"%3$s\">Creighton Linza</a>. Esta edición se centra en la reproducción local en el dispositivo y genera, a partir de los archivos de audio compatibles de tu dispositivo, una versión que evoluciona infinitamente.",
-   "src": "merged",
-   "why": "First sentence matches the web text of faq_what_body."
+  "play/strings_faq_play.xml#faq_tune_saved": {
+   "t": "La app guarda tu ajuste con cada pista.",
+   "src": "a=b"
   },
-  "play/strings_faq_play.xml#faq_how_engine_body": {
-   "t": "El audio se procesa en este dispositivo con el motor de análisis de Forever Jukebox, que se aproxima al antiguo análisis de Echo Nest de Spotify (ya obsoleto) extrayendo beats, segmentos y características relacionadas. Esas características guían la reproducción alineada con los beats. En cada beat, el reproductor puede saltar a otro punto de la pista que suene parecido, según el timbre, el volumen, la duración del segmento y la posición del beat. Las visualizaciones muestran estas posibles rutas de salto para cada beat.",
-   "src": "merged"
+  "play/strings_faq_play.xml#faq_tools_export": {
+   "t": "Exportar: guarda la pista en tu carpeta Music como archivo de audio, en cualquier modo de reproducción. Requiere Android 10 o posterior.",
+   "src": "a=b"
   },
   "play/strings_faq_play.xml#faq_loading_analyze": {
-   "t": "La pista debe analizarse de forma local en este dispositivo antes de poder reproducirse.",
-   "src": "merged"
-  },
-  "play/strings_faq_play.xml#faq_playlists_add": {
-   "t": "Primero carga una pista y luego mantén presionada otra pista en caché para añadirla a la playlist. Con un toque breve, en cambio, se sustituye la pista actual y empieza a cargarse la nueva.",
-   "src": "merged"
+   "t": "La app debe analizar cada pista antes de poder reproducirla. El resultado se guarda, así que la próxima carga es más rápida.",
+   "src": "a=b"
   },
   "play/strings_faq_play.xml#faq_license_apache": {
    "t": "Oboe, AndroidX/Jetpack Compose, OkHttp, kotlinx, Google Cast y los informes de fallos y la analítica de Firebase (Apache-2.0).",

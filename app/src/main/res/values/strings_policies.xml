@@ -57,8 +57,8 @@
     <string name="favorites_base_url_required">API base URL is required.</string>
     <string name="favorites_synced">Favorites synced.</string>
     <string name="favorites_add">Add favorite</string>
-    <!-- Button label: saves the current tuning into the favorite. -->
-    <string name="favorites_update_saved_tuning">Update saved tuning</string>
+    <!-- Button label: saves the current playback mode and tuning into the favorite. -->
+    <string name="favorites_update_saved_tuning">Update favorite</string>
     <string name="favorites_remove">Remove favorite</string>
 
     <!-- %1$s: the allowed file extensions, for example "mp3, m4a, wav". -->

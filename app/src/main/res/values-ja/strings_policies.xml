@@ -46,7 +46,7 @@
     <string name="favorites_base_url_required">APIベースURLは必須です。</string>
     <string name="favorites_synced">お気に入りを同期しました。</string>
     <string name="favorites_add">お気に入りに追加</string>
-    <string name="favorites_update_saved_tuning">保存した調整を更新</string>
+    <string name="favorites_update_saved_tuning">お気に入りを更新</string>
     <string name="favorites_remove">お気に入りから削除</string>
     <string name="upload_unsupported_type">非対応のファイル形式です。対応形式：%1$s。</string>
     <string name="upload_file_too_large">このファイルはこのサーバーには大きすぎます。</string>
