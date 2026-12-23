@@ -10,6 +10,7 @@
     <string name="toast_nothing_to_retry">No hay nada que reintentar.</string>
     <string name="toast_report_reported">Pista reportada</string>
     <string name="toast_report_failed">No se pudo reportar la pista</string>
+    <string name="toast_playback_start_unavailable">No se pudo iniciar la reproducción.</string>
     <string name="toast_feedback_sent">Comentarios enviados. ¡Gracias!</string>
     <string name="toast_feedback_failed">No se pudieron enviar los comentarios. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="playlist_load_track_first">Carga una pista antes de empezar una playlist.</string>

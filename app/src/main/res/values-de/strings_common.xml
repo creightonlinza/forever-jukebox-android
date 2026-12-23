@@ -18,6 +18,7 @@
     <string name="common_light">Hell</string>
     <string name="common_dark">Dunkel</string>
     <string name="common_casting_unavailable">Streamen ist gerade nicht verfügbar.</string>
+    <string name="common_link_open_failed">Link konnte nicht geöffnet werden.</string>
     <string name="common_favorites_removed">Aus Favoriten entfernt</string>
     <string name="common_link_not_allowed">Dieser Server erlaubt das Hinzufügen von Songs per Link nicht.</string>
     <string name="common_upload_not_allowed">Dieser Server erlaubt keine Uploads.</string>

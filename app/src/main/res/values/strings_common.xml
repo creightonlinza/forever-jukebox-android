@@ -18,6 +18,7 @@
     <string name="common_light">Light</string>
     <string name="common_dark">Dark</string>
     <string name="common_casting_unavailable">Casting isn\'t available right now.</string>
+    <string name="common_link_open_failed">Couldn\'t open the link.</string>
     <string name="common_favorites_removed">Removed from Favorites</string>
     <string name="common_link_not_allowed">This server doesn\'t allow adding tracks by link.</string>
     <string name="common_upload_not_allowed">This server doesn\'t allow uploads.</string>

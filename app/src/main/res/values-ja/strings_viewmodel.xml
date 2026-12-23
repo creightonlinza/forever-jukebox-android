@@ -10,6 +10,7 @@
     <string name="toast_nothing_to_retry">再試行するものはありません。</string>
     <string name="toast_report_reported">曲を報告しました</string>
     <string name="toast_report_failed">曲を報告できませんでした</string>
+    <string name="toast_playback_start_unavailable">再生を開始できませんでした。</string>
     <string name="toast_feedback_sent">フィードバックを送信しました。ありがとうございます！</string>
     <string name="toast_feedback_failed">フィードバックを送信できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="playlist_load_track_first">プレイリストを始める前に曲を読み込んでください。</string>

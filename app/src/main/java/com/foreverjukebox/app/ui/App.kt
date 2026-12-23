@@ -1,6 +1,5 @@
 package com.foreverjukebox.app.ui
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,30 +30,32 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.ui.onboarding.OnboardingHost
 
 @Composable
 fun ForeverJukeboxApp(viewModel: MainViewModel) {
-    // The measured window picks the layout, so the first frame after a resize already has the right one.
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        AppContent(
-            viewModel = viewModel,
-            twoPane = isTwoPaneWindow(maxWidth.value, maxHeight.value),
-            leftPaneWidth = leftPaneWidthDp(maxWidth.value).dp
-        )
+    // Dialog and Popup windows provide their own LocalUriHandler, so a link drawn inside one bypasses this.
+    CompositionLocalProvider(LocalUriHandler provides rememberSafeUriHandler()) {
+        // The measured window picks the layout, so the first frame after a resize already has the right one.
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            AppContent(
+                viewModel = viewModel,
+                twoPane = isTwoPaneWindow(maxWidth.value, maxHeight.value),
+                leftPaneWidth = leftPaneWidthDp(maxWidth.value).dp
+            )
+        }
     }
 }
 
 @Composable
 private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth: Dp) {
     val state by viewModel.state.collectAsState()
-    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val fullscreenVisualizationAllowed = shouldShowFullscreenVisualization(state.playback)
     var showSleepTimer by rememberSaveable { mutableStateOf(false) }
     // Held above the panes so an open playlist stays through a layout change that hides the Listen pane.
@@ -133,12 +135,7 @@ private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth
                     state.versionUpdatePrompt?.let { prompt ->
                         VersionUpdateDialog(
                             latestVersion = prompt.latestVersion,
-                            onDownload = {
-                                runCatching {
-                                    val intent = Intent(Intent.ACTION_VIEW, prompt.downloadUrl.toUri())
-                                    context.startActivity(intent)
-                                }
-                            },
+                            onDownload = { uriHandler.openUri(prompt.downloadUrl) },
                             onClose = viewModel::dismissVersionUpdatePrompt
                         )
                     }

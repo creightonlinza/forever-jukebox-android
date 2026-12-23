@@ -45,7 +45,7 @@ class JukeboxCommandHandlerTest {
         var audio: Boolean = true,
         var owner: Boolean = true,
         var external: ExternalTransport? = null,
-        var focusGranted: Boolean = true
+        var focusResult: FocusStartResult = FocusStartResult.Granted
     ) : JukeboxTransportTarget {
         val calls = mutableListOf<String>()
 
@@ -57,9 +57,9 @@ class JukeboxCommandHandlerTest {
 
         override fun activeExternalTransport(): ExternalTransport? = external
 
-        override fun requestAudioFocusForLocalPlayback(): Boolean {
+        override fun requestAudioFocusForStart(onGrant: () -> Unit): FocusStartResult {
             calls += "requestFocus"
-            return focusGranted
+            return focusResult
         }
 
         override fun startExternalPlayback(resetTimers: Boolean) {
@@ -192,14 +192,16 @@ class JukeboxCommandHandlerTest {
     }
 
     @Test
-    fun deniedFocusKeepsThePausedExternalTransportPaused() {
-        val external = FakeExternalTransport(paused = true)
-        val target = FakeTarget(playing = false, external = external, focusGranted = false)
+    fun focusNotGrantedKeepsThePausedExternalTransportPaused() {
+        for (focus in listOf(FocusStartResult.Denied, FocusStartResult.Waiting)) {
+            val external = FakeExternalTransport(paused = true)
+            val target = FakeTarget(playing = false, external = external, focusResult = focus)
 
-        handler(target, FakeEvents()).handle(PlaybackAction.Play, PlaybackSessionSurface.Local)
+            handler(target, FakeEvents()).handle(PlaybackAction.Play, PlaybackSessionSurface.Local)
 
-        assertEquals(emptyList<String>(), external.calls)
-        assertEquals(listOf("requestFocus"), target.calls)
+            assertEquals(emptyList<String>(), external.calls)
+            assertEquals(listOf("requestFocus"), target.calls)
+        }
     }
 
     @Test

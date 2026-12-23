@@ -13,6 +13,7 @@
     <string name="toast_nothing_to_retry">Nothing to retry.</string>
     <string name="toast_report_reported">Track reported</string>
     <string name="toast_report_failed">Unable to report track</string>
+    <string name="toast_playback_start_unavailable">Unable to start playback.</string>
     <string name="toast_feedback_sent">Feedback sent. Thank you!</string>
     <string name="toast_feedback_failed">Couldn\'t send feedback. Check your connection and try again.</string>
 

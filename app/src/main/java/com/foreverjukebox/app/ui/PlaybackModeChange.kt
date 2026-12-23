@@ -45,6 +45,8 @@ internal fun stopTransportForModeChange(
     onStopped: (() -> Unit)? = null
 ): ModeTransportPlan {
     val plan = resolveModeTransportPlan(previousMode, targetMode, isRunning)
+    // A start parked on a delayed focus grant belongs to the mode being left.
+    if (previousMode != targetMode) controller.cancelPendingFocusStart()
     if (plan.stopAllTransports) {
         stopAllPlaybackTransports(controller)
         if (plan.invokeOnStopped) {
