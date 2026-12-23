@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 
-val BottomNavBarHeight = 68.dp
+val BottomNavBarHeight = 64.dp
 
 @Composable
 fun BottomNavBar(state: UiState, onTabSelected: (TabId) -> Unit, twoPane: Boolean = false) {
