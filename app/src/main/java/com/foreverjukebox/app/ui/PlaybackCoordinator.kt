@@ -173,6 +173,7 @@ internal fun PlaybackState.resetForNewTrack(keepLoadVisible: Boolean): PlaybackS
         isRunning = false,
         isPaused = false,
         vizData = null,
+        selectedEdgeId = null,
         autocanonizerData = null,
         currentBeatIndex = -1,
         beatVisits = emptyList(),
@@ -1052,6 +1053,8 @@ class PlaybackCoordinator(
                 activeTab = if (hasAnalysis) TabId.Play else it.activeTab
             )
         }
+        // The engine outlives the view model, and so does its tuning.
+        if (hasAnalysis) syncTuningState(readEngineTuning())
         if (controller.isPlaying()) {
             startListenTimer()
         }
@@ -1380,8 +1383,6 @@ class PlaybackCoordinator(
         )
     }
 
-    fun hasDeletedEdges(): Boolean = getDeletedEdgeIds().isNotEmpty()
-
     private fun getDeletedEdgeIds(): List<Int> {
         val graph = engine.getGraphState() ?: return emptyList()
         return graph.allEdges.filter { it.deleted }.map { it.id }
@@ -1470,21 +1471,11 @@ private fun mapPercentToRange(percent: Int, max: Double): Double {
     return (max * safe) / 100.0
 }
 
-/**
- * [current] with the engine-owned fields of [engineTuning] written over it. Deleted branches and
- * the highlight preference are kept; the anchor is mirrored so favorite drift can see it.
- */
+/** [engineTuning] with the highlight preferences of [current], which the engine does not hold. */
 internal fun tuningMirroringEngine(current: TuningState, engineTuning: TuningState): TuningState {
-    return current.copy(
-        threshold = engineTuning.threshold,
-        computedThreshold = engineTuning.computedThreshold,
-        minProb = engineTuning.minProb,
-        maxProb = engineTuning.maxProb,
-        ramp = engineTuning.ramp,
-        justBackwards = engineTuning.justBackwards,
-        minJumpDistancePercent = engineTuning.minJumpDistancePercent,
-        removeSequential = engineTuning.removeSequential,
-        anchor = engineTuning.anchor
+    return engineTuning.copy(
+        highlightAnchorBranch = current.highlightAnchorBranch,
+        highlightUpcomingJump = current.highlightUpcomingJump
     )
 }
 

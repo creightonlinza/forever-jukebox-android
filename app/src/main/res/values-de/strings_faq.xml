@@ -19,7 +19,8 @@
     <string name="faq_tune_remove_sequential">%1$s: Wenn aufeinanderfolgende Beats gleich weit springen, bleibt nur der erste Sprung erhalten.</string>
     <string name="faq_tune_highlight_anchor">%1$s: markiert den Sprung, der immer ausgeführt wird und dafür sorgt, dass der Song nicht endet.</string>
     <string name="faq_tune_highlight_upcoming">%1$s: lässt den nächsten Sprung aufleuchten, bevor er passiert.</string>
-    <string name="faq_tune_reset">Tippe auf „%1$s“, um das Standard-Tuning wiederherzustellen.</string>
+    <string name="faq_tune_delete_branch">Um einen Sprungpfad zu löschen, tippe in der Visualisierung auf seine Linie und dann auf das Papierkorbsymbol.</string>
+    <string name="faq_tune_reset">Tippe auf „%1$s“, um das Standard-Tuning und alle gelöschten Sprungpfade wiederherzustellen.</string>
     <string name="faq_audio_modes_title">Was sind die Audio-Modi?</string>
     <string name="faq_audio_modes_open">Audio-Modi sind Effekte, die den Klang des Songs verändern. Tippe im Jukebox-Modus auf „%1$s“ und dann auf „%2$s“.</string>
     <string name="faq_audio_modes_nightcore">Nightcore: schneller und höher.</string>

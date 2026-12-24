@@ -15,6 +15,7 @@
     "beatFill": "#FFD46A",
     "beatHighlight": "#FFD46A",
     "vizBackground": "#232B3D",
+    "edgeSelected": "#B48CFF",
     "danger": "#E35A5A",
     "canonMain": "#4F8FFF",
     "canonOther": "#10DF00"
@@ -35,6 +36,7 @@
     "beatFill": "#B144FF",
     "beatHighlight": "#B144FF",
     "vizBackground": "#E9DBFF",
+    "edgeSelected": "#7F39FB",
     "danger": "#E35A5A",
     "canonMain": "#4F8FFF",
     "canonOther": "#10DF00"

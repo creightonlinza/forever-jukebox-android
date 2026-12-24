@@ -60,6 +60,7 @@ private fun PlaybackFailedWithLoadedVizPreview() {
                 onSetSpectrumEnabled = {},
                 spectrumTap = null,
                 onSelectBeat = {},
+                branchActions = BranchActions(onSelect = {}, onStep = {}, onDelete = {}),
                 onSelectWubMachinePosition = {},
                 playlist = JukeboxPlaylistState(),
                 onOpenPlaylist = {},

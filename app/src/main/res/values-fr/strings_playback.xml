@@ -39,4 +39,10 @@
     <string name="a11y_enable_option">Activer %1$s</string>
     <string name="a11y_disable_option">Désactiver %1$s</string>
     <string name="a11y_canon_positions">Position bleue %1$s, position verte %2$s, durée totale %3$s</string>
+    <string name="playback_branch_number">Branche n°\u00A0%1$d</string>
+    <string name="playback_custom_anchor">Ancrage personnalisé</string>
+    <string name="a11y_branch_times">Branche de %1$s à %2$s</string>
+    <string name="a11y_previous_branch">Branche précédente</string>
+    <string name="a11y_next_branch">Branche suivante</string>
+    <string name="a11y_delete_branch">Supprimer la branche</string>
 </resources>

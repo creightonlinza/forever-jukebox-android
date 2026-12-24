@@ -59,6 +59,7 @@
     <string name="info_track_length">Track Length: %1$s</string>
     <string name="info_total_beats">Total Beats: %1$d</string>
     <string name="info_total_branches">Total Branches: %1$d</string>
+    <string name="info_deleted_branches">Deleted Branches: %1$d</string>
 
     <!-- Bottom navigation tab that opens the start screen. -->
     <string name="navigation_home">Home</string>

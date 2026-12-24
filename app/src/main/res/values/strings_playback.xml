@@ -62,4 +62,15 @@
     <string name="a11y_disable_option">Disable %1$s</string>
     <!-- Autocanonizer: blue and green are the two cursor colors. %1$s, %2$s: their positions; %3$s: the track length. -->
     <string name="a11y_canon_positions">Blue position %1$s, green position %2$s, total %3$s</string>
+
+    <!-- Title of the selected branch. %1$d is its id, a number the user can tell branches apart by. -->
+    <string name="playback_branch_number">Branch #%1$d</string>
+    <!-- Title in place of the number when the selected branch is an anchor the user made. -->
+    <string name="playback_custom_anchor">Custom anchor</string>
+    <!-- A branch is a jump between two similar beats. %1$s: the time it leaves from; %2$s: the time it lands on. -->
+    <string name="playback_branch_times" translatable="false">%1$s → %2$s</string>
+    <string name="a11y_branch_times">Branch from %1$s to %2$s</string>
+    <string name="a11y_previous_branch">Previous branch</string>
+    <string name="a11y_next_branch">Next branch</string>
+    <string name="a11y_delete_branch">Delete branch</string>
 </resources>

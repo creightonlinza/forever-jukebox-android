@@ -25,6 +25,7 @@ class ThemeConfigParsingTest {
     fun parseThemeTokensUsesDefaultsForOptionalColorsWhenMissing() {
         val tokens = themeTokensFromRaw(themeTokensRaw())
 
+        assertEquals(DefaultEdgeSelectedColor, tokens.edgeSelected)
         assertEquals(DefaultDangerColor, tokens.danger)
         assertEquals(DefaultCanonMainColor, tokens.canonMain)
         assertEquals(DefaultCanonOtherColor, tokens.canonOther)
@@ -33,12 +34,14 @@ class ThemeConfigParsingTest {
     @Test
     fun parseThemeTokensReadsOptionalColorsWhenPresent() {
         val raw = themeTokensRaw() + mapOf(
+            "edgeSelected" to "0xFF7733EE",
             "danger" to "0xFFAA1111",
             "canonMain" to "0xFF2244CC",
             "canonOther" to "0xFF22CC44"
         )
         val tokens = themeTokensFromRaw(raw)
 
+        assertEquals(Color(0xFF7733EE), tokens.edgeSelected)
         assertEquals(Color(0xFFAA1111), tokens.danger)
         assertEquals(Color(0xFF2244CC), tokens.canonMain)
         assertEquals(Color(0xFF22CC44), tokens.canonOther)

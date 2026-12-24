@@ -388,16 +388,17 @@
    "src": "b"
   },
   "main/strings_core.xml#export_note": {
-   "t": "Exportiert mit dem aktuellen Tuning.",
-   "src": "a=b"
+   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade.",
+   "src": "web"
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "Exportiert mit dem aktuellen Tuning. Audio-Modus: %1$s.",
-   "src": "a=b"
+   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s.",
+   "src": "merged",
+   "why": "Web sentence plus the mode suffix."
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "Exportiert mit dem aktuellen Tuning. Audio-Modus: %1$s (Intensität %2$d).",
-   "src": "a=b"
+   "t": "Exportiert unter Verwendung des aktuellen Tunings und der gelöschten Sprungpfade. Audio-Modus: %1$s (Intensität %2$d).",
+   "src": "merged"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "Wird geladen",
@@ -576,6 +577,11 @@
    "t": "Sprungpfade gesamt: %1$d",
    "src": "own",
    "why": "Glossary: branch = 'Sprungpfad' (web term)."
+  },
+  "main/strings_dialogs.xml#info_deleted_branches": {
+   "t": "Gelöschte Sprungpfade: %1$d",
+   "src": "b",
+   "why": "same words as the web app"
   },
   "main/strings_dialogs.xml#navigation_home": {
    "t": "Start",
@@ -779,8 +785,12 @@
    "t": "%1$s: lässt den nächsten Sprung aufleuchten, bevor er passiert.",
    "src": "a=b"
   },
+  "main/strings_faq.xml#faq_tune_delete_branch": {
+   "t": "Um einen Sprungpfad zu löschen, tippe in der Visualisierung auf seine Linie und dann auf das Papierkorbsymbol.",
+   "src": "a=b"
+  },
   "main/strings_faq.xml#faq_tune_reset": {
-   "t": "Tippe auf „%1$s“, um das Standard-Tuning wiederherzustellen.",
+   "t": "Tippe auf „%1$s“, um das Standard-Tuning und alle gelöschten Sprungpfade wiederherzustellen.",
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_audio_modes_title": {
@@ -1199,6 +1209,32 @@
    "t": "Blaue Position %1$s, grüne Position %2$s, Gesamtlänge %3$s",
    "src": "a"
   },
+  "main/strings_playback.xml#playback_branch_number": {
+   "t": "Sprungpfad #%1$d",
+   "src": "web",
+   "why": "number sign as in the web app"
+  },
+  "main/strings_playback.xml#playback_custom_anchor": {
+   "t": "Eigener Anker",
+   "src": "web"
+  },
+  "main/strings_playback.xml#a11y_branch_times": {
+   "t": "Sprungpfad von %1$s zu %2$s",
+   "src": "b",
+   "why": "a jump lands on a point in time, so \"zu\"; \"bis\" would read as a range"
+  },
+  "main/strings_playback.xml#a11y_previous_branch": {
+   "t": "Vorheriger Sprungpfad",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_next_branch": {
+   "t": "Nächster Sprungpfad",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_delete_branch": {
+   "t": "Sprungpfad löschen",
+   "src": "a=b"
+  },
   "main/strings_policies.xml#cast_file_too_large": {
    "t": "Dieser Song ist zu groß zum Streamen (über %1$s).",
    "src": "merged"
@@ -1599,6 +1635,14 @@
   "main/strings_viewmodel.xml#share_unsupported": {
    "t": "Teile einen YouTube-, SoundCloud- oder Bandcamp-Link.",
    "src": "b"
+  },
+  "main/strings_viewmodel.xml#toast_branch_deleted": {
+   "t": "Sprungpfad gelöscht",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_anchor_reset": {
+   "t": "Anker-Sprungpfad zurückgesetzt",
+   "src": "a=b"
   },
   "full/strings_faq_full.xml#faq_tune_saved": {
    "t": "Im lokalen Modus speichert die App dein Tuning zu jedem Song. Im Server-Modus speicherst du das Tuning, indem du den Song zu den Favoriten hinzufügst.",

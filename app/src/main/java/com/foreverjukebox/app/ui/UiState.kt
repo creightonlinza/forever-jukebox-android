@@ -342,6 +342,7 @@ data class PlaybackState(
     val trackTitle: String? = null,
     val trackArtist: String? = null,
     val vizData: VisualizationData? = null,
+    val selectedEdgeId: Int? = null,
     val autocanonizerData: AutocanonizerData? = null,
     val autocanonizer: AutocanonizerUiState = AutocanonizerUiState(),
     val activeVizIndex: Int = defaultVisualizationIndex,
@@ -437,8 +438,8 @@ data class TuningState(
     val justBackwards: Boolean = false,
     val minJumpDistancePercent: Int = 0,
     val removeSequential: Boolean = false,
-    // Receiver-reported while casting. On device, deleted edges stay empty and the anchor
-    // mirrors the engine's. The anchor is the `ab` value: a branch id or a custom beat pair.
+    // Receiver-reported while casting; on device they mirror the engine.
+    // The anchor is the `ab` value: a branch id or a custom beat pair.
     val deletedEdgeIds: List<Int> = emptyList(),
     val anchor: AnchorParam? = null
 )

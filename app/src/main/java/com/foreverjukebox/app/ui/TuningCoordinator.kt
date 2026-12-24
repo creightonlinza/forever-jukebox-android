@@ -4,11 +4,11 @@ import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.AppPreferences
 import com.foreverjukebox.app.data.LOCAL_TRACK_ID_PREFIX
 import com.foreverjukebox.app.engine.DEFAULT_JUKEBOX_CONFIG
+import com.foreverjukebox.app.engine.Edge
 import com.foreverjukebox.app.engine.JukeboxConfig
 import com.foreverjukebox.app.engine.JukeboxEngine
 import com.foreverjukebox.app.engine.MAX_THRESHOLD
 import com.foreverjukebox.app.engine.MIN_THRESHOLD
-import com.foreverjukebox.app.engine.VisualizationData
 import com.foreverjukebox.app.engine.withMinimumJumpDistancePercent
 import com.foreverjukebox.app.playback.EngineLoadGate
 import kotlin.math.roundToInt
@@ -229,9 +229,6 @@ private fun TuningState.branchProbabilityFields(): CastBranchProbabilityFields {
     )
 }
 
-/** What a rebuild's caller needs from the engine, read inside the gated work. */
-private class RebuiltGraph(val vizData: VisualizationData?, val engineTuning: TuningState)
-
 class TuningCoordinator(
     private val engine: JukeboxEngine,
     private val engineGate: EngineLoadGate,
@@ -415,7 +412,7 @@ class TuningCoordinator(
     ): Boolean {
         // The caller's preference writes before this call can suspend while the track changes.
         if (!engineGate.isCurrent(token)) return false
-        val rebuilt = engineGate.run {
+        val engineTuning = rebuildLocalBranches {
             val current = engine.getConfig()
             val nextConfig = current.copy(
                 currentThreshold = threshold ?: 0,
@@ -426,22 +423,13 @@ class TuningCoordinator(
                 removeSequentialBranches = removeSequentialBranches
             ).withMinimumJumpDistancePercent(minJumpDistancePercent)
             engine.updateConfig(nextConfig)
-            engine.rebuildGraph()
-            RebuiltGraph(engine.getVisualizationData(), playbackCoordinator.readEngineTuning())
         } ?: return false
-        // Every write for this track happens here, before the first suspension.
-        updateState {
-            it.copy(
-                playback = it.playback.copy(vizData = rebuilt.vizData),
-                tuning = it.tuning.copy(highlightAnchorBranch = highlightAnchorBranch)
-            )
-        }
-        playbackCoordinator.syncTuningState(rebuilt.engineTuning)
+        updateState { it.copy(tuning = it.tuning.copy(highlightAnchorBranch = highlightAnchorBranch)) }
         // Playback state receives the audio mode only after applyTuning returns, so the
         // saved params take the mode being applied rather than the one it replaces.
         commitTuningParams(
             TuningParamsCodec.buildSavedTuningParams(
-                tuning = rebuilt.engineTuning,
+                tuning = engineTuning,
                 audioModeWireValue = audioMode.wireValue,
                 audioModeIntensity = audioModeIntensity
             )
@@ -478,33 +466,39 @@ class TuningCoordinator(
     }
 
     private suspend fun resetLocalTuningDefaults() {
-        val preservedHighlight = getState().tuning.highlightAnchorBranch
-        val preservedUpcomingHighlight = getState().tuning.highlightUpcomingJump
-        val rebuilt = engineGate.run {
+        updateState { it.copy(playback = it.playback.copy(selectedEdgeId = null)) }
+        editLocalBranches {
             engine.clearDeletedEdges()
             engine.updateConfig(DEFAULT_JUKEBOX_CONFIG)
-            engine.rebuildGraph()
-            RebuiltGraph(engine.getVisualizationData(), playbackCoordinator.readEngineTuning())
-        } ?: return
-        updateState {
-            it.copy(
-                playback = it.playback.copy(vizData = rebuilt.vizData),
-                tuning = TuningState(
-                    highlightAnchorBranch = preservedHighlight,
-                    highlightUpcomingJump = preservedUpcomingHighlight
-                )
-            )
         }
-        playbackCoordinator.syncTuningState(rebuilt.engineTuning)
-        // Engine is back at defaults, so this saves only the local audio mode in state at this
-        // moment on main (or clears the saved tuning when the mode is off).
+    }
+
+    /** Deletes a branch of the track on this device; false when a track reset came first. */
+    suspend fun deleteBranch(edge: Edge): Boolean = editLocalBranches { engine.deleteEdge(edge) }
+
+    private suspend fun editLocalBranches(edit: () -> Unit): Boolean {
+        val engineTuning = rebuildLocalBranches(edit) ?: return false
         val playback = getState().playback
         commitTuningParams(
             TuningParamsCodec.buildSavedTuningParams(
-                tuning = rebuilt.engineTuning,
+                tuning = engineTuning,
                 audioModeWireValue = playback.jukeboxAudioMode.wireValue,
                 audioModeIntensity = playback.jukeboxAudioModeIntensity
             )
         )
+        return true
+    }
+
+    /** Edits and rebuilds the engine's graph, then mirrors it into state; null when a track reset came first. */
+    private suspend fun rebuildLocalBranches(edit: () -> Unit): TuningState? {
+        val (vizData, engineTuning) = engineGate.run {
+            edit()
+            engine.rebuildGraph()
+            engine.getVisualizationData() to playbackCoordinator.readEngineTuning()
+        } ?: return null
+        // Every state write for this track happens before the caller's first suspension.
+        updateState { it.copy(playback = it.playback.withRebuiltVizData(vizData)) }
+        playbackCoordinator.syncTuningState(engineTuning)
+        return engineTuning
     }
 }

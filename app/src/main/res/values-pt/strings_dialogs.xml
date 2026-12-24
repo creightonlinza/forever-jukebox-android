@@ -37,6 +37,7 @@
     <string name="info_track_length">Duração da faixa: %1$s</string>
     <string name="info_total_beats">Total de batidas: %1$d</string>
     <string name="info_total_branches">Total de ramificações: %1$d</string>
+    <string name="info_deleted_branches">Ramificações excluídas: %1$d</string>
     <string name="navigation_home">Início</string>
     <string name="navigation_listen">Ouvir</string>
     <string name="input_add_audio">Adicionar áudio</string>
