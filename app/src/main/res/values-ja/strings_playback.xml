@@ -39,4 +39,10 @@
     <string name="a11y_enable_option">%1$sを有効にする</string>
     <string name="a11y_disable_option">%1$sを無効にする</string>
     <string name="a11y_canon_positions">青の位置 %1$s、緑の位置 %2$s、全体 %3$s</string>
+    <string name="playback_branch_number">分岐 #%1$d</string>
+    <string name="playback_custom_anchor">カスタムアンカー</string>
+    <string name="a11y_branch_times">%1$sから%2$sへの分岐</string>
+    <string name="a11y_previous_branch">前の分岐</string>
+    <string name="a11y_next_branch">次の分岐</string>
+    <string name="a11y_delete_branch">分岐を削除</string>
 </resources>

@@ -37,6 +37,7 @@
     <string name="info_track_length">曲の長さ：%1$s</string>
     <string name="info_total_beats">ビート総数：%1$d</string>
     <string name="info_total_branches">分岐総数：%1$d</string>
+    <string name="info_deleted_branches">削除した分岐：%1$d</string>
     <string name="navigation_home">ホーム</string>
     <string name="navigation_listen">聴く</string>
     <string name="input_add_audio">音声を追加</string>

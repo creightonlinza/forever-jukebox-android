@@ -373,16 +373,16 @@
    "src": "a"
   },
   "main/strings_core.xml#export_note": {
-   "t": "L'export utilise les réglages actuels.",
-   "src": "a=b"
+   "t": "L'export tient compte des réglages actuels et des branches supprimées.",
+   "src": "a"
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "L'export utilise les réglages actuels. Mode audio : %1$s.",
-   "src": "a=b"
+   "t": "L'export tient compte des réglages actuels et des branches supprimées. Mode audio : %1$s.",
+   "src": "a"
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "L'export utilise les réglages actuels. Mode audio : %1$s (intensité %2$d).",
-   "src": "a=b"
+   "t": "L'export tient compte des réglages actuels et des branches supprimées. Mode audio : %1$s (intensité %2$d).",
+   "src": "a"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "Chargement",
@@ -558,6 +558,10 @@
   "main/strings_dialogs.xml#info_total_branches": {
    "t": "Nombre total de branches : %1$d",
    "src": "a"
+  },
+  "main/strings_dialogs.xml#info_deleted_branches": {
+   "t": "Branches supprimées : %1$d",
+   "src": "a=b"
   },
   "main/strings_dialogs.xml#navigation_home": {
    "t": "Accueil",
@@ -754,9 +758,13 @@
    "t": "%1$s : illumine le prochain saut avant qu'il ait lieu.",
    "src": "a=b"
   },
+  "main/strings_faq.xml#faq_tune_delete_branch": {
+   "t": "Pour supprimer une branche, appuie sur sa ligne dans la visualisation, puis sur l'icône de la corbeille.",
+   "src": "qa-fix"
+  },
   "main/strings_faq.xml#faq_tune_reset": {
-   "t": "Appuie sur « %1$s » pour rétablir les réglages par défaut.",
-   "src": "a"
+   "t": "Appuie sur « %1$s » pour rétablir les réglages par défaut et toutes les branches supprimées.",
+   "src": "a=b"
   },
   "main/strings_faq.xml#faq_audio_modes_title": {
    "t": "Que sont les modes audio ?",
@@ -1166,6 +1174,31 @@
    "t": "Position bleue %1$s, position verte %2$s, durée totale %3$s",
    "src": "a=b"
   },
+  "main/strings_playback.xml#playback_branch_number": {
+   "t": "Branche n° %1$d",
+   "src": "b"
+  },
+  "main/strings_playback.xml#playback_custom_anchor": {
+   "t": "Ancrage personnalisé",
+   "src": "b",
+   "why": "\"manuel\" can read as triggered by hand"
+  },
+  "main/strings_playback.xml#a11y_branch_times": {
+   "t": "Branche de %1$s à %2$s",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_previous_branch": {
+   "t": "Branche précédente",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_next_branch": {
+   "t": "Branche suivante",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_delete_branch": {
+   "t": "Supprimer la branche",
+   "src": "a=b"
+  },
   "main/strings_policies.xml#cast_file_too_large": {
    "t": "Ce morceau est trop volumineux pour être casté (plus de %1$s).",
    "src": "a"
@@ -1558,6 +1591,15 @@
   "main/strings_viewmodel.xml#share_unsupported": {
    "t": "Partage un lien YouTube, SoundCloud ou Bandcamp.",
    "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_branch_deleted": {
+   "t": "Branche supprimée",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_anchor_reset": {
+   "t": "Saut d'ancrage réinitialisé",
+   "src": "a=b",
+   "why": "same anchor term as tuning_highlight_anchor"
   },
   "full/strings_faq_full.xml#faq_tune_saved": {
    "t": "En mode local, l'appli enregistre tes réglages avec chaque morceau. En mode serveur, ajoute le morceau aux favoris pour enregistrer ses réglages.",

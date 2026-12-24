@@ -87,11 +87,11 @@
     <string name="error_local_source_unlinked">This analysis isn\'t linked to a source file. Use Add Audio to re-link it.</string>
     <string name="error_local_source_missing">The source audio file is no longer available. Use Add Audio to analyze it again.</string>
 
-    <string name="export_note">Exports using current tuning.</string>
+    <string name="export_note">Exports using current tuning and deleted branches.</string>
     <!-- %1$s: the audio mode name, for example Nightcore. -->
-    <string name="export_note_mode">Exports using current tuning. Audio mode: %1$s.</string>
+    <string name="export_note_mode">Exports using current tuning and deleted branches. Audio mode: %1$s.</string>
     <!-- %1$s: the audio mode name; %2$d: the effect intensity in percent (50 to 150). -->
-    <string name="export_note_mode_intensity">Exports using current tuning. Audio mode: %1$s (intensity %2$d).</string>
+    <string name="export_note_mode_intensity">Exports using current tuning and deleted branches. Audio mode: %1$s (intensity %2$d).</string>
 
     <!-- Media notification title while a track loads. -->
     <string name="notification_loading">Loading</string>

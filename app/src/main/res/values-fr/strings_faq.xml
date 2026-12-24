@@ -19,7 +19,8 @@
     <string name="faq_tune_remove_sequential">%1$s\u202F: quand des temps qui se suivent sautent de la même distance, seul le premier saut est conservé.</string>
     <string name="faq_tune_highlight_anchor">%1$s\u202F: signale le saut qui est toujours effectué et qui empêche le morceau de se terminer.</string>
     <string name="faq_tune_highlight_upcoming">%1$s\u202F: illumine le prochain saut avant qu\'il ait lieu.</string>
-    <string name="faq_tune_reset">Appuie sur «\u202F%1$s\u202F» pour rétablir les réglages par défaut.</string>
+    <string name="faq_tune_delete_branch">Pour supprimer une branche, appuie sur sa ligne dans la visualisation, puis sur l\'icône de la corbeille.</string>
+    <string name="faq_tune_reset">Appuie sur «\u202F%1$s\u202F» pour rétablir les réglages par défaut et toutes les branches supprimées.</string>
     <string name="faq_audio_modes_title">Que sont les modes audio\u202F?</string>
     <string name="faq_audio_modes_open">Les modes audio sont des effets qui changent le son du morceau. En mode Jukebox, appuie sur «\u202F%1$s\u202F», puis sur «\u202F%2$s\u202F».</string>
     <string name="faq_audio_modes_nightcore">Nightcore\u202F: plus rapide et plus aigu.</string>

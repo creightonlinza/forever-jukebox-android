@@ -37,6 +37,7 @@
     <string name="info_track_length">Durée du morceau\u202F: %1$s</string>
     <string name="info_total_beats">Nombre total de temps\u202F: %1$d</string>
     <string name="info_total_branches">Nombre total de branches\u202F: %1$d</string>
+    <string name="info_deleted_branches">Branches supprimées\u202F: %1$d</string>
     <string name="navigation_home">Accueil</string>
     <string name="navigation_listen">Écouter</string>
     <string name="input_add_audio">Ajouter de l\'audio</string>

@@ -59,6 +59,16 @@ class FavoriteTuningDriftPolicyTest {
     }
 
     @Test
+    fun reportsDriftForABranchDeletedAfterTheSave() {
+        val favorites = listOf(favorite(tuningParams = "d=4"))
+        val changed = stateFor(favorites = favorites, tuning = TuningState(deletedEdgeIds = listOf(4, 9)))
+        val restored = stateFor(favorites = favorites, tuning = TuningState(deletedEdgeIds = listOf(4)))
+
+        assertTrue(hasFavoriteTuningDrift(changed, favoriteForCurrentTrack(changed)))
+        assertFalse(hasFavoriteTuningDrift(restored, favoriteForCurrentTrack(restored)))
+    }
+
+    @Test
     fun reportsDriftWhenTuningDiffersFromTheSavedTuning() {
         val state = stateFor(
             favorites = listOf(favorite(tuningParams = "jb=1&am=lofi")),

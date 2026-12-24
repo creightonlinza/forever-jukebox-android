@@ -311,6 +311,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
                 // The fullscreen screen draws its own strip over this one.
                 spectrumTap = viewModel.spectrumTap.takeUnless { state.fullscreenVisualizationVisible },
                 onSelectBeat = viewModel::selectBeat,
+                branchActions = viewModel.branchActions,
                 onSelectWubMachinePosition = viewModel::selectWubMachinePosition,
                 playlist = state.playlist,
                 onOpenPlaylist = onOpenPlaylist,
@@ -359,6 +360,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
             durationSeconds = playback.trackDurationSeconds,
             totalBeats = totalBeats,
             totalBranches = totalBranches,
+            deletedBranches = tuning.deletedEdgeIds.size,
             onClose = { showInfo = false }
         )
     }
@@ -368,11 +370,6 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
             playback.castSupportedAudioModes
         } else {
             localAudioModeOptions
-        }
-        // Keyed on everything the check reads: a cast status or a track load can land while the
-        // dialog is open, and the engine's deleted branches change only alongside vizData.
-        val branchTuningNonDefault = remember(tuning, playback.isCasting, playback.vizData) {
-            viewModel.canResetBranchTuning()
         }
         TuningDialog(
             initialThreshold = tuning.threshold,
@@ -397,7 +394,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
             },
             audioModeOptions = audioModeOptions,
             isAudioModePickerEnabled = !playback.isCasting || audioModeOptions.isNotEmpty(),
-            branchTuningNonDefault = branchTuningNonDefault,
+            branchTuningNonDefault = hasBranchTuningToReset(state),
             onDismiss = { showTuning = false },
             onResetBranchTuning = viewModel::resetBranchTuningDefaults,
             onResetAudioMode = viewModel::resetAudioModeDefaults,

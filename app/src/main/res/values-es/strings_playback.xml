@@ -39,4 +39,10 @@
     <string name="a11y_enable_option">Activar %1$s</string>
     <string name="a11y_disable_option">Desactivar %1$s</string>
     <string name="a11y_canon_positions">Posición azul %1$s, posición verde %2$s, total %3$s</string>
+    <string name="playback_branch_number">Rama #%1$d</string>
+    <string name="playback_custom_anchor">Ancla personalizada</string>
+    <string name="a11y_branch_times">Rama de %1$s a %2$s</string>
+    <string name="a11y_previous_branch">Rama anterior</string>
+    <string name="a11y_next_branch">Rama siguiente</string>
+    <string name="a11y_delete_branch">Eliminar rama</string>
 </resources>

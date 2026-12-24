@@ -351,7 +351,8 @@ class JukeboxEngine(
     }
 
     fun deleteEdge(edge: Edge) {
-        if (edge === customAnchorEdge) {
+        // By id, so a repeated delete of the anchor cannot reach the real branch on the same beats.
+        if (isCustomAnchorEdge(edge)) {
             clearCustomAnchor()
             return
         }

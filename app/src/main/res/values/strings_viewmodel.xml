@@ -53,4 +53,7 @@
     <string name="share_needs_server_mode">Switch to server mode to add tracks.</string>
     <string name="share_no_server">Set up a Forever Jukebox server first.</string>
     <string name="share_unsupported">Share a YouTube, SoundCloud, or Bandcamp link.</string>
+    <string name="toast_branch_deleted">Branch deleted</string>
+    <!-- The anchor is the jump that is always taken, so the track does not end. -->
+    <string name="toast_anchor_reset">Anchor branch reset</string>
 </resources>

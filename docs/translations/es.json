@@ -383,16 +383,17 @@
    "src": "a"
   },
   "main/strings_core.xml#export_note": {
-   "t": "Se exporta con el ajuste actual.",
-   "src": "a=b"
+   "t": "Se exporta con el ajuste actual y sin las ramas eliminadas.",
+   "src": "merged",
+   "why": "Web says 'ajustes' (Settings in es-ES Android) and is ambiguous; the deleted branches stay out of the export."
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "Se exporta con el ajuste actual. Modo de audio: %1$s.",
-   "src": "a=b"
+   "t": "Se exporta con el ajuste actual y sin las ramas eliminadas. Modo de audio: %1$s.",
+   "src": "merged"
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "Se exporta con el ajuste actual. Modo de audio: %1$s (intensidad %2$d).",
-   "src": "a=b"
+   "t": "Se exporta con el ajuste actual y sin las ramas eliminadas. Modo de audio: %1$s (intensidad %2$d).",
+   "src": "merged"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "Cargando",
@@ -566,6 +567,10 @@
   "main/strings_dialogs.xml#info_total_branches": {
    "t": "Total de ramas: %1$d",
    "src": "own"
+  },
+  "main/strings_dialogs.xml#info_deleted_branches": {
+   "t": "Ramas eliminadas: %1$d",
+   "src": "a=b"
   },
   "main/strings_dialogs.xml#navigation_home": {
    "t": "Inicio",
@@ -765,8 +770,12 @@
    "t": "%1$s: ilumina el siguiente salto antes de que ocurra.",
    "src": "a"
   },
+  "main/strings_faq.xml#faq_tune_delete_branch": {
+   "t": "Para eliminar una rama, toca su línea en la visualización y luego el icono de la papelera.",
+   "src": "b"
+  },
   "main/strings_faq.xml#faq_tune_reset": {
-   "t": "Toca %1$s para volver al ajuste predeterminado.",
+   "t": "Toca %1$s para volver al ajuste predeterminado y recuperar todas las ramas eliminadas.",
    "src": "a=b"
   },
   "main/strings_faq.xml#faq_audio_modes_title": {
@@ -1180,6 +1189,31 @@
    "t": "Posición azul %1$s, posición verde %2$s, total %3$s",
    "src": "a=b"
   },
+  "main/strings_playback.xml#playback_branch_number": {
+   "t": "Rama #%1$d",
+   "src": "web",
+   "why": "number sign as in the web app"
+  },
+  "main/strings_playback.xml#playback_custom_anchor": {
+   "t": "Ancla personalizada",
+   "src": "web"
+  },
+  "main/strings_playback.xml#a11y_branch_times": {
+   "t": "Rama de %1$s a %2$s",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_previous_branch": {
+   "t": "Rama anterior",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_next_branch": {
+   "t": "Rama siguiente",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_delete_branch": {
+   "t": "Eliminar rama",
+   "src": "a=b"
+  },
   "main/strings_policies.xml#cast_file_too_large": {
    "t": "Esta pista es demasiado grande para transmitirla (más de %1$s).",
    "src": "merged"
@@ -1580,6 +1614,15 @@
   "main/strings_viewmodel.xml#share_unsupported": {
    "t": "Comparte un enlace de YouTube, SoundCloud o Bandcamp.",
    "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_branch_deleted": {
+   "t": "Rama eliminada",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_anchor_reset": {
+   "t": "Salto de ancla restablecido",
+   "src": "a=b",
+   "why": "same anchor term as tuning_highlight_anchor"
   },
   "full/strings_faq_full.xml#faq_tune_saved": {
    "t": "En el modo local, la app guarda tu ajuste con cada pista. En el modo servidor, añade la pista a Favoritos para guardar su ajuste.",

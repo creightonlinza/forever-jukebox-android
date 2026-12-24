@@ -8,8 +8,10 @@ import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.canonicalTrackId
 import com.foreverjukebox.app.data.favoriteSourceTypeFromProvider
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
+import com.foreverjukebox.app.engine.Edge
 import com.foreverjukebox.app.engine.JukeboxState
 import com.foreverjukebox.app.engine.UpcomingJump
+import com.foreverjukebox.app.engine.VisualizationData
 import com.foreverjukebox.app.visualization.JumpLine
 import java.time.OffsetDateTime
 
@@ -80,12 +82,12 @@ internal fun tuningParamsForCurrentTrack(
 // Whether a branch tuning reset would change anything. Listed field by field rather than derived
 // from the saved-params string, so a future non-tuning param can never count as tuning.
 // The jump highlights are sticky preferences that a reset keeps, so they never count.
-internal fun hasNonDefaultBranchTuning(
-    tuning: TuningState,
-    hasDeletedBranches: Boolean,
-    hasNonDefaultAnchor: Boolean
-): Boolean {
+// On device the visualization data leaves out an anchor on the track's own default edge, which a
+// reset would not change. While casting the receiver reports even a default-edge anchor.
+internal fun hasBranchTuningToReset(state: UiState): Boolean {
+    val tuning = state.tuning
     val defaults = TuningState()
+    val anchor = if (state.playback.isCasting) tuning.anchor else state.playback.vizData?.userAnchorEdgeId
     return tuning.threshold != null ||
         tuning.minProb != defaults.minProb ||
         tuning.maxProb != defaults.maxProb ||
@@ -93,31 +95,24 @@ internal fun hasNonDefaultBranchTuning(
         tuning.justBackwards ||
         tuning.minJumpDistancePercent > 0 ||
         tuning.removeSequential ||
-        hasDeletedBranches ||
-        hasNonDefaultAnchor
+        tuning.deletedEdgeIds.isNotEmpty() ||
+        anchor != null
 }
 
-// Reads deleted branches and the anchor from whichever source is live. On device the engine owns
-// them; its visualization data leaves out an anchor on the track's own default edge, which a reset
-// would not change. While casting the receiver reports them, including a default-edge anchor.
-internal fun hasBranchTuningToReset(
-    state: UiState,
-    engineHasDeletedBranches: () -> Boolean
-): Boolean {
-    val tuning = state.tuning
-    return if (state.playback.isCasting) {
-        hasNonDefaultBranchTuning(
-            tuning = tuning,
-            hasDeletedBranches = tuning.deletedEdgeIds.isNotEmpty(),
-            hasNonDefaultAnchor = tuning.anchor != null
-        )
-    } else {
-        hasNonDefaultBranchTuning(
-            tuning = tuning,
-            hasDeletedBranches = engineHasDeletedBranches(),
-            hasNonDefaultAnchor = state.playback.vizData?.userAnchorEdgeId != null
-        )
-    }
+// Drops a selection the rebuild filtered out, so it cannot come back with a later rebuild.
+internal fun PlaybackState.withRebuiltVizData(vizData: VisualizationData?): PlaybackState {
+    val rebuilt = copy(vizData = vizData)
+    return rebuilt.copy(selectedEdgeId = rebuilt.selectedEdge()?.id)
+}
+
+internal fun PlaybackState.selectedEdge(): Edge? =
+    selectedEdgeId?.let { id -> vizData?.edges?.firstOrNull { it.id == id } }
+
+/** The branch [step] places after the selected one, wrapping at both ends; null without a selection. */
+internal fun PlaybackState.adjacentEdgeId(step: Int): Int? {
+    val edges = vizData?.edges ?: return null
+    val index = edges.indexOfFirst { it.id == selectedEdgeId }
+    return if (index < 0) null else edges[(index + step).mod(edges.size)].id
 }
 
 internal fun isAudioModeOff(wireValue: String): Boolean {
@@ -173,9 +168,8 @@ internal fun autoFavoriteForUserSuppliedTrack(
 }
 
 // Tuning as it stands right now, from whichever source is live. Unlike the capture path this
-// reads no engine state, so it can be recomputed on every frame; the engine's deleted branches
-// are left out, and the comparison ignores them to match. While casting, a phone-only mode in
-// [savedParams] counts as live, as a cast commit keeps it.
+// reads no engine state, so it can be recomputed on every frame. While casting, a phone-only mode
+// in [savedParams] counts as live, as a cast commit keeps it.
 internal fun liveTuningParams(state: UiState, savedParams: String? = null): String? {
     val playback = state.playback
     val audioMode = if (playback.isCasting) {

@@ -70,6 +70,7 @@ fun FaqPanel() {
                 LabeledBullet(R.string.faq_tune_remove_sequential, R.string.tuning_remove_sequential)
                 LabeledBullet(R.string.faq_tune_highlight_anchor, R.string.tuning_highlight_anchor)
                 LabeledBullet(R.string.faq_tune_highlight_upcoming, R.string.tuning_highlight_upcoming_jump)
+                BulletListItem(stringResource(R.string.faq_tune_delete_branch))
                 LabeledBullet(R.string.faq_tune_reset, R.string.common_reset)
                 BulletListItem(stringResource(R.string.faq_tune_saved))
             }

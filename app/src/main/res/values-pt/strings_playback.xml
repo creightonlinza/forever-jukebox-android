@@ -39,4 +39,10 @@
     <string name="a11y_enable_option">Ativar %1$s</string>
     <string name="a11y_disable_option">Desativar %1$s</string>
     <string name="a11y_canon_positions">Posição azul %1$s, posição verde %2$s, total %3$s</string>
+    <string name="playback_branch_number">Ramificação #%1$d</string>
+    <string name="playback_custom_anchor">Âncora personalizada</string>
+    <string name="a11y_branch_times">Ramificação de %1$s para %2$s</string>
+    <string name="a11y_previous_branch">Ramificação anterior</string>
+    <string name="a11y_next_branch">Próxima ramificação</string>
+    <string name="a11y_delete_branch">Excluir ramificação</string>
 </resources>
