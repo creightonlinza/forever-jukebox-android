@@ -562,6 +562,7 @@ internal fun ColumnScope.LocalListenScreen(
     onSetSpectrumEnabled: (Boolean) -> Unit,
     spectrumTap: SpectrumTap?,
     onSelectBeat: (Int) -> Unit,
+    branchActions: BranchActions,
     onSelectWubMachinePosition: (Double) -> Unit,
     playlist: JukeboxPlaylistState,
     onOpenPlaylist: () -> Unit,
@@ -617,6 +618,7 @@ internal fun ColumnScope.LocalListenScreen(
             onSetSpectrumEnabled = onSetSpectrumEnabled,
             spectrumTap = spectrumTap,
             onSelectBeat = onSelectBeat,
+            branchActions = branchActions,
             onSelectWubMachinePosition = onSelectWubMachinePosition,
             playlist = playlist,
             onOpenPlaylist = onOpenPlaylist,
@@ -643,6 +645,7 @@ private fun ColumnScope.LocalVisualizationPanel(
     onSetSpectrumEnabled: (Boolean) -> Unit,
     spectrumTap: SpectrumTap?,
     onSelectBeat: (Int) -> Unit,
+    branchActions: BranchActions,
     onSelectWubMachinePosition: (Double) -> Unit,
     playlist: JukeboxPlaylistState,
     onOpenPlaylist: () -> Unit,
@@ -689,6 +692,7 @@ private fun ColumnScope.LocalVisualizationPanel(
             modifier = jukeboxModifier,
             spectrumTap = spectrumTap,
             onSelectBeat = onSelectBeat,
+            branchActions = branchActions,
             onSelectWubMachinePosition = onSelectWubMachinePosition
         )
 
@@ -701,6 +705,8 @@ private fun ColumnScope.LocalVisualizationPanel(
             onSetSpectrumEnabled = onSetSpectrumEnabled
         )
         LocalVisualizationBottomControls(
+            playback = playback,
+            branchActions = branchActions,
             playlist = playlist,
             onOpenPlaylist = onOpenPlaylist,
             onOpenFullscreen = onOpenFullscreen
@@ -718,6 +724,7 @@ private fun LocalVisualizationContent(
     modifier: Modifier,
     spectrumTap: SpectrumTap?,
     onSelectBeat: (Int) -> Unit,
+    branchActions: BranchActions,
     onSelectWubMachinePosition: (Double) -> Unit
 ) {
     if (playback.playMode == PlaybackMode.Autocanonizer) {
@@ -765,6 +772,8 @@ private fun LocalVisualizationContent(
             highlightAnchorBranch = tuning.highlightAnchorBranch,
             upcomingJump = visibleUpcomingJump(playback, tuning),
             onSelectBeat = onSelectBeat,
+            selectedEdge = playback.selectedEdge(),
+            onSelectEdge = branchActions.onSelect,
             modifier = modifier
         )
     }
@@ -832,20 +841,29 @@ private fun BoxScope.LocalVisualizationTopEndControls(
 }
 
 // Transport lives in the persistent playback bar; the viz overlay keeps only
-// the playlist and fullscreen shortcuts.
+// the selected branch and the playlist and fullscreen shortcuts.
 @Composable
 private fun BoxScope.LocalVisualizationBottomControls(
+    playback: PlaybackState,
+    branchActions: BranchActions,
     playlist: JukeboxPlaylistState,
     onOpenPlaylist: () -> Unit,
     onOpenFullscreen: () -> Unit
 ) {
     val showPlaylistControls = shouldShowPlaylistControls(playlist)
+    val selectedEdge = playback.selectedEdge()
     Row(
         modifier = Modifier
             .align(Alignment.BottomEnd)
             .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.Bottom
     ) {
+        if (selectedEdge != null) {
+            Box(modifier = Modifier.weight(1f)) {
+                BranchBar(selectedEdge, branchActions, buttonSize = SmallButtonHeight)
+            }
+        }
         if (showPlaylistControls && shouldShowActivePlaylistControls(playlist)) {
             SquareIconButton(
                 onClick = onOpenPlaylist,

@@ -39,4 +39,10 @@
     <string name="a11y_enable_option">%1$s aktivieren</string>
     <string name="a11y_disable_option">%1$s deaktivieren</string>
     <string name="a11y_canon_positions">Blaue Position %1$s, grüne Position %2$s, Gesamtlänge %3$s</string>
+    <string name="playback_branch_number">Sprungpfad #%1$d</string>
+    <string name="playback_custom_anchor">Eigener Anker</string>
+    <string name="a11y_branch_times">Sprungpfad von %1$s zu %2$s</string>
+    <string name="a11y_previous_branch">Vorheriger Sprungpfad</string>
+    <string name="a11y_next_branch">Nächster Sprungpfad</string>
+    <string name="a11y_delete_branch">Sprungpfad löschen</string>
 </resources>

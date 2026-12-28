@@ -199,6 +199,7 @@ private fun AppContent(viewModel: MainViewModel, twoPane: Boolean, leftPaneWidth
                         onTogglePlayback = viewModel::togglePlayback,
                         onSetVisualization = viewModel::setActiveVisualization,
                         onSelectBeat = viewModel::selectBeat,
+                        branchActions = viewModel.branchActions,
                         onSelectWubMachinePosition = viewModel::selectWubMachinePosition,
                         onSetWubMachineLoop = viewModel::setWubMachineLoop,
                         onSetSpectrumEnabled = viewModel::setSpectrumEnabled,

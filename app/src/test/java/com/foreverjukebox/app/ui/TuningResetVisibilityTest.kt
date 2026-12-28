@@ -13,13 +13,7 @@ class TuningResetVisibilityTest {
 
     @Test
     fun defaultTuningHasNothingToReset() {
-        assertFalse(
-            hasNonDefaultBranchTuning(
-                TuningState(),
-                hasDeletedBranches = false,
-                hasNonDefaultAnchor = false
-            )
-        )
+        assertFalse(hasBranchTuningToReset(localState()))
     }
 
     @Test
@@ -31,86 +25,49 @@ class TuningResetVisibilityTest {
             TuningState(ramp = 12),
             TuningState(justBackwards = true),
             TuningState(minJumpDistancePercent = 10),
-            TuningState(removeSequential = true)
+            TuningState(removeSequential = true),
+            TuningState(deletedEdgeIds = listOf(3))
         )
         cases.forEach { tuning ->
-            assertTrue(
-                tuning.toString(),
-                hasNonDefaultBranchTuning(tuning, hasDeletedBranches = false, hasNonDefaultAnchor = false)
-            )
+            assertTrue(tuning.toString(), hasBranchTuningToReset(localState().copy(tuning = tuning)))
         }
-        assertTrue(hasNonDefaultBranchTuning(TuningState(), hasDeletedBranches = true, hasNonDefaultAnchor = false))
-        assertTrue(hasNonDefaultBranchTuning(TuningState(), hasDeletedBranches = false, hasNonDefaultAnchor = true))
     }
 
     @Test
     fun highlightAnchorBranchIsStickyAndNeverCounts() {
-        assertFalse(
-            hasNonDefaultBranchTuning(
-                TuningState(highlightAnchorBranch = true),
-                hasDeletedBranches = false,
-                hasNonDefaultAnchor = false
-            )
-        )
+        assertFalse(hasBranchTuningToReset(localState().copy(tuning = TuningState(highlightAnchorBranch = true))))
     }
 
     @Test
     fun computedThresholdAloneDoesNotCount() {
-        assertFalse(
-            hasNonDefaultBranchTuning(
-                TuningState(computedThreshold = 31),
-                hasDeletedBranches = false,
-                hasNonDefaultAnchor = false
-            )
-        )
+        assertFalse(hasBranchTuningToReset(localState().copy(tuning = TuningState(computedThreshold = 31))))
     }
 
     @Test
-    fun localPlaybackReadsDeletedBranchesFromTheEngine() {
-        val state = localState()
-
-        assertFalse(hasBranchTuningToReset(state) { false })
-        assertTrue(hasBranchTuningToReset(state) { true })
+    fun localPlaybackCountsANonDefaultUserAnchor() {
+        assertTrue(hasBranchTuningToReset(localState(userAnchorEdgeId = 7)))
     }
 
     @Test
-    fun localPlaybackCountsOnlyANonDefaultUserAnchor() {
-        // The engine's visualization data leaves out an anchor on the default edge.
-        assertFalse(hasBranchTuningToReset(localState(userAnchorEdgeId = null)) { false })
-        assertTrue(hasBranchTuningToReset(localState(userAnchorEdgeId = 7)) { false })
+    fun localPlaybackIgnoresAnAnchorOnTheDefaultEdge() {
+        val state = localState().copy(tuning = TuningState(anchor = AnchorParam.EdgeId(7)))
+
+        assertFalse(hasBranchTuningToReset(state))
     }
 
     @Test
-    fun localPlaybackIgnoresTheCastMirrorFields() {
-        val state = localState().copy(
-            tuning = TuningState(deletedEdgeIds = listOf(3), anchor = AnchorParam.EdgeId(7))
-        )
-
-        assertFalse(hasBranchTuningToReset(state) { false })
+    fun castingReadsTheReceiverAnchor() {
+        assertFalse(hasBranchTuningToReset(castState(TuningState())))
+        assertTrue(hasBranchTuningToReset(castState(TuningState(anchor = AnchorParam.EdgeId(7)))))
     }
 
     @Test
-    fun castingReadsTheReceiverMirroredState() {
-        assertFalse(hasBranchTuningToReset(castState(TuningState())) { true })
-        assertTrue(hasBranchTuningToReset(castState(TuningState(deletedEdgeIds = listOf(3)))) { false })
-        assertTrue(hasBranchTuningToReset(castState(TuningState(anchor = AnchorParam.EdgeId(7)))) { false })
-        assertTrue(hasBranchTuningToReset(castState(TuningState(justBackwards = true))) { false })
-    }
-
-    @Test
-    fun castingIgnoresTheLocalEngineAndVisualization() {
+    fun castingIgnoresTheLocalVisualization() {
         val state = castState(TuningState()).let {
             it.copy(playback = it.playback.copy(vizData = vizData(userAnchorEdgeId = 7)))
         }
-        var engineCalls = 0
 
-        assertFalse(
-            hasBranchTuningToReset(state) {
-                engineCalls++
-                true
-            }
-        )
-        assertEquals(0, engineCalls)
+        assertFalse(hasBranchTuningToReset(state))
     }
 
     @Test

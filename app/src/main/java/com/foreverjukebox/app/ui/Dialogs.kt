@@ -394,6 +394,7 @@ fun TrackInfoDialog(
     durationSeconds: Double?,
     totalBeats: Int,
     totalBranches: Int,
+    deletedBranches: Int,
     onClose: () -> Unit
 ) {
     val durationText = durationSeconds?.let { formatDuration(it) } ?: "00:00:00"
@@ -408,6 +409,7 @@ fun TrackInfoDialog(
                 Text(stringResource(R.string.info_track_length, durationText))
                 Text(stringResource(R.string.info_total_beats, totalBeats))
                 Text(stringResource(R.string.info_total_branches, totalBranches))
+                Text(stringResource(R.string.info_deleted_branches, deletedBranches))
             }
         }
     )

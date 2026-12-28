@@ -721,11 +721,10 @@ class TuningParamsCodecTest {
     }
 
     @Test
-    fun savedTuningParamsEquivalentIgnoresDeletedBranches() {
-        // Edge ids are positional in the rebuilt graph, so a restored list can differ
-        // numerically from the saved one.
-        assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("jb=1&d=4,9", "jb=1"))
-        assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("d=4,9", "d=9,4"))
+    fun savedTuningParamsEquivalentComparesDeletedBranchesInAnyOrder() {
+        assertFalse(TuningParamsCodec.savedTuningParamsEquivalent("jb=1&d=4,9", "jb=1"))
+        assertFalse(TuningParamsCodec.savedTuningParamsEquivalent("d=4,9", "d=4"))
+        assertTrue(TuningParamsCodec.savedTuningParamsEquivalent("d=4,9", "d=9,4,9"))
     }
 
     @Test

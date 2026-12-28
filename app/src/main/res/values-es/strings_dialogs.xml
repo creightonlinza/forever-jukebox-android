@@ -37,6 +37,7 @@
     <string name="info_track_length">Duración de la pista: %1$s</string>
     <string name="info_total_beats">Total de beats: %1$d</string>
     <string name="info_total_branches">Total de ramas: %1$d</string>
+    <string name="info_deleted_branches">Ramas eliminadas: %1$d</string>
     <string name="navigation_home">Inicio</string>
     <string name="navigation_listen">Escuchar</string>
     <string name="input_add_audio">Añadir audio</string>

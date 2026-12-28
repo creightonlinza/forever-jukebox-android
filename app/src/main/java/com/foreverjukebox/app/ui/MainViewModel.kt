@@ -37,6 +37,7 @@ import com.foreverjukebox.app.data.canonicalTrackId
 import com.foreverjukebox.app.data.parseTrackId
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.data.sourceProviderFromRaw
+import com.foreverjukebox.app.engine.isCustomAnchorEdge
 import com.foreverjukebox.app.audio.LoadingAudioFeedbackController
 import com.foreverjukebox.app.audio.SoundPoolLoadingAudioFeedbackPlayer
 import com.foreverjukebox.app.audio.SpectrumTap
@@ -4227,12 +4228,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 playback = it.playback.copy(
                     currentBeatIndex = index,
+                    selectedEdgeId = null,
                     beatVisits = engine.getBeatVisits(),
                     isRunning = controller.isPlaying(),
                     isPaused = controller.isPaused(),
                     canonizerOtherIndex = null
                 )
             )
+        }
+    }
+
+    val branchActions = BranchActions(
+        // A tap on the selected branch deselects it.
+        onSelect = { id -> selectBranch(id.takeIf { it != state.value.playback.selectedEdgeId }) },
+        onStep = { step -> selectBranch(state.value.playback.adjacentEdgeId(step)) },
+        onDelete = ::deleteSelectedBranch
+    )
+
+    private fun selectBranch(edgeId: Int?) {
+        _state.update { it.copy(playback = it.playback.copy(selectedEdgeId = edgeId)) }
+    }
+
+    private fun deleteSelectedBranch() {
+        val edge = state.value.playback.selectedEdge() ?: return
+        // Cleared first, so a second tap finds nothing to delete.
+        selectBranch(null)
+        viewModelScope.launch {
+            if (!tuningCoordinator.deleteBranch(edge)) return@launch
+            // Deleting the custom anchor's edge resets the anchor.
+            val message = if (isCustomAnchorEdge(edge)) R.string.toast_anchor_reset else R.string.toast_branch_deleted
+            showToast(UiText.Res(message))
         }
     }
 
@@ -4523,10 +4548,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         analyticsChangedTuneControls(previousTuning, nextTuning).forEach(analytics::logTune)
-    }
-
-    fun canResetBranchTuning(): Boolean {
-        return hasBranchTuningToReset(state.value, playbackCoordinator::hasDeletedEdges)
     }
 
     fun resetBranchTuningDefaults() {

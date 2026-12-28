@@ -213,8 +213,6 @@ object TuningParamsCodec {
      * Whether two persisted tuning strings describe the same tuning. Favorites arrive from the web
      * app as well as from here, so key order, legacy spellings (`lg`, `jb=true`, `am=off`), and
      * explicitly written defaults all have to read as a match against a locally built string.
-     *
-     * Deleted branches (`d`) are excluded.
      */
     fun savedTuningParamsEquivalent(left: String?, right: String?): Boolean {
         return canonicalSavedTuningParams(left) == canonicalSavedTuningParams(right)
@@ -232,9 +230,7 @@ object TuningParamsCodec {
             base = TuningState(),
             parsed = parsed
         ).copy(
-            // Dropped rather than compared: edge ids are positional in the rebuilt graph, so a
-            // restored list can differ numerically from the saved one.
-            deletedEdgeIds = emptyList()
+            deletedEdgeIds = parsed?.deletedEdgeIds.orEmpty().distinct().sorted()
         )
         return buildSavedTuningParams(
             tuning = tuning,

@@ -39,4 +39,6 @@
     <string name="share_needs_server_mode">曲を追加するには、サーバーモードに切り替えてください。</string>
     <string name="share_no_server">先にForever Jukeboxサーバーを設定してください。</string>
     <string name="share_unsupported">YouTube、SoundCloud、Bandcampのリンクを共有してください。</string>
+    <string name="toast_branch_deleted">分岐を削除しました</string>
+    <string name="toast_anchor_reset">アンカージャンプをリセットしました</string>
 </resources>

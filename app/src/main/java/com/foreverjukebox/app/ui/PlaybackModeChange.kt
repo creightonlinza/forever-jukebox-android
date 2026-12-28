@@ -73,6 +73,7 @@ internal fun playbackStateAfterPlayModeApplied(
 ): PlaybackState {
     return playback.copy(
         playMode = mode,
+        selectedEdgeId = null,
         hasDisplayTitle = !playback.trackTitle.isNullOrBlank()
     )
 }

@@ -109,13 +109,18 @@ class EngineTuningStateTest {
     }
 
     @Test
-    fun mirroringTheEngineCopiesItsAnchorAndKeepsDeletedBranchesAndHighlight() {
+    fun mirroringTheEngineCopiesItsAnchorAndDeletedBranchesAndKeepsHighlight() {
         val custom = AnchorParam.Custom(CustomAnchor(289, 23))
-        val current = TuningState(highlightAnchorBranch = true, deletedEdgeIds = listOf(4, 9))
+        val current = TuningState(highlightAnchorBranch = true, deletedEdgeIds = listOf(4))
 
         val mirrored = tuningMirroringEngine(
             current,
-            engineTuningState(config = JukeboxConfig(), computedThreshold = 31, anchor = custom)
+            engineTuningState(
+                config = JukeboxConfig(),
+                computedThreshold = 31,
+                deletedEdgeIds = listOf(4, 9),
+                anchor = custom
+            )
         )
 
         assertEquals(custom, mirrored.anchor)

@@ -38,6 +38,10 @@ import kotlin.math.sqrt
 private const val EDGE_SAMPLE_LIMIT = 300
 private const val EDGE_AVOID_RADIUS = 6f
 private const val BEAT_SELECT_THRESHOLD = 16f
+private const val CURVE_SAMPLE_STEPS = 20
+private const val MAX_DRAWN_EDGES = 2500
+private val EDGE_SELECT_RADIUS = 16.dp
+private val SELECTED_EDGE_WIDTH = 2.5.dp
 private const val ARC_VERTICAL_GUTTER = 4f
 private val TILE_DOT_RADIUS = 2.dp
 private val TILE_MARKER_MIN_WIDTH = 3.dp
@@ -82,7 +86,9 @@ fun JukeboxVisualization(
     highlightAnchorBranch: Boolean = false,
     beatTiles: Boolean = false,
     beatVisits: List<Int> = emptyList(),
-    upcomingJump: UpcomingJump? = null
+    upcomingJump: UpcomingJump? = null,
+    selectedEdge: Edge? = null,
+    onSelectEdge: (edgeId: Int?) -> Unit = {}
 ) {
     var layoutSize by remember { mutableStateOf(IntSize.Zero) }
 
@@ -107,7 +113,7 @@ fun JukeboxVisualization(
         modifier = modifier
             .fillMaxSize()
             .onSizeChanged { layoutSize = it }
-            .pointerInput(data, positions, beatTiles) {
+            .pointerInput(data, positions, beatTiles, edgeRouting) {
                 detectTapGestures { tap ->
                     if (data == null || positions.isEmpty()) return@detectTapGestures
                     val beatIndex = if (beatTiles) {
@@ -123,7 +129,15 @@ fun JukeboxVisualization(
                         onSelectBeat(beatIndex)
                         return@detectTapGestures
                     }
-                    // Branch selection disabled.
+                    val edge = findNearestEdge(
+                        tap,
+                        positions,
+                        drawnEdges(data.edges),
+                        center,
+                        edgeRouting,
+                        EDGE_SELECT_RADIUS.toPx()
+                    )
+                    onSelectEdge(edge?.id)
                 }
             }
     ) {
@@ -151,9 +165,11 @@ fun JukeboxVisualization(
             currentIndex = currentIndex,
             currentBeatDuration = data?.beats?.getOrNull(currentIndex)?.duration ?: 0.0,
             upcomingEdge = upcomingEdge,
+            selectedEdge = selectedEdge,
             jumpLine = jumpLine,
             center = center,
             beatHighlight = themeTokens.beatHighlight,
+            edgeSelected = themeTokens.edgeSelected,
             beatTiles = beatTiles,
             edgeRouting = edgeRouting
         )
@@ -177,22 +193,13 @@ private fun BaseLayer(
     Canvas(modifier = Modifier.fillMaxSize().graphicsLayer { }) {
         if (data == null || positions.isEmpty()) return@Canvas
 
-        val edges = data.edges
-        val maxEdges = 2500
-        val step = if (edges.size > maxEdges) {
-            kotlin.math.ceil(edges.size / maxEdges.toDouble()).toInt()
-        } else {
-            1
-        }
-
-        for (i in edges.indices step step) {
-            val edge = edges[i]
+        for (edge in drawnEdges(data.edges)) {
             if (edge.deleted) continue
             drawEdge(edge, positions, center, edgeStroke, 1.0f, edgeRouting)
         }
 
         if (highlightAnchorBranch && data.anchorEdgeId != null) {
-            for (edge in edges) {
+            for (edge in data.edges) {
                 if (edge.deleted || edge.id != data.anchorEdgeId) {
                     continue
                 }
@@ -236,9 +243,11 @@ private fun OverlayLayer(
     currentIndex: Int,
     currentBeatDuration: Double,
     upcomingEdge: Edge?,
+    selectedEdge: Edge?,
     jumpLine: JumpLine?,
     center: Offset,
     beatHighlight: Color,
+    edgeSelected: Color,
     beatTiles: Boolean,
     edgeRouting: EdgeRouting
 ) {
@@ -267,6 +276,10 @@ private fun OverlayLayer(
 
     Canvas(modifier = Modifier.fillMaxSize()) {
         if (positions.isEmpty()) return@Canvas
+
+        if (selectedEdge != null) {
+            drawEdge(selectedEdge, positions, center, edgeSelected, SELECTED_EDGE_WIDTH.toPx(), edgeRouting)
+        }
 
         if (currentIndex >= 0 && upcomingEdge != null && !upcomingEdge.deleted) {
             val phase = beatPhase(nowState - beatStartedAt, currentBeatDuration)
@@ -352,6 +365,54 @@ private fun findNearestBeat(tap: Offset, positions: List<VizPoint>): Int? {
         }
     }
     return if (bestIndex >= 0 && bestDist <= BEAT_SELECT_THRESHOLD) bestIndex else null
+}
+
+// A large graph draws an even sample of its branches.
+private fun drawnEdges(edges: List<Edge>): List<Edge> {
+    val step = (edges.size + MAX_DRAWN_EDGES - 1) / MAX_DRAWN_EDGES
+    return if (step <= 1) edges else edges.filterIndexed { index, _ -> index % step == 0 }
+}
+
+/** The branch drawn closest to [tap], or null when none is within [maxDistance]. */
+internal fun findNearestEdge(
+    tap: Offset,
+    positions: List<VizPoint>,
+    edges: List<Edge>,
+    center: Offset,
+    edgeRouting: EdgeRouting,
+    maxDistance: Float
+): Edge? = edges
+    .map { it to distanceToEdge(tap, it, positions, center, edgeRouting) }
+    .minByOrNull { (_, distance) -> distance }
+    ?.takeIf { (_, distance) -> distance <= maxDistance }
+    ?.first
+
+private fun distanceToEdge(
+    tap: Offset,
+    edge: Edge,
+    positions: List<VizPoint>,
+    center: Offset,
+    edgeRouting: EdgeRouting
+): Float {
+    val from = positions.getOrNull(edge.src.which) ?: return Float.MAX_VALUE
+    val to = positions.getOrNull(edge.dest.which) ?: return Float.MAX_VALUE
+    val (controlX, controlY) = resolveEdgeGeometry(
+        from = from,
+        to = to,
+        positions = positions,
+        center = center,
+        edgeRouting = edgeRouting,
+        fromIndex = edge.src.which,
+        toIndex = edge.dest.which
+    ).control ?: return distanceToSegment(tap.x, tap.y, from.x, from.y, to.x, to.y)
+    return (0..CURVE_SAMPLE_STEPS).map { step ->
+        val t = step / CURVE_SAMPLE_STEPS.toFloat()
+        val rest = 1 - t
+        Offset(
+            rest * rest * from.x + 2 * rest * t * controlX + t * t * to.x,
+            rest * rest * from.y + 2 * rest * t * controlY + t * t * to.y
+        )
+    }.zipWithNext { a, b -> distanceToSegment(tap.x, tap.y, a.x, a.y, b.x, b.y) }.min()
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawEdge(

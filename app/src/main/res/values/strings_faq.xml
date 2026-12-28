@@ -32,7 +32,8 @@
     <string name="faq_tune_remove_sequential">%1$s: when beats in a row jump the same distance, keeps only the first jump.</string>
     <string name="faq_tune_highlight_anchor">%1$s: marks the jump that is always taken, so the track does not end.</string>
     <string name="faq_tune_highlight_upcoming">%1$s: lights the next jump before it happens.</string>
-    <string name="faq_tune_reset">Tap %1$s to restore the default tuning.</string>
+    <string name="faq_tune_delete_branch">To delete a branch, tap its line in the visualization, then tap the trash icon.</string>
+    <string name="faq_tune_reset">Tap %1$s to restore the default tuning and all deleted branches.</string>
 
     <!-- Audio mode names stay in English. -->
     <string name="faq_audio_modes_title">What are the audio modes?</string>

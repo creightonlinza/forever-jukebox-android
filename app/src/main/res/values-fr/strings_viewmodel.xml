@@ -39,4 +39,6 @@
     <string name="share_needs_server_mode">Passe en mode serveur pour ajouter des morceaux.</string>
     <string name="share_no_server">Configure d\'abord un serveur Forever Jukebox.</string>
     <string name="share_unsupported">Partage un lien YouTube, SoundCloud ou Bandcamp.</string>
+    <string name="toast_branch_deleted">Branche supprimée</string>
+    <string name="toast_anchor_reset">Saut d\'ancrage réinitialisé</string>
 </resources>

@@ -26,6 +26,7 @@ data class ThemeTokens(
     val beatFill: Color,
     val beatHighlight: Color,
     val vizBackground: Color,
+    val edgeSelected: Color,
     // Destructive actions and the anchor-branch highlight share one red.
     val danger: Color,
     // Autocanonizer cursor/tile colors (match the web palette by default).
@@ -35,6 +36,7 @@ data class ThemeTokens(
 
 data class ThemeConfig(val dark: ThemeTokens, val light: ThemeTokens)
 
+internal val DefaultEdgeSelectedColor = Color(0xFFB48CFF)
 internal val DefaultDangerColor = Color(0xFFE35A5A)
 internal val DefaultCanonMainColor = Color(0xFF4F8FFF)
 internal val DefaultCanonOtherColor = Color(0xFF10DF00)
@@ -55,6 +57,7 @@ private val DarkTokens = ThemeTokens(
     beatFill = Color(0xFFFFD46A),
     beatHighlight = Color(0xFFFFD46A),
     vizBackground = Color(0xFF232B3D),
+    edgeSelected = DefaultEdgeSelectedColor,
     danger = DefaultDangerColor,
     canonMain = DefaultCanonMainColor,
     canonOther = DefaultCanonOtherColor
@@ -76,6 +79,7 @@ private val LightTokens = ThemeTokens(
     beatFill = Color(0xFFB144FF),
     beatHighlight = Color(0xFFB144FF),
     vizBackground = Color(0xFFE9DBFF),
+    edgeSelected = Color(0xFF7F39FB),
     danger = DefaultDangerColor,
     canonMain = DefaultCanonMainColor,
     canonOther = DefaultCanonOtherColor
@@ -123,7 +127,7 @@ internal fun parseThemeTokens(obj: JSONObject): ThemeTokens {
     for (key in keys) {
         raw[key] = obj.getString(key)
     }
-    val optionalKeys = listOf("titleGlow", "danger", "canonMain", "canonOther")
+    val optionalKeys = listOf("titleGlow", "edgeSelected", "danger", "canonMain", "canonOther")
     for (key in optionalKeys) {
         if (obj.has(key)) {
             raw[key] = obj.getString(key)
@@ -151,6 +155,7 @@ internal fun themeTokensFromRaw(raw: Map<String, String>): ThemeTokens {
         beatFill = parseColor(raw.getValue("beatFill")),
         beatHighlight = parseColor(raw.getValue("beatHighlight")),
         vizBackground = parseColor(raw.getValue("vizBackground")),
+        edgeSelected = raw["edgeSelected"]?.let(::parseColor) ?: DefaultEdgeSelectedColor,
         danger = raw["danger"]?.let(::parseColor) ?: DefaultDangerColor,
         canonMain = raw["canonMain"]?.let(::parseColor) ?: DefaultCanonMainColor,
         canonOther = raw["canonOther"]?.let(::parseColor) ?: DefaultCanonOtherColor

@@ -147,7 +147,7 @@ internal fun stateAfterCastDisconnect(state: UiState): UiState {
             castAudioModeWireValue = JukeboxAudioMode.Off.wireValue,
             castSupportedAudioModes = emptyList()
         ),
-        // Deleted edges are receiver-reported; on device they stay empty.
+        // The receiver's deleted edges do not apply to the local engine, which holds no track here.
         tuning = state.tuning.copy(deletedEdgeIds = emptyList()),
         playlist = state.playlist.deactivate()
     )

@@ -80,6 +80,7 @@ internal fun FullscreenVisualizationScreen(
     onTogglePlayback: () -> Unit,
     onSetVisualization: (Int) -> Unit,
     onSelectBeat: (Int) -> Unit,
+    branchActions: BranchActions,
     onSelectWubMachinePosition: (Double) -> Unit,
     onSetWubMachineLoop: (Boolean) -> Unit,
     onSetSpectrumEnabled: (Boolean) -> Unit,
@@ -141,6 +142,7 @@ internal fun FullscreenVisualizationScreen(
             modifier = Modifier.size(squareSize),
             jukeboxModifier = jukeboxModifier,
             onSelectBeat = onSelectBeat,
+            branchActions = branchActions,
             onSelectWubMachinePosition = onSelectWubMachinePosition
         )
 
@@ -177,6 +179,18 @@ internal fun FullscreenVisualizationScreen(
                     checked = playback.spectrumEnabled,
                     onCheckedChange = onSetSpectrumEnabled,
                     size = 36.dp
+                )
+            }
+            playback.selectedEdge()?.let { edge ->
+                BranchBar(
+                    edge = edge,
+                    actions = branchActions,
+                    buttonSize = 36.dp,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .windowInsetsPadding(WindowInsets.systemBars)
+                        .padding(horizontal = BottomBarHorizontalPadding)
+                        .padding(bottom = BottomBarVerticalPadding + bottomBarHeight + 8.dp)
                 )
             }
         }
@@ -255,6 +269,7 @@ private fun FullscreenVisualizationContent(
     modifier: Modifier,
     jukeboxModifier: Modifier,
     onSelectBeat: (Int) -> Unit,
+    branchActions: BranchActions,
     onSelectWubMachinePosition: (Double) -> Unit
 ) {
     Box(
@@ -286,6 +301,8 @@ private fun FullscreenVisualizationContent(
                 highlightAnchorBranch = tuning.highlightAnchorBranch,
                 upcomingJump = visibleUpcomingJump(playback, tuning),
                 onSelectBeat = onSelectBeat,
+                selectedEdge = playback.selectedEdge(),
+                onSelectEdge = branchActions.onSelect,
                 modifier = jukeboxModifier
             )
         }

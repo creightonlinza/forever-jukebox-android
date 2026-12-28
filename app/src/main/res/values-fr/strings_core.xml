@@ -51,9 +51,9 @@
     <string name="error_native_analysis_unavailable">L\'analyse locale native n\'est pas disponible.</string>
     <string name="error_local_source_unlinked">Cette analyse n\'est liée à aucun fichier source. Utilise «\u202FAjouter de l\'audio\u202F» pour la relier à nouveau.</string>
     <string name="error_local_source_missing">Le fichier audio source n\'est plus disponible. Utilise «\u202FAjouter de l\'audio\u202F» pour l\'analyser à nouveau.</string>
-    <string name="export_note">L\'export utilise les réglages actuels.</string>
-    <string name="export_note_mode">L\'export utilise les réglages actuels. Mode audio\u202F: %1$s.</string>
-    <string name="export_note_mode_intensity">L\'export utilise les réglages actuels. Mode audio\u202F: %1$s (intensité %2$d).</string>
+    <string name="export_note">L\'export tient compte des réglages actuels et des branches supprimées.</string>
+    <string name="export_note_mode">L\'export tient compte des réglages actuels et des branches supprimées. Mode audio\u202F: %1$s.</string>
+    <string name="export_note_mode_intensity">L\'export tient compte des réglages actuels et des branches supprimées. Mode audio\u202F: %1$s (intensité %2$d).</string>
     <string name="notification_loading">Chargement</string>
     <string name="notification_loading_progress">Chargement – %1$d\u00A0%%</string>
     <string name="notification_loading_failed">Échec du chargement</string>

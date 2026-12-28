@@ -19,7 +19,8 @@
     <string name="faq_tune_remove_sequential">%1$s: quando batidas seguidas saltam a mesma distância, mantém só o primeiro salto.</string>
     <string name="faq_tune_highlight_anchor">%1$s: marca o salto que sempre acontece e que impede a faixa de terminar.</string>
     <string name="faq_tune_highlight_upcoming">%1$s: ilumina o próximo salto antes de ele acontecer.</string>
-    <string name="faq_tune_reset">Toque em %1$s para restaurar os ajustes padrão.</string>
+    <string name="faq_tune_delete_branch">Para excluir uma ramificação, toque na linha dela na visualização e depois no ícone de lixeira.</string>
+    <string name="faq_tune_reset">Toque em %1$s para restaurar os ajustes padrão e todas as ramificações excluídas.</string>
     <string name="faq_audio_modes_title">O que são os modos de áudio?</string>
     <string name="faq_audio_modes_open">Os modos de áudio são efeitos que mudam o som da faixa. No modo Jukebox, toque em %1$s e depois em %2$s.</string>
     <string name="faq_audio_modes_nightcore">Nightcore: mais rápido e mais agudo.</string>

@@ -380,16 +380,17 @@
    "src": "a=b"
   },
   "main/strings_core.xml#export_note": {
-   "t": "現在の調整でエクスポートします。",
-   "src": "a=b"
+   "t": "現在の調整と削除した分岐を反映してエクスポートします。",
+   "src": "a",
+   "why": "Glossary: tuning = 調整 (チューニング reads as instrument tuning in a music app). Glossary: export = エクスポート (Android Contacts uses エクスポート)."
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "現在の調整でエクスポートします。オーディオモード：%1$s。",
-   "src": "a=b"
+   "t": "現在の調整と削除した分岐を反映してエクスポートします。オーディオモード：%1$s。",
+   "src": "a"
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "現在の調整でエクスポートします。オーディオモード：%1$s（強さ %2$d）。",
-   "src": "a=b"
+   "t": "現在の調整と削除した分岐を反映してエクスポートします。オーディオモード：%1$s（強さ %2$d）。",
+   "src": "a"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "読み込み中",
@@ -564,6 +565,10 @@
   "main/strings_dialogs.xml#info_total_branches": {
    "t": "分岐総数：%1$d",
    "src": "a"
+  },
+  "main/strings_dialogs.xml#info_deleted_branches": {
+   "t": "削除した分岐：%1$d",
+   "src": "a=b"
   },
   "main/strings_dialogs.xml#navigation_home": {
    "t": "ホーム",
@@ -767,9 +772,15 @@
    "t": "%1$s：次のジャンプを、実行される前に光らせます。",
    "src": "b"
   },
+  "main/strings_faq.xml#faq_tune_delete_branch": {
+   "t": "分岐を削除するには、ビジュアライザーで分岐の線をタップしてから、ゴミ箱アイコンをタップします。",
+   "src": "b",
+   "why": "names the branch in place of a pronoun"
+  },
   "main/strings_faq.xml#faq_tune_reset": {
-   "t": "「%1$s」をタップすると、デフォルトの調整に戻ります。",
-   "src": "a=b"
+   "t": "「%1$s」をタップすると、デフォルトの調整に戻り、削除した分岐もすべて復元されます。",
+   "src": "b",
+   "why": "avoids 戻る twice"
   },
   "main/strings_faq.xml#faq_audio_modes_title": {
    "t": "オーディオモードとは？",
@@ -1183,6 +1194,30 @@
    "t": "青の位置 %1$s、緑の位置 %2$s、全体 %3$s",
    "src": "a=b"
   },
+  "main/strings_playback.xml#playback_branch_number": {
+   "t": "分岐 #%1$d",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#playback_custom_anchor": {
+   "t": "カスタムアンカー",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_branch_times": {
+   "t": "%1$sから%2$sへの分岐",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_previous_branch": {
+   "t": "前の分岐",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_next_branch": {
+   "t": "次の分岐",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_delete_branch": {
+   "t": "分岐を削除",
+   "src": "a=b"
+  },
   "main/strings_policies.xml#cast_file_too_large": {
    "t": "この曲はサイズが大きすぎるため、キャストできません（%1$s超）。",
    "src": "a"
@@ -1575,6 +1610,15 @@
   "main/strings_viewmodel.xml#share_unsupported": {
    "t": "YouTube、SoundCloud、Bandcampのリンクを共有してください。",
    "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_branch_deleted": {
+   "t": "分岐を削除しました",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_anchor_reset": {
+   "t": "アンカージャンプをリセットしました",
+   "src": "a=b",
+   "why": "same anchor term as tuning_highlight_anchor"
   },
   "full/strings_faq_full.xml#faq_tune_saved": {
    "t": "ローカルモードでは、調整が曲ごとに保存されます。サーバーモードでは、曲をお気に入りに追加すると調整が保存されます。",

@@ -89,6 +89,19 @@ class JukeboxEngineCustomAnchorTest {
     }
 
     @Test
+    fun aRepeatedDeleteOfTheCustomAnchorKeepsTheRealBranchOnTheSameBeats() {
+        val engine = loadedEngine()
+        val real = engine.getGraphState()!!.allEdges.first { it.src.which - it.dest.which >= MIN_CUSTOM_ANCHOR_GAP }
+        assertTrue(engine.setCustomAnchor(real.src.which, real.dest.which))
+        val custom = engine.getVisualizationData()!!.edges.single { isCustomAnchorEdge(it) }
+
+        repeat(2) { engine.deleteEdge(custom) }
+
+        assertNull(engine.getCustomAnchor())
+        assertFalse(real.deleted)
+    }
+
+    @Test
     fun tuningResetClearsAPinnedBranchAnchor() {
         val engine = loadedEngine()
         val backward = engine.getGraphState()!!.allEdges.first { edge ->

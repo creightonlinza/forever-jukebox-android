@@ -377,16 +377,17 @@
    "src": "a=b"
   },
   "main/strings_core.xml#export_note": {
-   "t": "Exporta com os ajustes atuais.",
-   "src": "a=b"
+   "t": "Exporta com os ajustes atuais, sem as ramificações excluídas.",
+   "src": "a",
+   "why": "Deleted branches stay out of the export; draft B reads as if they are included."
   },
   "main/strings_core.xml#export_note_mode": {
-   "t": "Exporta com os ajustes atuais. Modo de áudio: %1$s.",
-   "src": "a=b"
+   "t": "Exporta com os ajustes atuais, sem as ramificações excluídas. Modo de áudio: %1$s.",
+   "src": "a"
   },
   "main/strings_core.xml#export_note_mode_intensity": {
-   "t": "Exporta com os ajustes atuais. Modo de áudio: %1$s (intensidade %2$d).",
-   "src": "a=b"
+   "t": "Exporta com os ajustes atuais, sem as ramificações excluídas. Modo de áudio: %1$s (intensidade %2$d).",
+   "src": "a"
   },
   "main/strings_core.xml#notification_loading": {
    "t": "Carregando",
@@ -561,6 +562,10 @@
   },
   "main/strings_dialogs.xml#info_total_branches": {
    "t": "Total de ramificações: %1$d",
+   "src": "a=b"
+  },
+  "main/strings_dialogs.xml#info_deleted_branches": {
+   "t": "Ramificações excluídas: %1$d",
    "src": "a=b"
   },
   "main/strings_dialogs.xml#navigation_home": {
@@ -761,9 +766,13 @@
    "t": "%1$s: ilumina o próximo salto antes de ele acontecer.",
    "src": "b"
   },
+  "main/strings_faq.xml#faq_tune_delete_branch": {
+   "t": "Para excluir uma ramificação, toque na linha dela na visualização e depois no ícone de lixeira.",
+   "src": "a=b"
+  },
   "main/strings_faq.xml#faq_tune_reset": {
-   "t": "Toque em %1$s para restaurar os ajustes padrão.",
-   "src": "a"
+   "t": "Toque em %1$s para restaurar os ajustes padrão e todas as ramificações excluídas.",
+   "src": "a=b"
   },
   "main/strings_faq.xml#faq_audio_modes_title": {
    "t": "O que são os modos de áudio?",
@@ -1176,6 +1185,32 @@
    "t": "Posição azul %1$s, posição verde %2$s, total %3$s",
    "src": "a=b"
   },
+  "main/strings_playback.xml#playback_branch_number": {
+   "t": "Ramificação #%1$d",
+   "src": "own",
+   "why": "the sign shows that the number is an id, and \"nº\" is longer"
+  },
+  "main/strings_playback.xml#playback_custom_anchor": {
+   "t": "Âncora personalizada",
+   "src": "b",
+   "why": "\"manual\" can read as triggered by hand"
+  },
+  "main/strings_playback.xml#a11y_branch_times": {
+   "t": "Ramificação de %1$s para %2$s",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_previous_branch": {
+   "t": "Ramificação anterior",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_next_branch": {
+   "t": "Próxima ramificação",
+   "src": "a=b"
+  },
+  "main/strings_playback.xml#a11y_delete_branch": {
+   "t": "Excluir ramificação",
+   "src": "a=b"
+  },
   "main/strings_policies.xml#cast_file_too_large": {
    "t": "Esta faixa é grande demais para ser transmitida (mais de %1$s).",
    "src": "a=b"
@@ -1572,6 +1607,15 @@
   "main/strings_viewmodel.xml#share_unsupported": {
    "t": "Compartilhe um link do YouTube, SoundCloud ou Bandcamp.",
    "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_branch_deleted": {
+   "t": "Ramificação excluída",
+   "src": "a=b"
+  },
+  "main/strings_viewmodel.xml#toast_anchor_reset": {
+   "t": "Salto de âncora redefinido",
+   "src": "a=b",
+   "why": "same anchor term as tuning_highlight_anchor"
   },
   "full/strings_faq_full.xml#faq_tune_saved": {
    "t": "No modo Local, o app salva seus ajustes com cada faixa. No modo Servidor, adicione a faixa aos Favoritos para salvar os ajustes dela.",

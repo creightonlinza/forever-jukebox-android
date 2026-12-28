@@ -19,7 +19,8 @@
     <string name="faq_tune_remove_sequential">%1$s：連続するビートが同じ距離をジャンプする場合、最初のジャンプだけを残します。</string>
     <string name="faq_tune_highlight_anchor">%1$s：必ず実行されるジャンプに印を付けます。このジャンプがあるため、曲は終わりません。</string>
     <string name="faq_tune_highlight_upcoming">%1$s：次のジャンプを、実行される前に光らせます。</string>
-    <string name="faq_tune_reset">「%1$s」をタップすると、デフォルトの調整に戻ります。</string>
+    <string name="faq_tune_delete_branch">分岐を削除するには、ビジュアライザーで分岐の線をタップしてから、ゴミ箱アイコンをタップします。</string>
+    <string name="faq_tune_reset">「%1$s」をタップすると、デフォルトの調整に戻り、削除した分岐もすべて復元されます。</string>
     <string name="faq_audio_modes_title">オーディオモードとは？</string>
     <string name="faq_audio_modes_open">オーディオモードは、曲の聞こえ方を変えるエフェクトです。Jukeboxモードで「%1$s」をタップしてから「%2$s」をタップします。</string>
     <string name="faq_audio_modes_nightcore">Nightcore：速く、高い音になります。</string>
