@@ -315,6 +315,58 @@ class FavoriteTuningDriftPolicyTest {
         assertTrue(hasFavoriteTuningDrift(state, favoriteForCurrentTrack(state)))
     }
 
+    @Test
+    fun aStarUpdateOutsideJukeboxSavesOnlyThePlayMode() {
+        val other = favorite(id = OTHER_JOB_ID, tuningParams = "jb=1")
+        for (mode in listOf(PlaybackMode.Autocanonizer, PlaybackMode.WubMachine)) {
+            val state = stateFor(
+                favorites = listOf(
+                    favorite(tuningParams = "jb=1&d=3,5"),
+                    favorite(id = YOUTUBE_ID, tuningParams = "thresh=45"),
+                    other
+                ),
+                playback = loadedPlayback().copy(lastYouTubeId = YOUTUBE_ID, playMode = mode)
+            )
+            val savedMode = mode.toFavoritePlayModeOrNull()
+
+            assertEquals(
+                mode.name,
+                listOf(
+                    favorite(tuningParams = "jb=1&d=3,5", playMode = savedMode),
+                    favorite(id = YOUTUBE_ID, tuningParams = "thresh=45", playMode = savedMode),
+                    other
+                ),
+                favoritesUpdatedFromCurrentTrack(state) { null }
+            )
+        }
+    }
+
+    @Test
+    fun aStarUpdateInJukeboxSavesTheLiveTuningAndPlayMode() {
+        val favorites = listOf(
+            favorite(tuningParams = "jb=1&am=instrumental", playMode = FavoritePlayMode.Autocanonizer)
+        )
+        val onDevice = stateFor(favorites = favorites)
+        val casting = stateFor(
+            favorites = favorites,
+            tuning = TuningState(justBackwards = true, deletedEdgeIds = listOf(4)),
+            playback = castingPlayback(castTotalBeats = 400)
+        )
+
+        assertEquals(
+            listOf(favorite(tuningParams = "thresh=45")),
+            favoritesUpdatedFromCurrentTrack(onDevice) { "thresh=45" }
+        )
+        assertEquals(
+            listOf(favorite(tuningParams = "jb=1&am=instrumental")),
+            favoritesUpdatedFromCurrentTrack(onDevice) { "jb=1" }
+        )
+        assertEquals(
+            listOf(favorite(tuningParams = "jb=1&d=4")),
+            favoritesUpdatedFromCurrentTrack(casting) { "stale-engine-params" }
+        )
+    }
+
     private fun stateFor(
         favorites: List<FavoriteTrack> = emptyList(),
         tuning: TuningState = TuningState(),

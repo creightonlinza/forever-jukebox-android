@@ -242,6 +242,30 @@ internal fun hasFavoriteTuningDrift(state: UiState, favorite: FavoriteTrack?): B
     )
 }
 
+// Favorites after a tap on a drifted star. Every entry the track matches is updated under its stored
+// id, as a track can match both its job id and an older source id.
+internal fun favoritesUpdatedFromCurrentTrack(
+    state: UiState,
+    engineTuningParams: () -> String?
+): List<FavoriteTrack> {
+    val trackIds = state.playback.reusableTrackIdsForMatching()
+    val playMode = state.playback.playMode.toFavoritePlayModeOrNull()
+    val liveTuning = tuningParamsForCurrentTrack(
+        state,
+        favoriteForCurrentTrack(state)?.tuningParams,
+        engineTuningParams
+    )
+    return state.favorites.map { favorite ->
+        if (canonicalTrackId(favorite.uniqueSongId) in trackIds) {
+            // Outside Jukebox (a stored mode) the star compares only the mode, so it saves only that.
+            val tuningParams = if (playMode == null) liveTuning else favorite.tuningParams
+            favorite.copy(tuningParams = tuningParams, playMode = playMode)
+        } else {
+            favorite
+        }
+    }
+}
+
 @StringRes
 internal fun favoriteActionContentDescription(
     isFavorite: Boolean,
