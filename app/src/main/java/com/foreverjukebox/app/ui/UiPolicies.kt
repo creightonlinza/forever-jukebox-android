@@ -5,7 +5,7 @@ import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
-import com.foreverjukebox.app.data.canonicalTrackId
+import com.foreverjukebox.app.data.canonicalJobId
 import com.foreverjukebox.app.data.favoriteSourceTypeFromProvider
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.engine.Edge
@@ -125,43 +125,21 @@ internal fun isAudioModeOff(wireValue: String): Boolean {
     return normalized.isEmpty() || normalized == JukeboxAudioMode.Off.wireValue
 }
 
-internal fun favoriteForCurrentTrack(state: UiState): FavoriteTrack? =
-    favoriteForTrackIds(state.favorites, state.playback.reusableTrackIdsForMatching())
-
-// The favorite saved under the first of [trackIds] that has one.
-private fun favoriteForTrackIds(favorites: List<FavoriteTrack>, trackIds: Iterable<String?>): FavoriteTrack? =
-    trackIds.mapNotNull(::canonicalTrackId).firstNotNullOfOrNull { trackId ->
-        favorites.firstOrNull { canonicalTrackId(it.uniqueSongId) == trackId }
-    }
-
-// Tuning saved with a track's favorite, for a track picked outside the Favorites list.
-internal fun favoriteTuningParams(
-    favorites: List<FavoriteTrack>,
-    jobId: String,
-    youtubeId: String? = null
-): String? = favoriteForTrackIds(favorites, listOf(jobId, youtubeId))?.tuningParams
-
-// Renames favorites stored under [legacyTrackId] to the job id; a favorite already stored under the job id wins.
-internal fun favoritesWithTrackIdMigrated(
-    favorites: List<FavoriteTrack>,
-    legacyTrackId: String,
-    jobTrackId: String
-): List<FavoriteTrack> {
-    if (favorites.any { canonicalTrackId(it.uniqueSongId) == jobTrackId }) {
-        return favoritesWithoutTrack(favorites, legacyTrackId) ?: favorites
-    }
-    return favorites.map {
-        if (canonicalTrackId(it.uniqueSongId) == legacyTrackId) it.copy(uniqueSongId = jobTrackId) else it
-    }
+internal fun favoriteForCurrentTrack(state: UiState): FavoriteTrack? {
+    val jobId = canonicalJobId(state.playback.lastJobId) ?: return null
+    return state.favorites.firstOrNull { it.uniqueSongId == jobId }
 }
 
-// Favorites minus every entry saved under trackId, or null when none matched.
+// Tuning saved with a track's favorite, for a track picked outside the Favorites list.
+internal fun favoriteTuningParams(favorites: List<FavoriteTrack>, jobId: String): String? =
+    favorites.firstOrNull { it.uniqueSongId == jobId }?.tuningParams
+
+// Favorites minus the entry saved under jobId, or null when none matched.
 internal fun favoritesWithoutTrack(
     favorites: List<FavoriteTrack>,
-    trackId: String
+    jobId: String
 ): List<FavoriteTrack>? {
-    val target = canonicalTrackId(trackId) ?: return null
-    val remaining = favorites.filterNot { canonicalTrackId(it.uniqueSongId) == target }
+    val remaining = favorites.filterNot { it.uniqueSongId == jobId }
     return remaining.takeIf { it.size != favorites.size }
 }
 
@@ -242,28 +220,20 @@ internal fun hasFavoriteTuningDrift(state: UiState, favorite: FavoriteTrack?): B
     )
 }
 
-// Favorites after a tap on a drifted star. Every entry the track matches is updated under its stored
-// id, as a track can match both its job id and an older source id.
-internal fun favoritesUpdatedFromCurrentTrack(
+// The favorite after a tap on a drifted star.
+internal fun favoriteUpdatedFromCurrentTrack(
     state: UiState,
+    favorite: FavoriteTrack,
     engineTuningParams: () -> String?
-): List<FavoriteTrack> {
-    val trackIds = state.playback.reusableTrackIdsForMatching()
+): FavoriteTrack {
     val playMode = state.playback.playMode.toFavoritePlayModeOrNull()
-    val liveTuning = tuningParamsForCurrentTrack(
-        state,
-        favoriteForCurrentTrack(state)?.tuningParams,
-        engineTuningParams
-    )
-    return state.favorites.map { favorite ->
-        if (canonicalTrackId(favorite.uniqueSongId) in trackIds) {
-            // Outside Jukebox (a stored mode) the star compares only the mode, so it saves only that.
-            val tuningParams = if (playMode == null) liveTuning else favorite.tuningParams
-            favorite.copy(tuningParams = tuningParams, playMode = playMode)
-        } else {
-            favorite
-        }
+    // Outside Jukebox (a stored mode) the star compares only the mode, so it saves only that.
+    val tuningParams = if (playMode == null) {
+        tuningParamsForCurrentTrack(state, favorite.tuningParams, engineTuningParams)
+    } else {
+        favorite.tuningParams
     }
+    return favorite.copy(tuningParams = tuningParams, playMode = playMode)
 }
 
 @StringRes

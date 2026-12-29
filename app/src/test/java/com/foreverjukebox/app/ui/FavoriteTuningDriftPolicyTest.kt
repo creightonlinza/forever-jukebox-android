@@ -26,48 +26,14 @@ class FavoriteTuningDriftPolicyTest {
     }
 
     @Test
-    fun findsAFavoriteStoredUnderTheYouTubeId() {
-        val state = stateFor(
-            favorites = listOf(favorite(id = YOUTUBE_ID)),
-            playback = loadedPlayback().copy(lastYouTubeId = YOUTUBE_ID)
+    fun favoriteTuningIsFoundByJobId() {
+        val favorites = listOf(
+            favorite(id = OTHER_JOB_ID, tuningParams = "thresh=20"),
+            favorite(tuningParams = "jb=1&d=3,5")
         )
 
-        assertEquals(YOUTUBE_ID, favoriteForCurrentTrack(state)?.uniqueSongId)
-    }
-
-    @Test
-    fun favoriteTuningIsFoundByJobIdThenByYouTubeId() {
-        val byYouTubeId = favorite(id = YOUTUBE_ID, tuningParams = "thresh=20")
-        val byJobId = favorite(tuningParams = "jb=1&d=3,5")
-
-        assertEquals("jb=1&d=3,5", favoriteTuningParams(listOf(byYouTubeId, byJobId), JOB_ID, YOUTUBE_ID))
-        assertEquals("thresh=20", favoriteTuningParams(listOf(byYouTubeId), JOB_ID, YOUTUBE_ID))
-        assertNull(favoriteTuningParams(listOf(byYouTubeId), JOB_ID))
-        assertNull(favoriteTuningParams(listOf(favorite(id = OTHER_JOB_ID, tuningParams = "jb=1")), JOB_ID, YOUTUBE_ID))
-    }
-
-    @Test
-    fun favoriteUnderTheYouTubeIdMovesToTheJobIdUnlessTheJobHasOne() {
-        val byYouTubeId = favorite(id = YOUTUBE_ID, tuningParams = "thresh=20")
-        val byJobId = favorite(tuningParams = "jb=1")
-
-        assertEquals(
-            listOf(byYouTubeId.copy(uniqueSongId = JOB_ID)),
-            favoritesWithTrackIdMigrated(listOf(byYouTubeId), YOUTUBE_ID, JOB_ID)
-        )
-        assertEquals(
-            listOf(byJobId),
-            favoritesWithTrackIdMigrated(listOf(byYouTubeId, byJobId), YOUTUBE_ID, JOB_ID)
-        )
-    }
-
-    @Test
-    fun onlyAYouTubeSourceIdNamesAVideo() {
-        val youtube = TrackAnalysisResult(sourceId = YOUTUBE_ID, sourceProvider = "youtube")
-
-        assertEquals(YOUTUBE_ID, videoTrackIdFromAnalysis(youtube))
-        assertNull(videoTrackIdFromAnalysis(youtube.copy(sourceProvider = "soundcloud")))
-        assertEquals(YOUTUBE_ID, videoTrackIdFromAnalysis(TrackAnalysisResult(legacyVideoId = YOUTUBE_ID)))
+        assertEquals("jb=1&d=3,5", favoriteTuningParams(favorites, JOB_ID))
+        assertNull(favoriteTuningParams(favorites.take(1), JOB_ID))
     }
 
     @Test
@@ -317,53 +283,38 @@ class FavoriteTuningDriftPolicyTest {
 
     @Test
     fun aStarUpdateOutsideJukeboxSavesOnlyThePlayMode() {
-        val other = favorite(id = OTHER_JOB_ID, tuningParams = "jb=1")
+        val saved = favorite(tuningParams = "jb=1&d=3,5")
         for (mode in listOf(PlaybackMode.Autocanonizer, PlaybackMode.WubMachine)) {
-            val state = stateFor(
-                favorites = listOf(
-                    favorite(tuningParams = "jb=1&d=3,5"),
-                    favorite(id = YOUTUBE_ID, tuningParams = "thresh=45"),
-                    other
-                ),
-                playback = loadedPlayback().copy(lastYouTubeId = YOUTUBE_ID, playMode = mode)
-            )
-            val savedMode = mode.toFavoritePlayModeOrNull()
+            val state = stateFor(playback = loadedPlayback().copy(playMode = mode))
 
             assertEquals(
                 mode.name,
-                listOf(
-                    favorite(tuningParams = "jb=1&d=3,5", playMode = savedMode),
-                    favorite(id = YOUTUBE_ID, tuningParams = "thresh=45", playMode = savedMode),
-                    other
-                ),
-                favoritesUpdatedFromCurrentTrack(state) { null }
+                saved.copy(playMode = mode.toFavoritePlayModeOrNull()),
+                favoriteUpdatedFromCurrentTrack(state, saved) { null }
             )
         }
     }
 
     @Test
     fun aStarUpdateInJukeboxSavesTheLiveTuningAndPlayMode() {
-        val favorites = listOf(
-            favorite(tuningParams = "jb=1&am=instrumental", playMode = FavoritePlayMode.Autocanonizer)
-        )
-        val onDevice = stateFor(favorites = favorites)
+        val saved = favorite(tuningParams = "jb=1&am=instrumental", playMode = FavoritePlayMode.Autocanonizer)
+        val onDevice = stateFor()
         val casting = stateFor(
-            favorites = favorites,
             tuning = TuningState(justBackwards = true, deletedEdgeIds = listOf(4)),
             playback = castingPlayback(castTotalBeats = 400)
         )
 
         assertEquals(
-            listOf(favorite(tuningParams = "thresh=45")),
-            favoritesUpdatedFromCurrentTrack(onDevice) { "thresh=45" }
+            favorite(tuningParams = "thresh=45"),
+            favoriteUpdatedFromCurrentTrack(onDevice, saved) { "thresh=45" }
         )
         assertEquals(
-            listOf(favorite(tuningParams = "jb=1&am=instrumental")),
-            favoritesUpdatedFromCurrentTrack(onDevice) { "jb=1" }
+            favorite(tuningParams = "jb=1&am=instrumental"),
+            favoriteUpdatedFromCurrentTrack(onDevice, saved) { "jb=1" }
         )
         assertEquals(
-            listOf(favorite(tuningParams = "jb=1&d=4")),
-            favoritesUpdatedFromCurrentTrack(casting) { "stale-engine-params" }
+            favorite(tuningParams = "jb=1&d=4"),
+            favoriteUpdatedFromCurrentTrack(casting, saved) { "stale-engine-params" }
         )
     }
 
@@ -399,7 +350,6 @@ class FavoriteTuningDriftPolicyTest {
     private companion object {
         const val JOB_ID = "a3f3c0dc73c6476c9db95c227f9206f2"
         const val OTHER_JOB_ID = "b4e4d1ed84d7587dae0a6d338a0317f3"
-        const val YOUTUBE_ID = "dQw4w9WgXcQ"
         val RECEIVER_MODES = listOf(
             AudioModeOption("off", UiText.Raw("Off")),
             AudioModeOption("nightcore", UiText.Raw("Nightcore"))

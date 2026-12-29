@@ -65,10 +65,6 @@ fun canonicalTrackId(raw: String?): String? {
     return parseTrackId(raw)?.trackId
 }
 
-fun favoriteUniqueSongIdFromTrackId(raw: String?): String? {
-    return canonicalTrackId(raw)
-}
-
 fun isYoutubeLikeSourceId(value: String?): Boolean {
     val normalized = value?.trim().orEmpty()
     return YOUTUBE_ID_REGEX.matches(normalized)

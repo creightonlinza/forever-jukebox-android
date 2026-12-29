@@ -676,9 +676,7 @@ private fun RemoteSongList(
         itemsIndexed(items) { index, item ->
             val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
             val available = isTrackAvailable(trackId)
-            val tuningParams = remember(favorites, item) {
-                favoriteTuningParams(favorites, trackId, videoTrackIdFromRemoteSong(item))
-            }
+            val tuningParams = remember(favorites, trackId) { favoriteTuningParams(favorites, trackId) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

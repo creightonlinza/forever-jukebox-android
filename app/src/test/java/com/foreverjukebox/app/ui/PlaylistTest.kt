@@ -854,9 +854,7 @@ class PlaylistTest {
     }
 
     @Test
-    fun serverPlaylistTrackAcceptsYoutubeSourceIdFromFavorites() {
-        // Regression: favorites pass their uniqueSongId (which may be an 11-char
-        // YouTube source id) into the playlist conversion. It must not be rejected.
+    fun serverPlaylistTrackAcceptsYoutubeIdFromSearch() {
         val youtubeId = "dQw4w9WgXcQ"
 
         val playlistTrack = serverPlaylistTrack(
@@ -1178,14 +1176,13 @@ class PlaylistTest {
     @Test
     fun sourceJobTuningComesFromTheJobEntryThenThePickThenTheFavorite() {
         val jobId = "0123456789abcdef0123456789abcdef"
-        val videoId = "dQw4w9WgXcQ"
         val favorites = listOf(FavoriteTrack(jobId, "Song", "Artist", tuningParams = "thresh=20"))
 
-        assertEquals("jb=1", sourceJobTuning(track(jobId, tuningParams = "jb=1"), "bl=10", favorites, jobId, videoId))
-        assertNull(sourceJobTuning(track(jobId), "bl=10", favorites, jobId, videoId))
-        assertEquals("bl=10", sourceJobTuning(null, "bl=10", favorites, jobId, videoId))
-        assertEquals("thresh=20", sourceJobTuning(null, null, favorites, jobId, videoId))
-        assertNull(sourceJobTuning(null, null, emptyList(), jobId, videoId))
+        assertEquals("jb=1", sourceJobTuning(track(jobId, tuningParams = "jb=1"), "bl=10", favorites, jobId))
+        assertNull(sourceJobTuning(track(jobId), "bl=10", favorites, jobId))
+        assertEquals("bl=10", sourceJobTuning(null, "bl=10", favorites, jobId))
+        assertEquals("thresh=20", sourceJobTuning(null, null, favorites, jobId))
+        assertNull(sourceJobTuning(null, null, emptyList(), jobId))
     }
 
     @Test

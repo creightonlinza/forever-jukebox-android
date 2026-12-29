@@ -1,6 +1,5 @@
 package com.foreverjukebox.app.ui
 
-import com.foreverjukebox.app.data.FavoriteTrack
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -236,145 +235,36 @@ class MainViewModelCastQueueTest {
     }
 
     @Test
-    fun favoriteRemovalTrackIdsForDeletionIncludesYoutubeAndJobIdentity() {
-        val playback = PlaybackState(
-            lastYouTubeId = "dQw4w9WgXcQ",
-            lastJobId = jobId
+    fun resolveKnownJobIdForYoutubeIdFindsTheJobInEveryFeed() {
+        fun song(id: String, sourceId: String) =
+            RemoteSongItem(id = id, sourceProvider = "youtube", sourceId = sourceId, title = "Song")
+        val state = UiState(
+            search = SearchState(
+                topSongs = listOf(song(jobId, "yt_top")),
+                trendingSongs = listOf(song(secondJobId, "yt_trending")),
+                recentSongs = listOf(song(thirdJobId, "yt_recent"))
+            )
         )
 
-        val trackIds = favoriteRemovalTrackIdsForDeletion(playback)
-
-        assertTrue(trackIds.contains("dQw4w9WgXcQ"))
-        assertTrue(trackIds.contains(jobId))
+        assertEquals(jobId, resolveKnownJobIdForYoutubeId(state, "yt_top"))
+        assertEquals(secondJobId, resolveKnownJobIdForYoutubeId(state, "yt_trending"))
+        assertEquals(thirdJobId, resolveKnownJobIdForYoutubeId(state, "yt_recent"))
     }
 
     @Test
-    fun favoriteRemovalTrackIdsForDeletionUsesFallbackJobIdWhenPlaybackJobMissing() {
-        val playback = PlaybackState()
-
-        val trackIds = favoriteRemovalTrackIdsForDeletion(
-            playback = playback,
-            fallbackJobId = secondJobId
-        )
-
-        assertEquals(setOf(secondJobId), trackIds)
-    }
-
-    @Test
-    fun removeFavoritesForTrackIdsRemovesMatchingSimpleIds() {
-        val favorites = listOf(
-            FavoriteTrack(uniqueSongId = "dQw4w9WgXcQ", title = "YouTube", artist = "Artist"),
-            FavoriteTrack(uniqueSongId = jobId, title = "Job", artist = "Artist"),
-            FavoriteTrack(uniqueSongId = "other", title = "Other", artist = "Artist")
-        )
-
-        val filtered = removeFavoritesForTrackIds(
-            favorites = favorites,
-            trackIds = setOf("dQw4w9WgXcQ", jobId)
-        )
-
-        assertEquals(1, filtered.size)
-        assertEquals("other", filtered.first().uniqueSongId)
-    }
-
-    @Test
-    fun resolveKnownJobIdForSourceFindsJobIdInTopSongs() {
+    fun resolveKnownJobIdForYoutubeIdReturnsNullWithoutAMatchingJob() {
         val state = UiState(
             search = SearchState(
                 topSongs = listOf(
-                    RemoteSongItem(
-                        id = jobId,
-                        sourceProvider = "soundcloud",
-                        sourceId = "sc_123",
-                        title = "Top Song"
-                    )
+                    RemoteSongItem(id = null, sourceProvider = "youtube", sourceId = "yt_no_job", title = "Song"),
+                    RemoteSongItem(id = jobId, sourceProvider = "soundcloud", sourceId = "sc_123", title = "Song")
                 )
             )
         )
 
-        val resolved = resolveKnownJobIdForSource(
-            state = state,
-            sourceProvider = "soundcloud",
-            sourceId = "sc_123"
-        )
-
-        assertEquals(jobId, resolved)
-    }
-
-    @Test
-    fun resolveKnownJobIdForSourceFindsJobIdInTrendingAndRecent() {
-        val state = UiState(
-            search = SearchState(
-                trendingSongs = listOf(
-                    RemoteSongItem(
-                        id = secondJobId,
-                        sourceProvider = "bandcamp",
-                        sourceId = "bc_42",
-                        title = "Trending Song"
-                    )
-                ),
-                recentSongs = listOf(
-                    RemoteSongItem(
-                        id = thirdJobId,
-                        sourceProvider = "upload",
-                        sourceId = "upload_9",
-                        title = "Recent Song"
-                    )
-                )
-            )
-        )
-
-        val trendingResolved = resolveKnownJobIdForSource(
-            state = state,
-            sourceProvider = "bandcamp",
-            sourceId = "bc_42"
-        )
-        val recentResolved = resolveKnownJobIdForSource(
-            state = state,
-            sourceProvider = "upload",
-            sourceId = "upload_9"
-        )
-
-        assertEquals(secondJobId, trendingResolved)
-        assertEquals(thirdJobId, recentResolved)
-    }
-
-    @Test
-    fun resolveKnownJobIdForSourceReturnsNullWhenMissingOrInvalid() {
-        val state = UiState(
-            search = SearchState(
-                topSongs = listOf(
-                    RemoteSongItem(
-                        id = null,
-                        sourceProvider = "soundcloud",
-                        sourceId = "sc_123",
-                        title = "Song"
-                    )
-                )
-            )
-        )
-
-        assertNull(
-            resolveKnownJobIdForSource(
-                state = state,
-                sourceProvider = "soundcloud",
-                sourceId = "sc_123"
-            )
-        )
-        assertNull(
-            resolveKnownJobIdForSource(
-                state = state,
-                sourceProvider = "soundcloud",
-                sourceId = "missing"
-            )
-        )
-        assertNull(
-            resolveKnownJobIdForSource(
-                state = state,
-                sourceProvider = " ",
-                sourceId = "sc_123"
-            )
-        )
+        assertNull(resolveKnownJobIdForYoutubeId(state, "yt_no_job"))
+        assertNull(resolveKnownJobIdForYoutubeId(state, "sc_123"))
+        assertNull(resolveKnownJobIdForYoutubeId(state, "missing"))
     }
 
     @Test

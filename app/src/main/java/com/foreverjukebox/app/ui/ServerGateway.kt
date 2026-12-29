@@ -175,13 +175,15 @@ fun trackIdFromRemoteSong(item: RemoteSongItem): String? {
     return canonicalJobId(item.id)
 }
 
-fun videoTrackIdFromRemoteSong(item: RemoteSongItem): String? =
-    videoTrackId(item.sourceProvider, item.sourceId, item.legacyVideoId)
-
-fun videoTrackIdFromAnalysis(response: TrackAnalysisResult): String? =
-    videoTrackId(response.sourceProvider, response.sourceId, response.legacyVideoId)
-
-private fun videoTrackId(sourceProvider: String?, sourceId: String?, legacyVideoId: String?): String? {
-    val youtubeId = sourceId.takeIf { sourceProviderFromRaw(sourceProvider) == SOURCE_PROVIDER_YOUTUBE }
-    return youtubeId?.trim()?.ifBlank { null } ?: legacyVideoId?.trim()?.ifBlank { null }
+fun videoTrackIdFromRemoteSong(item: RemoteSongItem): String? {
+    val provider = sourceProviderFromRaw(item.sourceProvider)
+    val sourceId = item.sourceId?.trim().orEmpty().ifBlank { null }
+    if (provider == SOURCE_PROVIDER_YOUTUBE && sourceId != null) {
+        return sourceId
+    }
+    val legacyVideoId = item.legacyVideoId?.trim().orEmpty().ifBlank { null }
+    if (legacyVideoId != null) {
+        return legacyVideoId
+    }
+    return null
 }
