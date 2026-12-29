@@ -26,16 +26,6 @@ class FavoriteTuningDriftPolicyTest {
     }
 
     @Test
-    fun findsAFavoriteStoredUnderTheYouTubeId() {
-        val state = stateFor(
-            favorites = listOf(favorite(id = YOUTUBE_ID)),
-            playback = loadedPlayback().copy(lastYouTubeId = YOUTUBE_ID)
-        )
-
-        assertEquals(YOUTUBE_ID, favoriteForCurrentTrack(state)?.uniqueSongId)
-    }
-
-    @Test
     fun reportsNoDriftForAStoredAhParam() {
         val tuned = stateFor(
             favorites = listOf(favorite(tuningParams = "jb=1&ah=1")),
@@ -312,7 +302,6 @@ class FavoriteTuningDriftPolicyTest {
     private companion object {
         const val JOB_ID = "a3f3c0dc73c6476c9db95c227f9206f2"
         const val OTHER_JOB_ID = "b4e4d1ed84d7587dae0a6d338a0317f3"
-        const val YOUTUBE_ID = "dQw4w9WgXcQ"
         val RECEIVER_MODES = listOf(
             AudioModeOption("off", UiText.Raw("Off")),
             AudioModeOption("nightcore", UiText.Raw("Nightcore"))

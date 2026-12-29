@@ -351,9 +351,9 @@ internal fun JukeboxPlaylistState.serverEntryFor(trackId: String): PlaylistTrack
 private fun PlaylistTrack.isServerTrack(trackId: String) =
     type == PlaylistTrackType.Server && canonicalTrackId(id) == trackId
 
-// Renames entries stored under [legacyTrackId] to the job id; an existing job entry's settings win.
+// Renames entries stored under [sourceTrackId] to the job id; an existing job entry's settings win.
 internal fun JukeboxPlaylistState.withServerTrackIdMigrated(
-    legacyTrackId: String,
+    sourceTrackId: String,
     jobTrackId: String,
     title: String?,
     artist: String?,
@@ -362,7 +362,7 @@ internal fun JukeboxPlaylistState.withServerTrackIdMigrated(
     val existingJobEntry = serverEntryFor(jobTrackId)
     return copy(
         tracks = tracks.map { track ->
-            if (!track.isServerTrack(legacyTrackId)) return@map track
+            if (!track.isServerTrack(sourceTrackId)) return@map track
             val renamed = track.copy(
                 id = jobTrackId,
                 title = title.takeIfNotBlank() ?: track.title,
@@ -585,9 +585,7 @@ internal fun SavedPlaylistTrack.toPlaylistTrack(): PlaylistTrack? {
 /**
  * Builds a [PlaylistTrack] of [PlaylistTrackType.Server] from an arbitrary track id.
  *
- * Uses [canonicalTrackId] (not the narrower job-id check) so that ids sourced from
- * favorites — which may be YouTube source ids rather than 32-char job ids — are
- * accepted. Returns null only when the id can't be parsed as any known track id.
+ * A video added from search has only its YouTube id until its job exists, so both id kinds are accepted.
  */
 internal fun serverPlaylistTrack(
     trackId: String,

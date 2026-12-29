@@ -185,11 +185,10 @@ class FavoritesUiPolicyTest {
     fun favoritesWithoutTrackDropsOnlyTheMatchingJob() {
         val missing = favorite("5efa4421f5924eee8aac43d997e9aa5a", "Gone", "")
         val kept = favorite("a3f3c0dc73c6476c9db95c227f9206f2", "Kept", "")
-        val sourceId = favorite("wdSfFVe_L3s", "Legacy", "")
 
         assertEquals(
-            listOf(kept, sourceId),
-            favoritesWithoutTrack(listOf(missing, kept, sourceId), missing.uniqueSongId)
+            listOf(kept),
+            favoritesWithoutTrack(listOf(missing, kept), missing.uniqueSongId)
         )
     }
 

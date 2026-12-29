@@ -4,7 +4,7 @@ import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppPreferences
 import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.FavoritesSyncBase
-import com.foreverjukebox.app.data.canonicalTrackId
+import com.foreverjukebox.app.data.canonicalJobId
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
@@ -252,13 +252,7 @@ class FavoritesController(
     fun normalizeFavorites(
         items: List<FavoriteTrack>,
         maxFavorites: Int = sanitizeMaxFavorites(getState().maxFavorites)
-    ): List<FavoriteTrack> {
-        val normalized = items.mapNotNull { item ->
-            val uniqueSongId = canonicalTrackId(item.uniqueSongId) ?: return@mapNotNull null
-            item.copy(uniqueSongId = uniqueSongId)
-        }
-        return sortFavorites(normalized).take(sanitizeMaxFavorites(maxFavorites))
-    }
+    ): List<FavoriteTrack> = sortedJobFavorites(items).take(sanitizeMaxFavorites(maxFavorites))
 
     private fun currentSyncSnapshot(
         codeOverride: String? = null,
@@ -298,20 +292,21 @@ class FavoritesController(
         return code?.trim()?.lowercase()?.ifBlank { null }
     }
 
-    fun sortFavorites(items: List<FavoriteTrack>): List<FavoriteTrack> {
-        val deduped = items.distinctBy { canonicalTrackId(it.uniqueSongId) ?: it.uniqueSongId }
-        return deduped.sortedWith(
-            compareBy<FavoriteTrack, String>(String.CASE_INSENSITIVE_ORDER) { it.title }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.artist }
-        )
-    }
-
     private data class SyncSnapshot(
         val generation: Long,
         val baseUrl: String,
         val code: String?
     )
 }
+
+/** One favorite per job id, by title then artist; entries without a job id are dropped. */
+internal fun sortedJobFavorites(items: List<FavoriteTrack>): List<FavoriteTrack> =
+    items.mapNotNull { item -> canonicalJobId(item.uniqueSongId)?.let { item.copy(uniqueSongId = it) } }
+        .distinctBy { it.uniqueSongId }
+        .sortedWith(
+            compareBy<FavoriteTrack, String>(String.CASE_INSENSITIVE_ORDER) { it.title }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.artist }
+        )
 
 internal data class FavoritesDelta(
     val added: List<FavoriteTrack>,
@@ -324,9 +319,6 @@ internal data class FavoritesDelta(
 internal fun FavoritesDelta.isNoop(): Boolean {
     return added.isEmpty() && removedIds.isEmpty() && updated.isEmpty()
 }
-
-private val FavoriteTrack.syncKey: String
-    get() = canonicalTrackId(uniqueSongId) ?: uniqueSongId
 
 /** The list to write to the server, or null when this device has no change the server lacks. */
 internal fun favoritesToPush(
@@ -343,12 +335,12 @@ internal fun computeFavoritesDelta(
     previous: List<FavoriteTrack>,
     next: List<FavoriteTrack>
 ): FavoritesDelta {
-    val prevMap = previous.associateBy { it.syncKey }
-    val nextMap = next.associateBy { it.syncKey }
-    val added = next.filter { !prevMap.containsKey(it.syncKey) }
+    val prevMap = previous.associateBy { it.uniqueSongId }
+    val nextMap = next.associateBy { it.uniqueSongId }
+    val added = next.filter { !prevMap.containsKey(it.uniqueSongId) }
     val removedIds = prevMap.keys.filterNot { nextMap.containsKey(it) }.toSet()
     val updated = next.filter { item ->
-        val previousItem = prevMap[item.syncKey]
+        val previousItem = prevMap[item.uniqueSongId]
         previousItem != null && previousItem != item
     }
     return FavoritesDelta(added = added, removedIds = removedIds, updated = updated)
@@ -362,16 +354,16 @@ internal fun mergeFavoritesDelta(
     serverFavorites: List<FavoriteTrack>,
     delta: FavoritesDelta
 ): List<FavoriteTrack> {
-    val updatedByKey = delta.updated.associateBy { it.syncKey }
+    val updatedByKey = delta.updated.associateBy { it.uniqueSongId }
     val kept = serverFavorites.mapNotNull { favorite ->
-        when (favorite.syncKey) {
+        when (favorite.uniqueSongId) {
             in delta.removedIds -> null
-            else -> updatedByKey[favorite.syncKey] ?: favorite
+            else -> updatedByKey[favorite.uniqueSongId] ?: favorite
         }
     }
-    val keptKeys = kept.map { it.syncKey }.toSet()
+    val keptKeys = kept.map { it.uniqueSongId }.toSet()
     // An edit naming a favorite the server no longer holds still describes one this device has, so
     // it is carried across rather than dropped, which would delete it here on the response.
-    val restored = delta.updated.filterNot { it.syncKey in keptKeys }
-    return kept + restored + delta.added.filterNot { it.syncKey in keptKeys }
+    val restored = delta.updated.filterNot { it.uniqueSongId in keptKeys }
+    return kept + restored + delta.added.filterNot { it.uniqueSongId in keptKeys }
 }

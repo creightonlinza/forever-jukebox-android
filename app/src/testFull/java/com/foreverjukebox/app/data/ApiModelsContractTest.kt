@@ -226,16 +226,6 @@ class ApiModelsContractTest {
     }
 
     @Test
-    fun favoriteUniqueSongIdFromTrackIdReturnsSimpleIds() {
-        assertEquals("dQw4w9WgXcQ", favoriteUniqueSongIdFromTrackId("dQw4w9WgXcQ"))
-        assertEquals(
-            "a3f3c0dc73c6476c9db95c227f9206f2",
-            favoriteUniqueSongIdFromTrackId("a3f3c0dc73c6476c9db95c227f9206f2")
-        )
-        assertNull(favoriteUniqueSongIdFromTrackId("src:youtube:"))
-    }
-
-    @Test
     fun favoritesSyncPayloadKeepsUnknownWireValuesVerbatim() {
         val payload = """
             {
