@@ -16,8 +16,7 @@ class AutoFavoritePolicyTest {
         favorites: List<FavoriteTrack> = emptyList(),
         maxFavorites: Int = 150,
         trackTitle: String? = "Uploaded Song",
-        trackArtist: String? = "Some Artist",
-        lastYouTubeId: String? = null
+        trackArtist: String? = "Some Artist"
     ): UiState {
         return UiState(
             favorites = favorites,
@@ -26,8 +25,7 @@ class AutoFavoritePolicyTest {
                 trackTitle = trackTitle,
                 trackArtist = trackArtist,
                 trackDurationSeconds = 123.5,
-                lastJobId = jobId,
-                lastYouTubeId = lastYouTubeId
+                lastJobId = jobId
             )
         )
     }
@@ -75,18 +73,6 @@ class AutoFavoritePolicyTest {
             favorites = listOf(
                 FavoriteTrack(uniqueSongId = jobId, title = "Existing", artist = "")
             )
-        )
-
-        assertNull(autoFavorite(state))
-    }
-
-    @Test
-    fun skipsWhenTrackAlreadyFavoritedByLegacyYoutubeId() {
-        val state = loadedState(
-            favorites = listOf(
-                FavoriteTrack(uniqueSongId = youtubeId, title = "Existing", artist = "")
-            ),
-            lastYouTubeId = youtubeId
         )
 
         assertNull(autoFavorite(state))

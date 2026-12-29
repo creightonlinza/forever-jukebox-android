@@ -58,23 +58,6 @@ class FavoritesDeltaTest {
     }
 
     @Test
-    fun updatesAFavoriteHeldUnderALegacySourceId() {
-        // Matching is by canonical id, so an entry the server holds under its YouTube id is the
-        // same favorite and takes the edit rather than gaining a duplicate.
-        val merged = mergeFavoritesDelta(
-            serverFavorites = listOf(favorite(id = YOUTUBE_ID, tuningParams = null)),
-            delta = FavoritesDelta(
-                added = emptyList(),
-                removedIds = emptySet(),
-                updated = listOf(favorite(id = YOUTUBE_ID, tuningParams = "thresh=45"))
-            )
-        )
-
-        assertEquals(1, merged.size)
-        assertEquals("thresh=45", merged.single().tuningParams)
-    }
-
-    @Test
     fun restoresAnEditedFavoriteTheServerNoLongerHolds() {
         val merged = mergeFavoritesDelta(
             serverFavorites = listOf(favorite(id = OTHER_JOB_ID)),
@@ -129,6 +112,13 @@ class FavoritesDeltaTest {
         assertNull(favoritesToPush(base = listOf(favorite()), local = edited, server = edited))
     }
 
+    @Test
+    fun dropsFavoritesWithoutAJobId() {
+        val kept = sortedJobFavorites(listOf(favorite(id = "dQw4w9WgXcQ"), favorite(id = " $JOB_ID "), favorite()))
+
+        assertEquals(listOf(favorite()), kept)
+    }
+
     private fun favorite(
         id: String = JOB_ID,
         tuningParams: String? = null
@@ -143,6 +133,5 @@ class FavoritesDeltaTest {
         const val JOB_ID = "a3f3c0dc73c6476c9db95c227f9206f2"
         const val OTHER_JOB_ID = "b4e4d1ed84d7587dae0a6d338a0317f3"
         const val THIRD_JOB_ID = "c5f5e2fe95e8698ebf1b7e449b1428a4"
-        const val YOUTUBE_ID = "dQw4w9WgXcQ"
     }
 }

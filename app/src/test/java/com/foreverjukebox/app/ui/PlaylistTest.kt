@@ -853,9 +853,7 @@ class PlaylistTest {
     }
 
     @Test
-    fun serverPlaylistTrackAcceptsYoutubeSourceIdFromFavorites() {
-        // Regression: favorites pass their uniqueSongId (which may be an 11-char
-        // YouTube source id) into the playlist conversion. It must not be rejected.
+    fun serverPlaylistTrackAcceptsYoutubeIdFromSearch() {
         val youtubeId = "dQw4w9WgXcQ"
 
         val playlistTrack = serverPlaylistTrack(

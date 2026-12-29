@@ -76,8 +76,7 @@ fun PlayPanel(state: UiState, viewModel: MainViewModel, onOpenPlaylist: () -> Un
         playback = playback,
         localSelectedFileName = state.localSelectedFileName.takeIf { state.appMode == AppMode.Local }
     )
-    // Parses a track id per favorite, so it tracks the ids and the list rather than every frame.
-    val currentFavorite = remember(state.favorites, playback.lastJobId, playback.lastYouTubeId) {
+    val currentFavorite = remember(state.favorites, playback.lastJobId) {
         favoriteForCurrentTrack(state)
     }
     val isFavorite = currentFavorite != null

@@ -5,7 +5,7 @@ import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
-import com.foreverjukebox.app.data.canonicalTrackId
+import com.foreverjukebox.app.data.canonicalJobId
 import com.foreverjukebox.app.data.favoriteSourceTypeFromProvider
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.engine.Edge
@@ -121,20 +121,16 @@ internal fun isAudioModeOff(wireValue: String): Boolean {
 }
 
 internal fun favoriteForCurrentTrack(state: UiState): FavoriteTrack? {
-    val trackIds = state.playback.reusableTrackIdsForMatching()
-    if (trackIds.isEmpty()) {
-        return null
-    }
-    return state.favorites.firstOrNull { canonicalTrackId(it.uniqueSongId) in trackIds }
+    val jobId = canonicalJobId(state.playback.lastJobId) ?: return null
+    return state.favorites.firstOrNull { it.uniqueSongId == jobId }
 }
 
-// Favorites minus every entry saved under trackId, or null when none matched.
+// Favorites minus the entry saved under jobId, or null when none matched.
 internal fun favoritesWithoutTrack(
     favorites: List<FavoriteTrack>,
-    trackId: String
+    jobId: String
 ): List<FavoriteTrack>? {
-    val target = canonicalTrackId(trackId) ?: return null
-    val remaining = favorites.filterNot { canonicalTrackId(it.uniqueSongId) == target }
+    val remaining = favorites.filterNot { it.uniqueSongId == jobId }
     return remaining.takeIf { it.size != favorites.size }
 }
 
