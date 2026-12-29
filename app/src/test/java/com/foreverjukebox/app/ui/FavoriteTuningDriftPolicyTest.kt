@@ -36,6 +36,41 @@ class FavoriteTuningDriftPolicyTest {
     }
 
     @Test
+    fun favoriteTuningIsFoundByJobIdThenByYouTubeId() {
+        val byYouTubeId = favorite(id = YOUTUBE_ID, tuningParams = "thresh=20")
+        val byJobId = favorite(tuningParams = "jb=1&d=3,5")
+
+        assertEquals("jb=1&d=3,5", favoriteTuningParams(listOf(byYouTubeId, byJobId), JOB_ID, YOUTUBE_ID))
+        assertEquals("thresh=20", favoriteTuningParams(listOf(byYouTubeId), JOB_ID, YOUTUBE_ID))
+        assertNull(favoriteTuningParams(listOf(byYouTubeId), JOB_ID))
+        assertNull(favoriteTuningParams(listOf(favorite(id = OTHER_JOB_ID, tuningParams = "jb=1")), JOB_ID, YOUTUBE_ID))
+    }
+
+    @Test
+    fun favoriteUnderTheYouTubeIdMovesToTheJobIdUnlessTheJobHasOne() {
+        val byYouTubeId = favorite(id = YOUTUBE_ID, tuningParams = "thresh=20")
+        val byJobId = favorite(tuningParams = "jb=1")
+
+        assertEquals(
+            listOf(byYouTubeId.copy(uniqueSongId = JOB_ID)),
+            favoritesWithTrackIdMigrated(listOf(byYouTubeId), YOUTUBE_ID, JOB_ID)
+        )
+        assertEquals(
+            listOf(byJobId),
+            favoritesWithTrackIdMigrated(listOf(byYouTubeId, byJobId), YOUTUBE_ID, JOB_ID)
+        )
+    }
+
+    @Test
+    fun onlyAYouTubeSourceIdNamesAVideo() {
+        val youtube = TrackAnalysisResult(sourceId = YOUTUBE_ID, sourceProvider = "youtube")
+
+        assertEquals(YOUTUBE_ID, videoTrackIdFromAnalysis(youtube))
+        assertNull(videoTrackIdFromAnalysis(youtube.copy(sourceProvider = "soundcloud")))
+        assertEquals(YOUTUBE_ID, videoTrackIdFromAnalysis(TrackAnalysisResult(legacyVideoId = YOUTUBE_ID)))
+    }
+
+    @Test
     fun reportsNoDriftForAStoredAhParam() {
         val tuned = stateFor(
             favorites = listOf(favorite(tuningParams = "jb=1&ah=1")),

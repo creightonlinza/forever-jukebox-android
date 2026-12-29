@@ -73,10 +73,15 @@ internal fun tuningParamsForCurrentTrack(
     savedParams: String? = null,
     engineTuningParams: () -> String?
 ): String? {
-    if (!state.playback.isCasting) {
-        return engineTuningParams()
-    }
-    return liveTuningParams(state, savedParams)
+    val playback = state.playback
+    val live = if (playback.isCasting) liveTuningParams(state, savedParams) else engineTuningParams()
+    if (!TuningParamsCodec.hasKnownKey(savedParams)) return live
+    // The comparison skips a mode this app does not know, so one the receiver plays is captured.
+    val unknownLiveMode = playback.isCasting && !isAudioModeOff(playback.castAudioModeWireValue) &&
+        JukeboxAudioMode.fromWireValue(playback.castAudioModeWireValue) == null
+    // Equivalent saved tuning stays, since it can hold an audio mode this app cannot play.
+    val keepSaved = !unknownLiveMode && TuningParamsCodec.savedTuningParamsEquivalent(live, savedParams)
+    return if (keepSaved) savedParams else live
 }
 
 // Whether a branch tuning reset would change anything. Listed field by field rather than derived
@@ -120,12 +125,34 @@ internal fun isAudioModeOff(wireValue: String): Boolean {
     return normalized.isEmpty() || normalized == JukeboxAudioMode.Off.wireValue
 }
 
-internal fun favoriteForCurrentTrack(state: UiState): FavoriteTrack? {
-    val trackIds = state.playback.reusableTrackIdsForMatching()
-    if (trackIds.isEmpty()) {
-        return null
+internal fun favoriteForCurrentTrack(state: UiState): FavoriteTrack? =
+    favoriteForTrackIds(state.favorites, state.playback.reusableTrackIdsForMatching())
+
+// The favorite saved under the first of [trackIds] that has one.
+private fun favoriteForTrackIds(favorites: List<FavoriteTrack>, trackIds: Iterable<String?>): FavoriteTrack? =
+    trackIds.mapNotNull(::canonicalTrackId).firstNotNullOfOrNull { trackId ->
+        favorites.firstOrNull { canonicalTrackId(it.uniqueSongId) == trackId }
     }
-    return state.favorites.firstOrNull { canonicalTrackId(it.uniqueSongId) in trackIds }
+
+// Tuning saved with a track's favorite, for a track picked outside the Favorites list.
+internal fun favoriteTuningParams(
+    favorites: List<FavoriteTrack>,
+    jobId: String,
+    youtubeId: String? = null
+): String? = favoriteForTrackIds(favorites, listOf(jobId, youtubeId))?.tuningParams
+
+// Renames favorites stored under [legacyTrackId] to the job id; a favorite already stored under the job id wins.
+internal fun favoritesWithTrackIdMigrated(
+    favorites: List<FavoriteTrack>,
+    legacyTrackId: String,
+    jobTrackId: String
+): List<FavoriteTrack> {
+    if (favorites.any { canonicalTrackId(it.uniqueSongId) == jobTrackId }) {
+        return favoritesWithoutTrack(favorites, legacyTrackId) ?: favorites
+    }
+    return favorites.map {
+        if (canonicalTrackId(it.uniqueSongId) == legacyTrackId) it.copy(uniqueSongId = jobTrackId) else it
+    }
 }
 
 // Favorites minus every entry saved under trackId, or null when none matched.
