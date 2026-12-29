@@ -1556,11 +1556,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Read before the rename, which can add an entry under the job id.
-    private fun tuningForSourceJob(
-        jobId: String,
-        tuningParams: String?,
-        favorites: List<FavoriteTrack> = state.value.favorites
-    ): String? = sourceJobTuning(state.value.playlist.serverEntryFor(jobId), tuningParams, favorites, jobId)
+    private fun tuningForSourceJob(jobId: String, tuningParams: String?): String? =
+        sourceJobTuning(state.value.playlist.serverEntryFor(jobId), tuningParams, state.value.favorites, jobId)
 
     // Renames playlist entries added from search to the job id; returns the entry that already held the job.
     private fun adoptJobIdInPlaylist(
@@ -2256,10 +2253,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         beginOutsideSelection()
         analytics.logUpload("url")
-        // A pasted link loads default tuning, not the favorite's.
-        normalized.youtubeId?.let {
-            loadCachedSourceByJobId(it, null, null, null, favorites = emptyList())
-        }?.let { jobId ->
+        normalized.youtubeId?.let { loadCachedSourceByJobId(it, null, null, null) }?.let { jobId ->
             updateSearchState(::resetSearchStateAfterTrackSelection)
             pendingAutoFavoriteJobId = jobId
             return
@@ -2271,7 +2265,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val jobId = queueUrlAnalysisForCast(normalized) ?: return@launchCastSelection
                 castPlaybackCoordinator.castTrackId(
                     jobId = jobId,
-                    youtubeId = normalized.youtubeId
+                    youtubeId = normalized.youtubeId,
+                    tuningParams = tuningForSourceJob(jobId, null)
                 )
             }
             return
@@ -2306,6 +2301,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val existingJobId = canonicalJobId(existing?.id)
                 if (existing != null && existingJobId != null) {
                     pendingAutoFavoriteJobId = existingJobId
+                    playbackCoordinator.setPendingTuningParams(tuningForSourceJob(existingJobId, null))
                     return@launchServerTrackLoadWithCache remoteTrackLoadCoordinator.loadOrPoll(
                         existing,
                         fallbackJobId = existingJobId
@@ -2323,7 +2319,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 playbackCoordinator.setAnalysisError(failure)
                 return@launchServerTrackLoadWithCache true
             }
-            pendingAutoFavoriteJobId = canonicalJobId(response.id)
+            val jobId = canonicalJobId(response.id)
+            pendingAutoFavoriteJobId = jobId
+            if (jobId != null) playbackCoordinator.setPendingTuningParams(tuningForSourceJob(jobId, null))
             remoteTrackLoadCoordinator.loadOrPoll(response)
         }
     }
@@ -2841,13 +2839,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         title: String?,
         artist: String?,
         tuningParams: String?,
-        playAfterLoaded: Boolean = false,
-        favorites: List<FavoriteTrack> = state.value.favorites
+        playAfterLoaded: Boolean = false
     ): String? {
         // A cast receiver loads from the server, so the cast paths keep their own lookup.
         if (state.value.playback.isCasting) return null
         val jobId = playbackCoordinator.serverTrackCacheIndex.snapshot.value.jobIdFor(sourceId) ?: return null
-        val loadTuning = tuningForSourceJob(jobId, tuningParams, favorites)
+        val loadTuning = tuningForSourceJob(jobId, tuningParams)
         playWithJobEntryMode(adoptJobIdInPlaylist(sourceId, jobId, title, artist, loadTuning))
         loadTrackByJobIdInternal(jobId, title, artist, loadTuning, playAfterLoaded, ignoreLoadingLock = true)
         return jobId
