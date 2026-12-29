@@ -12,7 +12,7 @@ Native Android port (Jetpack Compose) for 1:1 feature parity against the Forever
 
 ### Full release (GitHub)
 
-**[Download the latest APK](https://github.com/creightonlinza/forever-jukebox-android/releases/latest)**
+[![Download APK](https://img.shields.io/github/v/release/creightonlinza/forever-jukebox-android?style=for-the-badge&logo=android&logoColor=white&label=Download%20APK&color=3ddc84)](https://github.com/creightonlinza/forever-jukebox-android/releases/latest)
 
 Local mode (fully on-device analysis and playback) plus Server mode (Top Songs,
 Search, favorites sync) for use with a self-hosted
