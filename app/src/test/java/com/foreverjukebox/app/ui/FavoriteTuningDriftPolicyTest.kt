@@ -26,6 +26,17 @@ class FavoriteTuningDriftPolicyTest {
     }
 
     @Test
+    fun favoriteTuningIsFoundByJobId() {
+        val favorites = listOf(
+            favorite(id = OTHER_JOB_ID, tuningParams = "thresh=20"),
+            favorite(tuningParams = "jb=1&d=3,5")
+        )
+
+        assertEquals("jb=1&d=3,5", favoriteTuningParams(favorites, JOB_ID))
+        assertNull(favoriteTuningParams(favorites.take(1), JOB_ID))
+    }
+
+    @Test
     fun reportsNoDriftForAStoredAhParam() {
         val tuned = stateFor(
             favorites = listOf(favorite(tuningParams = "jb=1&ah=1")),
@@ -268,6 +279,43 @@ class FavoriteTuningDriftPolicyTest {
         )
 
         assertTrue(hasFavoriteTuningDrift(state, favoriteForCurrentTrack(state)))
+    }
+
+    @Test
+    fun aStarUpdateOutsideJukeboxSavesOnlyThePlayMode() {
+        val saved = favorite(tuningParams = "jb=1&d=3,5")
+        for (mode in listOf(PlaybackMode.Autocanonizer, PlaybackMode.WubMachine)) {
+            val state = stateFor(playback = loadedPlayback().copy(playMode = mode))
+
+            assertEquals(
+                mode.name,
+                saved.copy(playMode = mode.toFavoritePlayModeOrNull()),
+                favoriteUpdatedFromCurrentTrack(state, saved) { null }
+            )
+        }
+    }
+
+    @Test
+    fun aStarUpdateInJukeboxSavesTheLiveTuningAndPlayMode() {
+        val saved = favorite(tuningParams = "jb=1&am=instrumental", playMode = FavoritePlayMode.Autocanonizer)
+        val onDevice = stateFor()
+        val casting = stateFor(
+            tuning = TuningState(justBackwards = true, deletedEdgeIds = listOf(4)),
+            playback = castingPlayback(castTotalBeats = 400)
+        )
+
+        assertEquals(
+            favorite(tuningParams = "thresh=45"),
+            favoriteUpdatedFromCurrentTrack(onDevice, saved) { "thresh=45" }
+        )
+        assertEquals(
+            favorite(tuningParams = "jb=1&am=instrumental"),
+            favoriteUpdatedFromCurrentTrack(onDevice, saved) { "jb=1" }
+        )
+        assertEquals(
+            favorite(tuningParams = "jb=1&d=4"),
+            favoriteUpdatedFromCurrentTrack(casting, saved) { "stale-engine-params" }
+        )
     }
 
     private fun stateFor(

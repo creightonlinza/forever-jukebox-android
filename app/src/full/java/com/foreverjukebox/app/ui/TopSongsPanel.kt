@@ -181,7 +181,14 @@ fun TopSongsPanel(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (items.isNotEmpty()) {
-                        RemoteSongList(items, topSongsListState, isTrackAvailable, onSelect, onLongSelect)
+                        RemoteSongList(
+                            items,
+                            topSongsListState,
+                            favorites,
+                            isTrackAvailable,
+                            onSelect,
+                            onLongSelect
+                        )
                     } else if (!topSongsErrorMessage.isNullOrBlank() && !offline) {
                         ListLoadingFailedStatus(
                             message = topSongsErrorMessage,
@@ -201,7 +208,14 @@ fun TopSongsPanel(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (trendingItems.isNotEmpty()) {
-                        RemoteSongList(trendingItems, trendingListState, isTrackAvailable, onSelect, onLongSelect)
+                        RemoteSongList(
+                            trendingItems,
+                            trendingListState,
+                            favorites,
+                            isTrackAvailable,
+                            onSelect,
+                            onLongSelect
+                        )
                     } else if (!trendingErrorMessage.isNullOrBlank() && !offline) {
                         ListLoadingFailedStatus(
                             message = trendingErrorMessage,
@@ -224,7 +238,14 @@ fun TopSongsPanel(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (recentItems.isNotEmpty()) {
-                        RemoteSongList(recentItems, recentListState, isTrackAvailable, onSelect, onLongSelect)
+                        RemoteSongList(
+                            recentItems,
+                            recentListState,
+                            favorites,
+                            isTrackAvailable,
+                            onSelect,
+                            onLongSelect
+                        )
                     } else if (!recentErrorMessage.isNullOrBlank() && !offline) {
                         ListLoadingFailedStatus(
                             message = recentErrorMessage,
@@ -597,15 +618,7 @@ private fun FavoritesListContent(
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f, fill = false)
                                 )
-                                if (!item.tuningParams.isNullOrBlank()) {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Icon(
-                                        Icons.Outlined.Tune,
-                                        contentDescription = stringResource(R.string.favorites_custom_tuning),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
+                                TuneIcon(item.tuningParams)
                             }
                             Text(
                                 text = displayArtist,
@@ -635,10 +648,24 @@ private fun FavoritesListContent(
     }
 }
 
+// Shown for saved tuning in any play mode, since a switch to Jukebox applies it.
+@Composable
+private fun TuneIcon(tuningParams: String?) {
+    if (tuningParams.isNullOrBlank()) return
+    Spacer(modifier = Modifier.width(6.dp))
+    Icon(
+        Icons.Outlined.Tune,
+        contentDescription = stringResource(R.string.favorites_custom_tuning),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(14.dp)
+    )
+}
+
 @Composable
 private fun RemoteSongList(
     items: List<RemoteSongItem>,
     listState: LazyListState,
+    favorites: List<FavoriteTrack>,
     isTrackAvailable: (String) -> Boolean,
     onSelect: (String, String?, String?, String?) -> Unit,
     onLongSelect: (String, String?, String?, String?) -> Unit
@@ -649,6 +676,7 @@ private fun RemoteSongList(
         itemsIndexed(items) { index, item ->
             val trackId = trackIdFromRemoteSong(item) ?: return@itemsIndexed
             val available = isTrackAvailable(trackId)
+            val tuningParams = remember(favorites, trackId) { favoriteTuningParams(favorites, trackId) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -656,8 +684,8 @@ private fun RemoteSongList(
                     .trackRowClickable(
                         enabled = available,
                         unavailableState = unavailableState,
-                        onClick = { onSelect(trackId, item.title, item.artist, null) },
-                        onLongClick = { onLongSelect(trackId, item.title, item.artist, null) }
+                        onClick = { onSelect(trackId, item.title, item.artist, tuningParams) },
+                        onLongClick = { onLongSelect(trackId, item.title, item.artist, tuningParams) }
                     ),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -668,14 +696,20 @@ private fun RemoteSongList(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = titleWithArtist(item.title ?: untitled, item.artist),
+                Row(
                     modifier = Modifier
                         .weight(1f)
                         .alignByBaseline(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = titleWithArtist(item.title ?: untitled, item.artist),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    TuneIcon(tuningParams)
+                }
             }
         }
     }

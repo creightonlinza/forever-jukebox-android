@@ -207,4 +207,34 @@ class TuningCapturePolicyTest {
         assertEquals("am=swing", tuningParamsForCurrentTrack(state, "jb=1&am=swing") { null })
         assertNull(tuningParamsForCurrentTrack(state) { null })
     }
+
+    @Test
+    fun captureKeepsASavedModeThisAppCannotPlayWhileTheTuningIsEquivalent() {
+        val saved = "am=instrumental&jb=1&d=4"
+        val onDevice = UiState(playback = PlaybackState(playMode = PlaybackMode.Autocanonizer))
+        val casting = UiState(
+            playback = PlaybackState(isCasting = true),
+            tuning = TuningState(justBackwards = true, deletedEdgeIds = listOf(4))
+        )
+
+        assertEquals(saved, tuningParamsForCurrentTrack(onDevice, saved) { "jb=1&d=4" })
+        assertEquals("jb=1&d=4,9", tuningParamsForCurrentTrack(onDevice, saved) { "jb=1&d=4,9" })
+        assertNull(tuningParamsForCurrentTrack(onDevice, saved) { null })
+        assertEquals(saved, tuningParamsForCurrentTrack(casting, saved) { null })
+    }
+
+    @Test
+    fun captureDropsASavedStringWithNoKnownKey() {
+        assertNull(tuningParamsForCurrentTrack(UiState(), "ah=1") { null })
+    }
+
+    @Test
+    fun castCaptureSavesAReceiverModeThisAppDoesNotKnow() {
+        val state = UiState(
+            playback = PlaybackState(isCasting = true, castAudioModeWireValue = "instrumental"),
+            tuning = TuningState(justBackwards = true)
+        )
+
+        assertEquals("jb=1&am=instrumental", tuningParamsForCurrentTrack(state, "jb=1") { null })
+    }
 }

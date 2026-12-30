@@ -2,6 +2,7 @@ package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.FavoritePlayMode
+import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.SavedPlaylist
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -1170,6 +1171,30 @@ class PlaylistTest {
         assertFalse(playlist.canSelectTrackAt(0, allAvailable))
         assertTrue(playlist.canSelectTrackAt(0, allAvailable, currentEntryFailed = true))
         assertTrue(playlist.canSelectTrackAt(1, allAvailable))
+    }
+
+    @Test
+    fun sourceJobTuningComesFromTheJobEntryThenThePickThenTheFavorite() {
+        val jobId = "0123456789abcdef0123456789abcdef"
+        val favorites = listOf(FavoriteTrack(jobId, "Song", "Artist", tuningParams = "thresh=20"))
+
+        assertEquals("jb=1", sourceJobTuning(track(jobId, tuningParams = "jb=1"), "bl=10", favorites, jobId))
+        assertNull(sourceJobTuning(track(jobId), "bl=10", favorites, jobId))
+        assertEquals("bl=10", sourceJobTuning(null, "bl=10", favorites, jobId))
+        assertEquals("thresh=20", sourceJobTuning(null, null, favorites, jobId))
+        assertNull(sourceJobTuning(null, null, emptyList(), jobId))
+    }
+
+    @Test
+    fun replaceCurrentTrackWithAnEntryElsewhereTakesThePickedTuning() {
+        val playlist = JukeboxPlaylistState(
+            tracks = listOf(track("A"), track("B", tuningParams = "jb=1")),
+            currentIndex = 0
+        )
+
+        val updated = playlist.replaceCurrentTrackWith(track("B", tuningParams = "thresh=20"))
+
+        assertEquals(listOf(track("B", tuningParams = "thresh=20")), updated.tracks)
     }
 
     @Test

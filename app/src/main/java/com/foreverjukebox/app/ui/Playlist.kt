@@ -2,6 +2,7 @@ package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.FavoritePlayMode
+import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.SavedPlaylist
 import com.foreverjukebox.app.data.SavedPlaylistTrack
 import com.foreverjukebox.app.data.SavedPlaylistTrackType
@@ -205,7 +206,7 @@ internal fun JukeboxPlaylistState.replaceCurrentTrackWith(track: PlaylistTrack):
         return copy(tracks = nextTracks)
     }
     if (existingIndex >= 0) {
-        val existingTrack = tracks[existingIndex]
+        val existingTrack = tracks[existingIndex].withMetadataFrom(track)
         val nextTracks = tracks.toMutableList()
         nextTracks[currentIndex] = existingTrack
         nextTracks.removeAt(existingIndex)
@@ -350,6 +351,15 @@ internal fun JukeboxPlaylistState.serverEntryFor(trackId: String): PlaylistTrack
 
 private fun PlaylistTrack.isServerTrack(trackId: String) =
     type == PlaylistTrackType.Server && canonicalTrackId(id) == trackId
+
+// Tuning for a source id whose job is known: the job's entry decides, then the pick, then the favorite.
+internal fun sourceJobTuning(
+    jobEntry: PlaylistTrack?,
+    pickedTuning: String?,
+    favorites: List<FavoriteTrack>,
+    jobId: String
+): String? =
+    if (jobEntry != null) jobEntry.tuningParams else pickedTuning ?: favoriteTuningParams(favorites, jobId)
 
 // Renames entries stored under [sourceTrackId] to the job id; an existing job entry's settings win.
 internal fun JukeboxPlaylistState.withServerTrackIdMigrated(
