@@ -1,7 +1,7 @@
 # Forever Jukebox Android
 
 [![Release](https://img.shields.io/github/v/release/creightonlinza/forever-jukebox-android?label=release)](https://github.com/creightonlinza/forever-jukebox-android/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/creightonlinza/forever-jukebox-android/total?label=downloads)](https://github.com/creightonlinza/forever-jukebox-android/releases)
+[![Downloads](https://img.shields.io/github/downloads/creightonlinza/forever-jukebox-android/total?label=downloads)](https://github.com/creightonlinza/forever-jukebox-android/releases/latest)
 [![Android CI](https://github.com/creightonlinza/forever-jukebox-android/actions/workflows/android-ci.yml/badge.svg?branch=main)](https://github.com/creightonlinza/forever-jukebox-android/actions/workflows/android-ci.yml)
 [![VirusTotal](https://img.shields.io/badge/VirusTotal-scan%20report-394EFF?logo=virustotal&logoColor=white)](https://github.com/creightonlinza/forever-jukebox-android/releases/latest)
 [![Build attestation](https://img.shields.io/badge/build-attested-2ea44f?logo=github)](https://github.com/creightonlinza/forever-jukebox-android/attestations)
