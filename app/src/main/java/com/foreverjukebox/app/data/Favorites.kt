@@ -2,7 +2,6 @@ package com.foreverjukebox.app.data
 
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 
@@ -24,9 +23,8 @@ value class FavoritePlayMode(val wireName: String) {
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class FavoriteTrack(
-    // Servers differ in the name they send; only "uniqueSongId" is accepted by all of them.
-    @SerialName("uniqueSongId")
-    @JsonNames("jobId")
+    // Lists stored on devices can have the id under "uniqueSongId".
+    @JsonNames("uniqueSongId")
     val jobId: String,
     val title: String,
     val artist: String,

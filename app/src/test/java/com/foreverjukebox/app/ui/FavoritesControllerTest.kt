@@ -5,6 +5,8 @@ import com.foreverjukebox.app.data.DeleteTokenStore
 import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.FavoritesStore
 import com.foreverjukebox.app.data.FavoritesSyncBase
+import com.foreverjukebox.app.data.decodeFavorites
+import com.foreverjukebox.app.data.tolerantJson
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -253,6 +255,28 @@ class FavoritesControllerTest {
         assertEquals(listOf(A, B), setup.state.favorites)
         assertEquals(listOf(A, B), setup.gateway.cloud)
         assertTrue(setup.gateway.writes.isEmpty())
+    }
+
+    @Test
+    fun listsStoredWithUniqueSongIdSendOnlyTheRealChange() = runTest(UnconfinedTestDispatcher()) {
+        val setup = Setup(this, local = emptyList(), cloud = listOf(A, B, C))
+        val storedList = listOf(A, B).storedWithUniqueSongId()
+        val storedBase = listOf(A, B, C).storedWithUniqueSongId()
+        val base = """{"server":"https://jukebox.example","code":"$CODE","favorites":$storedBase}"""
+
+        setup.controller.onStored(
+            decodeFavorites(storedList),
+            tolerantJson().decodeFromString(FavoritesSyncBase.serializer(), base)
+        )
+        setup.store.code.value = CODE
+        advanceUntilIdle()
+
+        assertEquals(listOf(listOf(A, B)), setup.gateway.writes)
+        assertEquals(listOf(A, B), setup.state.favorites)
+    }
+
+    private fun List<FavoriteTrack>.storedWithUniqueSongId() = joinToString(",", "[", "]") {
+        """{"uniqueSongId":"${it.jobId}","title":"${it.title}","artist":"${it.artist}","sourceType":"youtube"}"""
     }
 
     @Test

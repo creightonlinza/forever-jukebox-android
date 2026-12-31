@@ -1,6 +1,7 @@
 package com.foreverjukebox.app.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,6 +37,16 @@ class FavoritesPreferencesTest {
         val base = tolerantJson().decodeFromString(FavoritesSyncBase.serializer(), stored)
 
         assertEquals(listOf(FavoriteTrack(jobId = "a", title = "A", artist = "X", duration = 1.5)), base.favorites)
+    }
+
+    @Test
+    fun favoritesAreStoredWithTheJobIdNameOnly() {
+        val base = FavoritesSyncBase("https://s", "a-b-c", listOf(FavoriteTrack(jobId = "a", title = "A", artist = "X")))
+
+        val stored = tolerantJson().encodeToString(FavoritesSyncBase.serializer(), base)
+
+        assertTrue(stored.contains("\"jobId\":\"a\""))
+        assertFalse(stored.contains("uniqueSongId"))
     }
 
     @Test

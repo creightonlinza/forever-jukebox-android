@@ -237,7 +237,7 @@ class ApiClientPublicApiTest {
         val payload = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
         val payloadFavorites = payload.getValue("favorites").jsonArray
         assertEquals(150, payloadFavorites.size)
-        assertEquals("song_1", payloadFavorites.first().jsonObject.getValue("uniqueSongId").toString().trim('"'))
+        assertEquals("song_1", payloadFavorites.first().jsonObject.getValue("jobId").toString().trim('"'))
         assertEquals("abc123", response.code)
     }
 
@@ -267,7 +267,7 @@ class ApiClientPublicApiTest {
         val payload = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
         val payloadFavorites = payload.getValue("favorites").jsonArray
         assertEquals(2, payloadFavorites.size)
-        assertEquals("song_2", payloadFavorites.last().jsonObject.getValue("uniqueSongId").toString().trim('"'))
+        assertEquals("song_2", payloadFavorites.last().jsonObject.getValue("jobId").toString().trim('"'))
     }
 
     @Test
@@ -293,11 +293,11 @@ class ApiClientPublicApiTest {
         val request = server.takeRequest()
         val payload = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
         val item = payload.getValue("favorites").jsonArray.single().jsonObject
-        assertEquals("mvJjmWTg7Qo", item.getValue("uniqueSongId").toString().trim('"'))
+        assertEquals("mvJjmWTg7Qo", item.getValue("jobId").toString().trim('"'))
         assertEquals("Song 1", item.getValue("title").toString().trim('"'))
         assertEquals("Artist 1", item.getValue("artist").toString().trim('"'))
         assertEquals("123.45", item.getValue("duration").toString())
-        assertFalse(item.containsKey("jobId"))
+        assertFalse(item.containsKey("uniqueSongId"))
         assertEquals("jb=1&thresh=7", item.getValue("tuningParams").toString().trim('"'))
         assertFalse(item.containsKey("playMode"))
     }
@@ -368,7 +368,7 @@ class ApiClientPublicApiTest {
         val payload = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
         val payloadFavorites = payload.getValue("favorites").jsonArray
         assertEquals(1, payloadFavorites.size)
-        assertEquals("song_1", payloadFavorites.first().jsonObject.getValue("uniqueSongId").toString().trim('"'))
+        assertEquals("song_1", payloadFavorites.first().jsonObject.getValue("jobId").toString().trim('"'))
         assertEquals("abc123", response.code)
     }
 
