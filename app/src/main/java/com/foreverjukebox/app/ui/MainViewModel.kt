@@ -3125,7 +3125,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val key = "$mode:$trackId"
         if (lastLoggedPlayKey == key) return
         lastLoggedPlayKey = key
-        analytics.logPlay(mode, trackId, analyticsPlayTrackTitle(trackId, playback.trackTitle))
+        analytics.logPlay(mode, trackId, analyticsTrackTitle(trackId, playback.trackTitle))
     }
 
     fun togglePlayback() {
@@ -3930,7 +3930,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (blockPlaybackChangeWhileLoading()) return
         navigateMethod?.let(analytics::logPlaylistNavigate)
         val track = playlist.tracks[index]
-        diagnostics.logPlaylistTrackSelected(index, track.id, track.title)
+        diagnostics.logPlaylistTrackSelected(index, track.id, analyticsTrackTitle(track.id, track.title))
         updatePlaylistState { it.selectTrackAt(index) }
         loadPlaylistTrack(
             track = track,

@@ -1,7 +1,7 @@
 package com.foreverjukebox.app.ui
 
-import com.foreverjukebox.app.data.LOCAL_TRACK_ID_PREFIX
 import com.foreverjukebox.app.data.ThemeMode
+import com.foreverjukebox.app.data.parseTrackId
 
 /**
  * Usage analytics events shared with the web app's GA4 event dictionary: play,
@@ -69,14 +69,13 @@ fun PlaybackState.analyticsPlayTrackId(): String? = resolvedTrackIdOrNull()
 
 /**
  * Titles of tracks from the user's own library are personal content and never leave the
- * device, so the `play` event carries no title for on-device tracks. Their `local-` id is
- * a cache fingerprint that still counts the play without describing what was played.
+ * device, so the `play` and `playlist_track_selected` events carry no title for on-device
+ * tracks. Only an id that parses as a server id keeps its title: a local id is a 16-character
+ * cache fingerprint, with the `local-` prefix on the device and without it during a cast.
  * Server tracks are public catalog entries and keep their title, matching the web app.
  */
-fun analyticsPlayTrackTitle(trackId: String?, title: String?): String? {
-    if (trackId?.startsWith(LOCAL_TRACK_ID_PREFIX) != false) return null
-    return title?.trim()?.takeIf { it.isNotBlank() }
-}
+fun analyticsTrackTitle(trackId: String?, title: String?): String? =
+    title?.trim()?.takeIf { parseTrackId(trackId) != null && it.isNotBlank() }
 
 /**
  * `audio_intensity` accompanies `audio_mode` only for a mode this build knows has the slider.

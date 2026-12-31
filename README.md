@@ -140,10 +140,6 @@ Optional advanced path: build Essentia from upstream source using
 `./third_party/essentia/build_android_from_upstream.sh` (requires
 `pkg-config` + `eigen3` development headers).
 
-## Privacy
-
-See [`PRIVACY.md`](PRIVACY.md) for the data that the app sends.
-
 ## License
 
 Forever Jukebox Android is free, open-source software licensed under the

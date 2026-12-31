@@ -46,10 +46,13 @@ class AnalyticsEventMappingTest {
 
     @Test
     fun playTitleIsOmittedForOnDeviceTracksAndKeptForServerTracks() {
-        assertNull(analyticsPlayTrackTitle("local-a3f3c0dc73c6476c9db95c227f9206f2", "My Song.mp3"))
-        assertEquals("Never Gonna Give You Up", analyticsPlayTrackTitle("dQw4w9WgXcQ", " Never Gonna Give You Up "))
-        assertNull(analyticsPlayTrackTitle("dQw4w9WgXcQ", "  "))
-        assertNull(analyticsPlayTrackTitle(null, "My Song.mp3"))
+        assertNull(analyticsTrackTitle("local-a3f3c0dc73c6476c", "My Song.mp3"))
+        // A cast local track carries the bare fingerprint.
+        assertNull(analyticsTrackTitle("a3f3c0dc73c6476c", "My Song.mp3"))
+        assertEquals("Never Gonna Give You Up", analyticsTrackTitle("dQw4w9WgXcQ", " Never Gonna Give You Up "))
+        assertEquals("Song", analyticsTrackTitle("a3f3c0dc73c6476c9db95c227f9206f2", "Song"))
+        assertNull(analyticsTrackTitle("dQw4w9WgXcQ", "  "))
+        assertNull(analyticsTrackTitle(null, "My Song.mp3"))
     }
 
     // duration_min carries whole minutes as strings, matching the web picker values;
