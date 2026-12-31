@@ -44,10 +44,9 @@ internal fun filterFavorites(favorites: List<FavoriteTrack>, rawQuery: String): 
         listOf(
             favorite.title,
             favorite.artist,
-            favorite.uniqueSongId,
-            favorite.sourceType?.wireName
+            favorite.jobId
         ).any { value ->
-            value.orEmpty().searchFold().contains(query)
+            value.searchFold().contains(query)
         }
     }
 }
@@ -82,7 +81,7 @@ private fun compareFavoritesForDisplay(
     return compareFavoriteField(left, right, sortKey, sortDirection)
         .takeIf { it != 0 }
         ?: compareFavoriteField(left, right, secondarySortKey, sortDirection).takeIf { it != 0 }
-        ?: compareFavoriteIds(left.uniqueSongId, right.uniqueSongId)
+        ?: compareFavoriteIds(left.jobId, right.jobId)
 }
 
 private fun compareFavoriteField(

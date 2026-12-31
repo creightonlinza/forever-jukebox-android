@@ -3,10 +3,8 @@ package com.foreverjukebox.app.ui
 import androidx.annotation.StringRes
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.AppMode
-import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.canonicalJobId
-import com.foreverjukebox.app.data.favoriteSourceTypeFromProvider
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
 import com.foreverjukebox.app.engine.Edge
 import com.foreverjukebox.app.engine.JukeboxState
@@ -127,19 +125,19 @@ internal fun isAudioModeOff(wireValue: String): Boolean {
 
 internal fun favoriteForCurrentTrack(state: UiState): FavoriteTrack? {
     val jobId = canonicalJobId(state.playback.lastJobId) ?: return null
-    return state.favorites.firstOrNull { it.uniqueSongId == jobId }
+    return state.favorites.firstOrNull { it.jobId == jobId }
 }
 
 // Tuning saved with a track's favorite, for a track picked outside the Favorites list.
 internal fun favoriteTuningParams(favorites: List<FavoriteTrack>, jobId: String): String? =
-    favorites.firstOrNull { it.uniqueSongId == jobId }?.tuningParams
+    favorites.firstOrNull { it.jobId == jobId }?.tuningParams
 
 // Favorites minus the entry saved under jobId, or null when none matched.
 internal fun favoritesWithoutTrack(
     favorites: List<FavoriteTrack>,
     jobId: String
 ): List<FavoriteTrack>? {
-    val remaining = favorites.filterNot { it.uniqueSongId == jobId }
+    val remaining = favorites.filterNot { it.jobId == jobId }
     return remaining.takeIf { it.size != favorites.size }
 }
 
@@ -151,8 +149,6 @@ internal fun autoFavoriteForUserSuppliedTrack(
     state: UiState,
     responseJobId: String?,
     pendingJobId: String?,
-    sourceProvider: String?,
-    sourceId: String?,
     engineTuningParams: () -> String?
 ): FavoriteTrack? {
     val jobId = responseJobId ?: return null
@@ -161,12 +157,10 @@ internal fun autoFavoriteForUserSuppliedTrack(
     if (state.favorites.size >= sanitizeMaxFavorites(state.maxFavorites)) return null
     val playback = state.playback
     return FavoriteTrack(
-        uniqueSongId = jobId,
+        jobId = jobId,
         title = playback.trackTitle?.takeIf { it.isNotBlank() }.orEmpty(),
         artist = playback.trackArtist?.takeIf { it.isNotBlank() } ?: "",
         duration = playback.trackDurationSeconds,
-        sourceType = favoriteSourceTypeFromProvider(sourceProvider)
-            ?: if (!sourceId.isNullOrBlank()) FavoriteSourceType.Youtube else FavoriteSourceType.Upload,
         tuningParams = tuningParamsForCurrentTrack(state, engineTuningParams = engineTuningParams),
         playMode = null
     )

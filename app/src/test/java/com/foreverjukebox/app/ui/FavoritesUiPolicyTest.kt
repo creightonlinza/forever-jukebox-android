@@ -1,6 +1,5 @@
 package com.foreverjukebox.app.ui
 
-import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -54,13 +53,12 @@ class FavoritesUiPolicyTest {
     }
 
     @Test
-    fun filterFavoritesMatchesTitleArtistIdAndSourceCaseInsensitively() {
+    fun filterFavoritesMatchesTitleArtistAndIdCaseInsensitively() {
         val favorites = sampleFavorites()
 
-        assertEquals(listOf("yt:one"), filterFavorites(favorites, " one ").map { it.uniqueSongId })
-        assertEquals(listOf("sc:two"), filterFavorites(favorites, "ALICE").map { it.uniqueSongId })
-        assertEquals(listOf("bc:three"), filterFavorites(favorites, "THREE").map { it.uniqueSongId })
-        assertEquals(listOf("sc:two"), filterFavorites(favorites, "soundcloud").map { it.uniqueSongId })
+        assertEquals(listOf("yt:one"), filterFavorites(favorites, " one ").map { it.jobId })
+        assertEquals(listOf("sc:two"), filterFavorites(favorites, "ALICE").map { it.jobId })
+        assertEquals(listOf("bc:three"), filterFavorites(favorites, "THREE").map { it.jobId })
     }
 
     @Test
@@ -78,7 +76,7 @@ class FavoritesUiPolicyTest {
 
         assertEquals(
             listOf("yt:one", "sc:two", "bc:three"),
-            result.map { it.uniqueSongId }
+            result.map { it.jobId }
         )
     }
 
@@ -98,7 +96,7 @@ class FavoritesUiPolicyTest {
 
         assertEquals(
             listOf("song:a", "song:b", "song:u"),
-            result.map { it.uniqueSongId }
+            result.map { it.jobId }
         )
     }
 
@@ -118,7 +116,7 @@ class FavoritesUiPolicyTest {
 
         assertEquals(
             listOf("song:u", "song:b", "song:a"),
-            result.map { it.uniqueSongId }
+            result.map { it.jobId }
         )
     }
 
@@ -141,8 +139,8 @@ class FavoritesUiPolicyTest {
             FavoriteSortDirection.Descending
         )
 
-        assertEquals(listOf("song:a", "song:b", "song:c"), ascending.map { it.uniqueSongId })
-        assertEquals(listOf("song:c", "song:b", "song:a"), descending.map { it.uniqueSongId })
+        assertEquals(listOf("song:a", "song:b", "song:c"), ascending.map { it.jobId })
+        assertEquals(listOf("song:c", "song:b", "song:a"), descending.map { it.jobId })
     }
 
     @Test
@@ -171,7 +169,7 @@ class FavoritesUiPolicyTest {
 
         assertEquals(
             listOf("song:a", "song:b", "song:c"),
-            result.map { it.uniqueSongId }
+            result.map { it.jobId }
         )
     }
 
@@ -188,7 +186,7 @@ class FavoritesUiPolicyTest {
 
         assertEquals(
             listOf(kept),
-            favoritesWithoutTrack(listOf(missing, kept), missing.uniqueSongId)
+            favoritesWithoutTrack(listOf(missing, kept), missing.jobId)
         )
     }
 
@@ -203,33 +201,30 @@ class FavoritesUiPolicyTest {
     private fun sampleFavorites(): List<FavoriteTrack> {
         return listOf(
             FavoriteTrack(
-                uniqueSongId = "yt:one",
+                jobId = "yt:one",
                 title = "First Song",
-                artist = "Shared Artist",
-                sourceType = FavoriteSourceType.Youtube
+                artist = "Shared Artist"
             ),
             FavoriteTrack(
-                uniqueSongId = "sc:two",
+                jobId = "sc:two",
                 title = "Second Song",
-                artist = "Alice",
-                sourceType = FavoriteSourceType.SoundCloud
+                artist = "Alice"
             ),
             FavoriteTrack(
-                uniqueSongId = "bc:three",
+                jobId = "bc:three",
                 title = "Third Song",
-                artist = "Shared Artist",
-                sourceType = FavoriteSourceType.Bandcamp
+                artist = "Shared Artist"
             )
         )
     }
 
     private fun favorite(
-        uniqueSongId: String,
+        jobId: String,
         title: String,
         artist: String
     ): FavoriteTrack {
         return FavoriteTrack(
-            uniqueSongId = uniqueSongId,
+            jobId = jobId,
             title = title,
             artist = artist
         )

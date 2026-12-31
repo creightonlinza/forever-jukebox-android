@@ -38,7 +38,7 @@ class FavoritesDeltaTest {
             listOf(favorite(id = OTHER_JOB_ID), favorite(id = THIRD_JOB_ID))
         )
 
-        assertEquals(listOf(THIRD_JOB_ID), delta.added.map { it.uniqueSongId })
+        assertEquals(listOf(THIRD_JOB_ID), delta.added.map { it.jobId })
         assertEquals(setOf(JOB_ID), delta.removedIds)
         assertEquals(emptyList<FavoriteTrack>(), delta.updated)
     }
@@ -53,8 +53,8 @@ class FavoritesDeltaTest {
             )
         )
 
-        assertEquals(listOf(JOB_ID, OTHER_JOB_ID), merged.map { it.uniqueSongId })
-        assertEquals("thresh=45", merged.first { it.uniqueSongId == JOB_ID }.tuningParams)
+        assertEquals(listOf(JOB_ID, OTHER_JOB_ID), merged.map { it.jobId })
+        assertEquals("thresh=45", merged.first { it.jobId == JOB_ID }.tuningParams)
     }
 
     @Test
@@ -69,7 +69,7 @@ class FavoritesDeltaTest {
 
         // The edit is carried across beside the favorite this device never saw, rather than
         // dropped, which would delete it here when the response replaces local state.
-        assertEquals(listOf(OTHER_JOB_ID, JOB_ID), merged.map { it.uniqueSongId })
+        assertEquals(listOf(OTHER_JOB_ID, JOB_ID), merged.map { it.jobId })
     }
 
     @Test
@@ -82,7 +82,7 @@ class FavoritesDeltaTest {
             )
         )
 
-        assertEquals(listOf(OTHER_JOB_ID), merged.map { it.uniqueSongId })
+        assertEquals(listOf(OTHER_JOB_ID), merged.map { it.jobId })
     }
 
     @Test
@@ -94,7 +94,7 @@ class FavoritesDeltaTest {
             server = listOf(favorite())
         )
 
-        assertEquals(listOf(JOB_ID, THIRD_JOB_ID), push?.map { it.uniqueSongId })
+        assertEquals(listOf(JOB_ID, THIRD_JOB_ID), push?.map { it.jobId })
     }
 
     @Test
@@ -123,7 +123,7 @@ class FavoritesDeltaTest {
         id: String = JOB_ID,
         tuningParams: String? = null
     ): FavoriteTrack = FavoriteTrack(
-        uniqueSongId = id,
+        jobId = id,
         title = "Title",
         artist = "Artist",
         tuningParams = tuningParams

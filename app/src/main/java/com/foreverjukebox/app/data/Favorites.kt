@@ -1,31 +1,9 @@
 package com.foreverjukebox.app.data
 
 import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
-
-/**
- * Where a favorite's audio came from, as the web app spells it on the wire. Values this build does
- * not know are kept verbatim so a sync round trip never rewrites them; compare against the
- * constants rather than enumerating.
- */
-@Serializable
-@JvmInline
-value class FavoriteSourceType(val wireName: String) {
-    companion object {
-        val Youtube = FavoriteSourceType("youtube")
-        val SoundCloud = FavoriteSourceType("soundcloud")
-        val Bandcamp = FavoriteSourceType("bandcamp")
-        val Upload = FavoriteSourceType("upload")
-    }
-}
-
-fun favoriteSourceTypeFromProvider(raw: String?): FavoriteSourceType? = when (sourceProviderFromRaw(raw)) {
-    "upload" -> FavoriteSourceType.Upload
-    "youtube" -> FavoriteSourceType.Youtube
-    "soundcloud" -> FavoriteSourceType.SoundCloud
-    "bandcamp" -> FavoriteSourceType.Bandcamp
-    else -> null
-}
+import kotlinx.serialization.json.JsonNames
 
 /**
  * Play mode a favorite or playlist entry was saved in, as spelled on the wire. A mode this build
@@ -42,13 +20,15 @@ value class FavoritePlayMode(val wireName: String) {
     }
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class FavoriteTrack(
-    val uniqueSongId: String,
+    // Lists stored on devices can have the id under "uniqueSongId".
+    @JsonNames("uniqueSongId")
+    val jobId: String,
     val title: String,
     val artist: String,
     val duration: Double? = null,
-    val sourceType: FavoriteSourceType? = null,
     val tuningParams: String? = null,
     // Play mode the track was favorited in; absent/null on legacy favorites,
     // which predate autocanonizer favorites and are treated as jukebox.

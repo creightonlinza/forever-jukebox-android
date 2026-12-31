@@ -1,6 +1,5 @@
 package com.foreverjukebox.app.ui
 
-import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -10,7 +9,6 @@ class AutoFavoritePolicyTest {
 
     private val jobId = "a".repeat(32)
     private val otherJobId = "b".repeat(32)
-    private val youtubeId = "dQw4w9WgXcQ"
 
     private fun loadedState(
         favorites: List<FavoriteTrack> = emptyList(),
@@ -34,16 +32,12 @@ class AutoFavoritePolicyTest {
         state: UiState,
         responseJobId: String? = jobId,
         pendingJobId: String? = jobId,
-        sourceProvider: String? = "upload",
-        sourceId: String? = null,
         engineTuningParams: () -> String? = { null }
     ): FavoriteTrack? {
         return autoFavoriteForUserSuppliedTrack(
             state = state,
             responseJobId = responseJobId,
             pendingJobId = pendingJobId,
-            sourceProvider = sourceProvider,
-            sourceId = sourceId,
             engineTuningParams = engineTuningParams
         )
     }
@@ -52,11 +46,10 @@ class AutoFavoritePolicyTest {
     fun addsFavoriteWhenPendingMatchesResponseJob() {
         val favorite = autoFavorite(loadedState())
 
-        assertEquals(jobId, favorite?.uniqueSongId)
+        assertEquals(jobId, favorite?.jobId)
         assertEquals("Uploaded Song", favorite?.title)
         assertEquals("Some Artist", favorite?.artist)
         assertEquals(123.5, favorite?.duration)
-        assertEquals(FavoriteSourceType.Upload, favorite?.sourceType)
         assertNull(favorite?.playMode)
     }
 
@@ -71,7 +64,7 @@ class AutoFavoritePolicyTest {
     fun skipsWhenTrackAlreadyFavoritedByJobId() {
         val state = loadedState(
             favorites = listOf(
-                FavoriteTrack(uniqueSongId = jobId, title = "Existing", artist = "")
+                FavoriteTrack(jobId = jobId, title = "Existing", artist = "")
             )
         )
 
@@ -82,52 +75,12 @@ class AutoFavoritePolicyTest {
     fun skipsSilentlyAtFavoritesLimit() {
         val state = loadedState(
             favorites = listOf(
-                FavoriteTrack(uniqueSongId = otherJobId, title = "Other", artist = "")
+                FavoriteTrack(jobId = otherJobId, title = "Other", artist = "")
             ),
             maxFavorites = 1
         )
 
         assertNull(autoFavorite(state))
-    }
-
-    @Test
-    fun mapsSourceProviderToSourceType() {
-        assertEquals(
-            FavoriteSourceType.Upload,
-            autoFavorite(loadedState(), sourceProvider = "upload")?.sourceType
-        )
-        assertEquals(
-            FavoriteSourceType.Youtube,
-            autoFavorite(loadedState(), sourceProvider = "youtube")?.sourceType
-        )
-        assertEquals(
-            FavoriteSourceType.SoundCloud,
-            autoFavorite(loadedState(), sourceProvider = "soundcloud")?.sourceType
-        )
-        assertEquals(
-            FavoriteSourceType.Bandcamp,
-            autoFavorite(loadedState(), sourceProvider = "bandcamp")?.sourceType
-        )
-    }
-
-    @Test
-    fun infersSourceTypeFromSourceIdWhenProviderMissing() {
-        assertEquals(
-            FavoriteSourceType.Youtube,
-            autoFavorite(loadedState(), sourceProvider = null, sourceId = youtubeId)?.sourceType
-        )
-        assertEquals(
-            FavoriteSourceType.Youtube,
-            autoFavorite(loadedState(), sourceProvider = "vimeo", sourceId = youtubeId)?.sourceType
-        )
-        assertEquals(
-            FavoriteSourceType.Upload,
-            autoFavorite(loadedState(), sourceProvider = null, sourceId = "  ")?.sourceType
-        )
-        assertEquals(
-            FavoriteSourceType.Upload,
-            autoFavorite(loadedState(), sourceProvider = null, sourceId = null)?.sourceType
-        )
     }
 
     @Test

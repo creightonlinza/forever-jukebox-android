@@ -26,7 +26,7 @@ class SearchResultAddPlanTest {
     @Test
     fun resultWithAJobIsAddedWithTheFavoriteTuningButNotItsMode() {
         val favorite = FavoriteTrack(
-            uniqueSongId = jobId,
+            jobId = jobId,
             title = "Song",
             artist = "Artist",
             tuningParams = "jb=1&am=swing",

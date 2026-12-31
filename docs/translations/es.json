@@ -1724,6 +1724,10 @@
    "t": "Top %1$d",
    "src": "a=b"
   },
+  "full/strings_full.xml#top_tracks_recent": {
+   "t": "Últimas %1$d reproducidas",
+   "src": "a=b"
+  },
   "full/strings_full.xml#top_tracks_empty_top": {
    "t": "Aún no hay reproducciones registradas.",
    "src": "web"
@@ -1744,6 +1748,14 @@
    "t": "Sincronización de favoritos",
    "src": "web"
   },
+  "full/strings_full.xml#favorites_device_only_hint": {
+   "t": "Guardados solo en este dispositivo. Toca %1$s para crear un código de sincronización y guardar una copia en la nube.",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_refresh": {
+   "t": "Actualizar favoritos",
+   "src": "web"
+  },
   "full/strings_full.xml#favorites_view_code": {
    "t": "Ver código de sincronización",
    "src": "web"
@@ -1752,20 +1764,16 @@
    "t": "Crear código de sincronización",
    "src": "web"
   },
-  "full/strings_full.xml#favorites_create_new_code": {
-   "t": "Crear nuevo código de sincronización",
-   "src": "web"
-  },
   "full/strings_full.xml#favorites_enter_code": {
    "t": "Introducir código de sincronización",
    "src": "web"
   },
   "full/strings_full.xml#favorites_create_hint": {
-   "t": "Crea un código de sincronización para compartir tus favoritos entre dispositivos.",
+   "t": "Crea un código de sincronización para guardar una copia de tus favoritos en la nube y sincronizarlos entre dispositivos.",
    "src": "web"
   },
   "full/strings_full.xml#favorites_share_hint": {
-   "t": "Introduce este código en otro dispositivo para sincronizar.",
+   "t": "Tus favoritos se sincronizan automáticamente con la nube. Guarda este código para recuperarlos más adelante o introdúcelo en otro dispositivo para sincronizar.",
    "src": "web"
   },
   "full/strings_full.xml#favorites_enter_hint": {
@@ -1780,17 +1788,46 @@
    "t": "Sincronizar favoritos",
    "src": "web"
   },
-  "full/strings_full.xml#favorites_replace_title": {
-   "t": "¿Reemplazar favoritos?",
-   "src": "a=b"
-  },
-  "full/strings_full.xml#favorites_replace_confirm": {
-   "t": "¿Reemplazar tus favoritos locales con la lista sincronizada?",
+  "full/strings_full.xml#favorites_local_only@one": {
+   "t": "Este dispositivo tiene %1$d favorito que no está en la nube. Si usas solo la lista de la nube, se quitará de este dispositivo.",
    "src": "web"
   },
-  "full/strings_full.xml#favorites_replace_action": {
-   "t": "Confirmar",
-   "src": "a=b"
+  "full/strings_full.xml#favorites_local_only@other": {
+   "t": "Este dispositivo tiene %1$d favoritos que no están en la nube. Si usas solo la lista de la nube, se quitarán de este dispositivo.",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_combine_room": {
+   "t": "Al combinar, solo hay espacio para %1$d de ellos. El resto se quitará de este dispositivo.",
+   "src": "qa-fix",
+   "why": "QA: back-translation. One sentence per statement, and the limit is said clearly"
+  },
+  "full/strings_full.xml#favorites_cloud_full": {
+   "t": "La lista de la nube está llena y no se puede añadir nada.",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_use_cloud_only": {
+   "t": "Usar solo la lista de la nube",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_combine_both": {
+   "t": "Combinar ambas",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_stop_sync": {
+   "t": "Dejar de sincronizar en este dispositivo",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_stop_sync_question": {
+   "t": "¿Dejar de sincronizar en este dispositivo?",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_stop_sync_hint": {
+   "t": "Tus favoritos se quedan aquí. Necesitas el código para volver a conectarte a la copia en la nube.",
+   "src": "web"
+  },
+  "full/strings_full.xml#favorites_stop_sync_action": {
+   "t": "Dejar de sincronizar",
+   "src": "web"
   },
   "full/strings_full.xml#favorites_updated": {
    "t": "Favoritos actualizados.",
@@ -1887,10 +1924,6 @@
   "main/strings_policies.xml#export_duration_range": {
    "t": "Introduce un valor entre %1$d y %2$d segundos",
    "src": "own"
-  },
-  "full/strings_full.xml#top_tracks_recent": {
-   "t": "Últimas %1$d reproducidas",
-   "src": "a=b"
   }
  }
 }

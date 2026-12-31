@@ -340,7 +340,7 @@ class FavoriteTuningDriftPolicyTest {
         tuningParams: String? = null,
         playMode: FavoritePlayMode? = null
     ): FavoriteTrack = FavoriteTrack(
-        uniqueSongId = id,
+        jobId = id,
         title = "Title",
         artist = "Artist",
         tuningParams = tuningParams,

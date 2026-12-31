@@ -248,7 +248,8 @@ fun DestructiveConfirmDialog(
     title: String,
     confirmLabel: String,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    message: String? = null
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -258,7 +259,8 @@ fun DestructiveConfirmDialog(
         dismissButton = {
             SmallPillButton(stringResource(R.string.common_cancel), onDismiss)
         },
-        title = { Text(title) }
+        title = { Text(title) },
+        text = message?.let { { Text(it) } }
     )
 }
 
@@ -281,7 +283,7 @@ fun ReportTrackDialog(
             SmallPillButton(
                 label = stringResource(R.string.report_button),
                 enabled = canReport,
-                accent = dangerColor.copy(alpha = if (canReport) 1f else 0.4f),
+                accent = dangerColor,
                 onClick = { selectedReason?.let(onReport) }
             )
         },

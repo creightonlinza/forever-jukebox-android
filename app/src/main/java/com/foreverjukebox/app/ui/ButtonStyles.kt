@@ -89,9 +89,10 @@ fun SmallPillButton(
     enabled: Boolean = true,
     accent: Color? = null
 ) {
-    val border = accent?.let { BorderStroke(1.dp, it) } ?: pillButtonBorder()
+    val tint = accent?.let { if (enabled) it else it.withAlpha(DISABLED_ALPHA) }
+    val border = tint?.let { BorderStroke(1.dp, it) } ?: pillButtonBorder()
     val content: @Composable RowScope.() -> Unit = {
-        Text(label, color = accent ?: Color.Unspecified, style = MaterialTheme.typography.labelSmall)
+        Text(label, color = tint ?: Color.Unspecified, style = MaterialTheme.typography.labelSmall)
     }
     val sized = modifier.heightIn(min = SmallButtonHeight)
     CompactTouchTarget {

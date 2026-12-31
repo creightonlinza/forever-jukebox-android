@@ -35,6 +35,15 @@ val DefaultThemeMode = ThemeMode.Dark
 fun themeModeFromStored(raw: String?): ThemeMode =
     ThemeMode.entries.firstOrNull { it.name == raw } ?: DefaultThemeMode
 
+private val KEY_BASE_URL = stringPreferencesKey("base_url")
+private val KEY_APP_CONFIG = stringPreferencesKey("app_config")
+
+// One write: the new address starts a config fetch, and a later clear would remove what that fetch stored.
+internal fun writeBaseUrl(prefs: MutablePreferences, url: String, serverChanged: Boolean) {
+    prefs[KEY_BASE_URL] = url
+    if (serverChanged) prefs.remove(KEY_APP_CONFIG)
+}
+
 private val KEY_SPECTRUM_ENABLED = booleanPreferencesKey("spectrum_enabled")
 
 /** Spectrum bars behind the jukebox viz; off when unset, as on the web app. */
@@ -126,9 +135,17 @@ data class FavoritesSyncBase(
     val favorites: List<FavoriteTrack>
 )
 
-class AppPreferences(private val context: Context) {
+/** Where the favorites list and its sync state are kept. */
+interface FavoritesStore {
+    /** With a sync base, both values change in one write. */
+    suspend fun setFavorites(items: List<FavoriteTrack>, syncBase: FavoritesSyncBase? = null)
+
+    /** Null forgets the code and the sync base with it. */
+    suspend fun setFavoritesSyncCode(code: String?)
+}
+
+class AppPreferences(private val context: Context) : FavoritesStore {
     companion object {
-        private val KEY_BASE_URL = stringPreferencesKey("base_url")
         private val KEY_ADMIN_KEY = stringPreferencesKey("admin_key")
         private val KEY_APP_MODE = stringPreferencesKey("app_mode")
         private val KEY_THEME = stringPreferencesKey("theme")
@@ -142,7 +159,6 @@ class AppPreferences(private val context: Context) {
         private val KEY_LOCAL_ANALYSIS_SORT_KEY = stringPreferencesKey("local_analysis_sort_key")
         private val KEY_LOCAL_ANALYSIS_SORT_DIRECTION =
             stringPreferencesKey("local_analysis_sort_direction")
-        private val KEY_APP_CONFIG = stringPreferencesKey("app_config")
         private val KEY_CANONIZER_FINISH = booleanPreferencesKey("canonizer_finish_out_song")
         private val KEY_WUB_MACHINE_LOOP = booleanPreferencesKey("wub_machine_loop")
         private val KEY_HIGHLIGHT_ANCHOR_BRANCH = booleanPreferencesKey("highlight_anchor_branch")
@@ -249,10 +265,9 @@ class AppPreferences(private val context: Context) {
         decodeDeleteTokens(prefs[KEY_DELETE_TOKENS], json)
     }
 
-    suspend fun setBaseUrl(url: String) {
-        context.dataStore.edit { prefs ->
-            prefs[KEY_BASE_URL] = url
-        }
+    /** A cached config does not outlive the server that sent it. */
+    suspend fun setBaseUrl(url: String, serverChanged: Boolean) {
+        context.dataStore.edit { prefs -> writeBaseUrl(prefs, url, serverChanged) }
     }
 
     suspend fun setAdminKey(key: String) {
@@ -284,8 +299,7 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    // With a sync base, both values change in one write.
-    suspend fun setFavorites(items: List<FavoriteTrack>, syncBase: FavoritesSyncBase? = null) {
+    override suspend fun setFavorites(items: List<FavoriteTrack>, syncBase: FavoritesSyncBase?) {
         context.dataStore.edit { prefs ->
             val payload = json.encodeToString(ListSerializer(FavoriteTrack.serializer()), items)
             prefs[KEY_FAVORITES] = payload
@@ -293,10 +307,11 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    suspend fun setFavoritesSyncCode(code: String?) {
+    override suspend fun setFavoritesSyncCode(code: String?) {
         context.dataStore.edit { prefs ->
             if (code.isNullOrBlank()) {
                 prefs.remove(KEY_FAVORITES_SYNC_CODE)
+                prefs.remove(KEY_FAVORITES_SYNC_BASE)
             } else {
                 prefs[KEY_FAVORITES_SYNC_CODE] = code.trim().lowercase()
             }
@@ -320,12 +335,6 @@ class AppPreferences(private val context: Context) {
     suspend fun setAppConfig(config: ServerAppConfig) {
         context.dataStore.edit { prefs ->
             prefs[KEY_APP_CONFIG] = json.encodeToString(config)
-        }
-    }
-
-    suspend fun clearAppConfig() {
-        context.dataStore.edit { prefs ->
-            prefs.remove(KEY_APP_CONFIG)
         }
     }
 
