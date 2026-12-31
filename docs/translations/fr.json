@@ -1702,6 +1702,10 @@
    "t": "Top %1$d",
    "src": "a=b"
   },
+  "full/strings_full.xml#top_tracks_recent": {
+   "t": "%1$d derniers écoutés",
+   "src": "a"
+  },
   "full/strings_full.xml#top_tracks_empty_top": {
    "t": "Aucune écoute enregistrée pour l'instant.",
    "src": "a"
@@ -1723,6 +1727,15 @@
    "t": "Synchronisation des favoris",
    "src": "a=b"
   },
+  "full/strings_full.xml#favorites_device_only_hint": {
+   "t": "Enregistrés uniquement sur cet appareil. Appuie sur %1$s pour créer un code de synchronisation et sauvegarder tes favoris dans le cloud.",
+   "src": "a",
+   "why": "Usual word order."
+  },
+  "full/strings_full.xml#favorites_refresh": {
+   "t": "Actualiser les favoris",
+   "src": "a=b"
+  },
   "full/strings_full.xml#favorites_view_code": {
    "t": "Afficher le code de synchronisation",
    "src": "a"
@@ -1731,21 +1744,17 @@
    "t": "Créer un code de synchronisation",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_create_new_code": {
-   "t": "Créer un nouveau code de synchronisation",
-   "src": "a=b"
-  },
   "full/strings_full.xml#favorites_enter_code": {
    "t": "Saisir le code de synchronisation",
    "src": "a=b"
   },
   "full/strings_full.xml#favorites_create_hint": {
-   "t": "Crée un code de synchronisation pour partager tes favoris entre appareils.",
+   "t": "Crée un code de synchronisation pour sauvegarder tes favoris dans le cloud et les synchroniser entre appareils.",
    "src": "a"
   },
   "full/strings_full.xml#favorites_share_hint": {
-   "t": "Saisis ce code sur un autre appareil pour synchroniser.",
-   "src": "a=b"
+   "t": "Tes favoris se synchronisent automatiquement avec le cloud. Conserve ce code pour les récupérer plus tard, ou saisis-le sur un autre appareil pour synchroniser.",
+   "src": "b"
   },
   "full/strings_full.xml#favorites_enter_hint": {
    "t": "Saisis le code de synchronisation de 3 mots pour récupérer tes favoris.",
@@ -1759,17 +1768,48 @@
    "t": "Synchroniser les favoris",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_replace_title": {
-   "t": "Remplacer les favoris ?",
+  "full/strings_full.xml#favorites_local_only@one": {
+   "t": "Cet appareil contient %1$d favori qui n'est pas dans le cloud. Si tu utilises uniquement la liste du cloud, il sera retiré de cet appareil.",
+   "src": "b"
+  },
+  "full/strings_full.xml#favorites_local_only@other": {
+   "t": "Cet appareil contient %1$d favoris qui ne sont pas dans le cloud. Si tu utilises uniquement la liste du cloud, ils seront retirés de cet appareil.",
+   "src": "b"
+  },
+  "full/strings_full.xml#favorites_combine_room": {
+   "t": "Si tu fusionnes les listes, il n'y a de place que pour %1$d d'entre eux. Les autres seront retirés de cet appareil.",
+   "src": "qa-fix",
+   "why": "QA: back-translation. One sentence per statement, and the limit is said clearly"
+  },
+  "full/strings_full.xml#favorites_cloud_full": {
+   "t": "La liste du cloud est pleine, rien ne peut y être ajouté.",
+   "src": "b"
+  },
+  "full/strings_full.xml#favorites_use_cloud_only": {
+   "t": "Liste du cloud uniquement",
+   "src": "b",
+   "why": "'Utiliser uniquement la liste du cloud' is too long beside two other buttons; the wording matches favorites_local_only."
+  },
+  "full/strings_full.xml#favorites_combine_both": {
+   "t": "Fusionner les deux",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_replace_confirm": {
-   "t": "Remplacer tes favoris locaux par la liste synchronisée ?",
-   "src": "a=b"
+  "full/strings_full.xml#favorites_stop_sync": {
+   "t": "Arrêter la synchro sur cet appareil",
+   "src": "b",
+   "why": "'synchro' as in favorites_sync; the full word makes a 43-character button."
   },
-  "full/strings_full.xml#favorites_replace_action": {
-   "t": "Confirmer",
-   "src": "a=b"
+  "full/strings_full.xml#favorites_stop_sync_question": {
+   "t": "Arrêter la synchro sur cet appareil ?",
+   "src": "b"
+  },
+  "full/strings_full.xml#favorites_stop_sync_hint": {
+   "t": "Tes favoris restent sur cet appareil. Il te faudra le code pour te reconnecter à la copie dans le cloud.",
+   "src": "b"
+  },
+  "full/strings_full.xml#favorites_stop_sync_action": {
+   "t": "Arrêter la synchro",
+   "src": "b"
   },
   "full/strings_full.xml#favorites_updated": {
    "t": "Favoris mis à jour.",
@@ -1864,10 +1904,6 @@
   },
   "main/strings_policies.xml#export_duration_range": {
    "t": "Saisis entre %1$d et %2$d secondes",
-   "src": "a"
-  },
-  "full/strings_full.xml#top_tracks_recent": {
-   "t": "%1$d derniers écoutés",
    "src": "a"
   }
  }

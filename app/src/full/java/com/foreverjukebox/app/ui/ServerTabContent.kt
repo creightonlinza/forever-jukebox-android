@@ -60,10 +60,13 @@ fun ServerTabContent(
             favoritesSortDirection = state.favoritesSortDirection,
             onFavoritesSortChange = viewModel::setFavoritesSort,
             favoritesSyncCode = state.favoritesSyncCode,
+            favoritesCombining = state.favoritesCombining,
             allowFavoritesSync = state.allowFavoritesSync,
             onCreateSync = viewModel::createFavoritesSyncCode,
-            onFetchSync = viewModel::fetchFavoritesPreview,
-            onApplySync = viewModel::applyFavoritesSync
+            onStopSync = viewModel::stopFavoritesSync,
+            onLookUpSyncCode = viewModel::previewSyncCode,
+            onConnectSyncCode = viewModel::connectSyncCode,
+            onCombineSyncCode = viewModel::combineSyncCode
         )
         TabId.Search -> SearchPanel(
             state = state,

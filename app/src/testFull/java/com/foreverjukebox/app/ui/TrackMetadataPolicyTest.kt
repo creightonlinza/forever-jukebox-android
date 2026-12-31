@@ -133,12 +133,12 @@ class TrackMetadataPolicyTest {
     }
 
     private fun favorite(
-        uniqueSongId: String,
+        jobId: String,
         title: String,
         artist: String
     ): FavoriteTrack {
         return FavoriteTrack(
-            uniqueSongId = uniqueSongId,
+            jobId = jobId,
             title = title,
             artist = artist
         )

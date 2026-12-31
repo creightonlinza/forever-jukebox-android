@@ -1722,6 +1722,10 @@
    "t": "トップ%1$d",
    "src": "a=b"
   },
+  "full/strings_full.xml#top_tracks_recent": {
+   "t": "最近再生した%1$d曲",
+   "src": "a=b"
+  },
   "full/strings_full.xml#top_tracks_empty_top": {
    "t": "再生履歴はまだありません。",
    "src": "a=b"
@@ -1742,6 +1746,15 @@
    "t": "お気に入りの同期",
    "src": "a=b"
   },
+  "full/strings_full.xml#favorites_device_only_hint": {
+   "t": "このデバイスにのみ保存されています。%1$sをタップして同期コードを作成すると、クラウドにバックアップできます。",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_refresh": {
+   "t": "お気に入りを再読み込み",
+   "src": "b",
+   "why": "お気に入りを更新 is the label for saving a changed favorite."
+  },
   "full/strings_full.xml#favorites_view_code": {
    "t": "同期コードを表示",
    "src": "a=b"
@@ -1750,21 +1763,17 @@
    "t": "同期コードを作成",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_create_new_code": {
-   "t": "新しい同期コードを作成",
-   "src": "a=b"
-  },
   "full/strings_full.xml#favorites_enter_code": {
    "t": "同期コードを入力",
    "src": "a=b"
   },
   "full/strings_full.xml#favorites_create_hint": {
-   "t": "同期コードを作成すると、デバイス間でお気に入りを共有できます。",
-   "src": "a=b"
+   "t": "同期コードを作成すると、お気に入りをクラウドにバックアップして、デバイス間で同期できます。",
+   "src": "b"
   },
   "full/strings_full.xml#favorites_share_hint": {
-   "t": "別のデバイスでこのコードを入力すると同期できます。",
-   "src": "a"
+   "t": "お気に入りは自動的にクラウドと同期されます。このコードを保存しておくと、後でお気に入りを復元できます。別のデバイスで入力すると、そのデバイスとも同期できます。",
+   "src": "b"
   },
   "full/strings_full.xml#favorites_enter_hint": {
    "t": "3つの単語からなる同期コードを入力して、お気に入りを取得します。",
@@ -1778,18 +1787,41 @@
    "t": "お気に入りを同期",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_replace_title": {
-   "t": "お気に入りを置き換えますか？",
+  "full/strings_full.xml#favorites_local_only@other": {
+   "t": "このデバイスには、クラウドにないお気に入りが%1$d件あります。クラウドのリストのみを使用すると、このデバイスから削除されます。",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_replace_confirm": {
-   "t": "このデバイスのお気に入りを、同期したリストで置き換えますか？",
-   "src": "a"
+  "full/strings_full.xml#favorites_combine_room": {
+   "t": "統合する場合、追加できるのはこのうち%1$d件だけです。残りはこのデバイスから削除されます。",
+   "src": "b"
   },
-  "full/strings_full.xml#favorites_replace_action": {
-   "t": "置き換える",
-   "src": "a",
-   "why": "JP dialogs name the action on the confirm button; 確認 reads as \"check\"."
+  "full/strings_full.xml#favorites_cloud_full": {
+   "t": "クラウドのリストは上限に達しているため、これ以上追加できません。",
+   "src": "b"
+  },
+  "full/strings_full.xml#favorites_use_cloud_only": {
+   "t": "クラウドのリストのみ使用",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_combine_both": {
+   "t": "両方を統合",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_stop_sync": {
+   "t": "このデバイスでの同期を停止",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_stop_sync_question": {
+   "t": "このデバイスでの同期を停止しますか？",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_stop_sync_hint": {
+   "t": "お気に入りはこのデバイスに残ります。クラウドのお気に入りに再接続するには、同期コードが必要です。",
+   "src": "b"
+  },
+  "full/strings_full.xml#favorites_stop_sync_action": {
+   "t": "同期を停止",
+   "src": "a=b"
   },
   "full/strings_full.xml#favorites_updated": {
    "t": "お気に入りを更新しました。",
@@ -1887,10 +1919,6 @@
   "main/strings_policies.xml#export_duration_range": {
    "t": "%1$d～%2$d秒の範囲で入力してください",
    "src": "merged"
-  },
-  "full/strings_full.xml#top_tracks_recent": {
-   "t": "最近再生した%1$d曲",
-   "src": "a=b"
   }
  }
 }

@@ -1,8 +1,8 @@
 package com.foreverjukebox.app.ui
 
 import com.foreverjukebox.app.R
-import com.foreverjukebox.app.data.AppPreferences
 import com.foreverjukebox.app.data.FavoriteTrack
+import com.foreverjukebox.app.data.FavoritesStore
 import com.foreverjukebox.app.data.FavoritesSyncBase
 import com.foreverjukebox.app.data.canonicalJobId
 import com.foreverjukebox.app.data.sanitizeMaxFavorites
@@ -10,12 +10,15 @@ import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class FavoritesController(
     private val scope: CoroutineScope,
     private val serverGateway: ServerGateway,
-    private val preferences: AppPreferences,
+    private val preferences: FavoritesStore,
     private val getState: () -> UiState,
     private val updateState: ((UiState) -> UiState) -> Unit,
     private val showToast: suspend (UiText) -> Unit
@@ -87,14 +90,13 @@ class FavoritesController(
                     favorites = favorites,
                     maxFavorites = state.maxFavorites
                 )
-                if (!isSnapshotCurrent(snapshot, requireCodeMatch = false)) {
+                // A code entered while the request ran stays.
+                if (!isSnapshotCurrent(snapshot)) {
                     return@launch
                 }
                 val code = normalizeSyncCode(response.code) ?: return@launch
-                preferences.setFavoritesSyncCode(code)
                 val confirmed = normalizeFavorites(response.favorites).ifEmpty { favorites }
-                // An edit made during the request goes out when the stored code reaches state.
-                if (acceptWithLateEdits(snapshot.baseUrl, code, confirmed, favorites)) syncedFor = null
+                adoptSyncCode(snapshot.baseUrl, code, confirmed, favorites)
                 showToast(UiText.Res(R.string.favorites_synced))
             } catch (cancel: CancellationException) {
                 throw cancel
@@ -104,31 +106,98 @@ class FavoritesController(
         }
     }
 
-    suspend fun fetchFavoritesPreview(code: String): List<FavoriteTrack>? {
+    /** Compares a code's cloud list with this device without changing either; null when the lookup failed. */
+    suspend fun previewSyncCode(code: String): SyncCodePreview? {
         val snapshot = currentSyncSnapshot(codeOverride = code, requireCode = true) ?: return null
+        val normalizedCode = snapshot.code ?: return null
         if (!getState().allowFavoritesSync) return null
-        val favorites = try {
-            serverGateway.fetchFavoritesSync(snapshot.baseUrl, snapshot.code ?: return null)
+        val cloud = try {
+            normalizeFavorites(serverGateway.fetchFavoritesSync(snapshot.baseUrl, normalizedCode))
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (_: Exception) {
             return null
         }
-        return favorites.takeIf { isSnapshotCurrent(snapshot, requireCodeMatch = false) }
+        if (!isSnapshotCurrent(snapshot, requireCodeMatch = false)) return null
+        val state = getState()
+        return SyncCodePreview(
+            baseUrl = snapshot.baseUrl,
+            code = normalizedCode,
+            cloud = cloud,
+            local = state.favorites,
+            maxFavorites = sanitizeMaxFavorites(state.maxFavorites)
+        )
     }
 
-    fun applyFavoritesSync(code: String, favorites: List<FavoriteTrack>) {
-        scope.launch {
-            val state = getState()
-            if (!state.allowFavoritesSync) {
-                showToast(UiText.Res(R.string.favorites_sync_disabled))
-                return@launch
+    /** Connects to the previewed code with its cloud list in place of the local one. */
+    fun connectSyncCode(preview: SyncCodePreview) {
+        adoptSyncCode(preview.baseUrl, preview.code, preview.cloud, preview.local)
+    }
+
+    /**
+     * Adds this device's missing favorites to the cloud list, up to the limit, then connects to the code.
+     * Returns a new preview, with nothing changed, when more would be dropped than [shown] said.
+     */
+    suspend fun combineSyncCode(shown: SyncCodePreview): SyncCodePreview? {
+        val caller = currentCoroutineContext()
+        // The cloud write cannot be undone, so the rest completes even when the caller goes away.
+        return scope.async {
+            updateState { it.copy(favoritesCombining = true) }
+            try {
+                val changed = combineAndConnect(shown)
+                // With no caller left to ask again, the user learns that nothing was synced.
+                if (changed != null && !caller.isActive) combineFailed() else changed
+            } finally {
+                updateState { it.copy(favoritesCombining = false) }
             }
-            val snapshot = currentSyncSnapshot(requireCode = false) ?: return@launch
-            val normalizedCode = normalizeSyncCode(code) ?: return@launch
-            preferences.setFavoritesSyncCode(normalizedCode)
-            acceptServerFavorites(snapshot.baseUrl, normalizedCode, normalizeFavorites(favorites))
+        }.await()
+    }
+
+    private suspend fun combineAndConnect(shown: SyncCodePreview): SyncCodePreview? {
+        val snapshot = currentSyncSnapshot(requireCode = false)
+        val preview = previewSyncCode(shown.code)
+        if (snapshot == null || preview == null || !isSnapshotCurrent(snapshot)) return combineFailed()
+        if (preview.droppedByCombine > shown.droppedByCombine) return preview
+        val combined = preview.cloud + preview.localOnly.take(preview.room)
+        val confirmed = try {
+            val response =
+                serverGateway.updateFavoritesSync(preview.baseUrl, preview.code, combined, preview.maxFavorites)
+            normalizeFavorites(response.favorites).ifEmpty { normalizeFavorites(combined) }
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            return combineFailed()
         }
+        // A code that became active during the write stays.
+        if (!isSnapshotCurrent(snapshot)) return combineFailed()
+        adoptSyncCode(preview.baseUrl, preview.code, confirmed, preview.local)
+        return null
+    }
+
+    private suspend fun combineFailed(): SyncCodePreview? {
+        showToast(UiText.Res(R.string.favorites_sync_failed))
+        return null
+    }
+
+    /** Forgets the code on this device only; the local list and the cloud copy stay. */
+    fun stopFavoritesSync() {
+        resetRuntimeState()
+        syncBase = null
+        updateState { it.copy(favoritesSyncCode = null) }
+        scope.launch { preferences.setFavoritesSyncCode(null) }
+    }
+
+    // The code and its base change in one step, so no sync runs with the new code and an old base.
+    private fun adoptSyncCode(
+        baseUrl: String,
+        code: String,
+        confirmed: List<FavoriteTrack>,
+        localAtRequest: List<FavoriteTrack>
+    ) {
+        updateState { it.copy(favoritesSyncCode = code) }
+        val editsWaiting = acceptWithLateEdits(baseUrl, code, confirmed, localAtRequest)
+        scope.launch { preferences.setFavoritesSyncCode(code) }
+        if (editsWaiting) requestSync()
     }
 
     fun updateFavorites(
@@ -223,7 +292,8 @@ class FavoritesController(
         }
     }
 
-    // An edit made while the requests ran stays in the local list; true when one waits for the next run.
+    // The one place a server list is taken. An edit made while the requests ran stays in the local list;
+    // true when one waits for the next run.
     private fun acceptWithLateEdits(
         baseUrl: String,
         code: String,
@@ -231,22 +301,15 @@ class FavoritesController(
         localAtRequest: List<FavoriteTrack>
     ): Boolean {
         val late = computeFavoritesDelta(localAtRequest, getState().favorites)
-        acceptServerFavorites(baseUrl, code, confirmed, normalizeFavorites(mergeFavoritesDelta(confirmed, late)))
-        return !late.isNoop()
-    }
-
-    // The one place a server list is taken: the local list and the saved server list change together.
-    private fun acceptServerFavorites(
-        baseUrl: String,
-        code: String,
-        confirmed: List<FavoriteTrack>,
-        local: List<FavoriteTrack> = confirmed
-    ) {
+        // Additions come last in the merge, so a cut before the sort never drops a confirmed favorite.
+        val merged = mergeFavoritesDelta(confirmed, late).take(sanitizeMaxFavorites(getState().maxFavorites))
+        val local = normalizeFavorites(merged)
         val base = FavoritesSyncBase(normalizedBaseUrlForComparison(baseUrl), code, confirmed)
         syncBase = base
         syncedFor = code
         updateState { it.copy(favorites = local) }
         scope.launch { preferences.setFavorites(local, base) }
+        return !late.isNoop()
     }
 
     fun normalizeFavorites(
@@ -299,10 +362,27 @@ class FavoritesController(
     )
 }
 
+/** A sync code's cloud list beside this device's favorites, both as of the lookup. */
+data class SyncCodePreview(
+    val baseUrl: String,
+    val code: String,
+    val cloud: List<FavoriteTrack>,
+    val local: List<FavoriteTrack>,
+    val maxFavorites: Int
+) {
+    val localOnly: List<FavoriteTrack> = local.filterNot { item -> cloud.any { it.jobId == item.jobId } }
+
+    /** How many favorites the cloud list can still take. */
+    val room: Int = (maxFavorites - cloud.size).coerceAtLeast(0)
+
+    /** How many favorites a combine removes from this device. */
+    val droppedByCombine: Int = (localOnly.size - room).coerceAtLeast(0)
+}
+
 /** One favorite per job id, by title then artist; entries without a job id are dropped. */
 internal fun sortedJobFavorites(items: List<FavoriteTrack>): List<FavoriteTrack> =
-    items.mapNotNull { item -> canonicalJobId(item.uniqueSongId)?.let { item.copy(uniqueSongId = it) } }
-        .distinctBy { it.uniqueSongId }
+    items.mapNotNull { item -> canonicalJobId(item.jobId)?.let { item.copy(jobId = it) } }
+        .distinctBy { it.jobId }
         .sortedWith(
             compareBy<FavoriteTrack, String>(String.CASE_INSENSITIVE_ORDER) { it.title }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.artist }
@@ -335,12 +415,12 @@ internal fun computeFavoritesDelta(
     previous: List<FavoriteTrack>,
     next: List<FavoriteTrack>
 ): FavoritesDelta {
-    val prevMap = previous.associateBy { it.uniqueSongId }
-    val nextMap = next.associateBy { it.uniqueSongId }
-    val added = next.filter { !prevMap.containsKey(it.uniqueSongId) }
+    val prevMap = previous.associateBy { it.jobId }
+    val nextMap = next.associateBy { it.jobId }
+    val added = next.filter { !prevMap.containsKey(it.jobId) }
     val removedIds = prevMap.keys.filterNot { nextMap.containsKey(it) }.toSet()
     val updated = next.filter { item ->
-        val previousItem = prevMap[item.uniqueSongId]
+        val previousItem = prevMap[item.jobId]
         previousItem != null && previousItem != item
     }
     return FavoritesDelta(added = added, removedIds = removedIds, updated = updated)
@@ -354,16 +434,16 @@ internal fun mergeFavoritesDelta(
     serverFavorites: List<FavoriteTrack>,
     delta: FavoritesDelta
 ): List<FavoriteTrack> {
-    val updatedByKey = delta.updated.associateBy { it.uniqueSongId }
+    val updatedByKey = delta.updated.associateBy { it.jobId }
     val kept = serverFavorites.mapNotNull { favorite ->
-        when (favorite.uniqueSongId) {
+        when (favorite.jobId) {
             in delta.removedIds -> null
-            else -> updatedByKey[favorite.uniqueSongId] ?: favorite
+            else -> updatedByKey[favorite.jobId] ?: favorite
         }
     }
-    val keptKeys = kept.map { it.uniqueSongId }.toSet()
+    val keptKeys = kept.map { it.jobId }.toSet()
     // An edit naming a favorite the server no longer holds still describes one this device has, so
     // it is carried across rather than dropped, which would delete it here on the response.
-    val restored = delta.updated.filterNot { it.uniqueSongId in keptKeys }
-    return kept + restored + delta.added.filterNot { it.uniqueSongId in keptKeys }
+    val restored = delta.updated.filterNot { it.jobId in keptKeys }
+    return kept + restored + delta.added.filterNot { it.jobId in keptKeys }
 }

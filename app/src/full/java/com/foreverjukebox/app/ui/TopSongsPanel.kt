@@ -1,5 +1,6 @@
 package com.foreverjukebox.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import com.foreverjukebox.app.R
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -31,8 +32,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,19 +39,16 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,14 +56,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
-import android.widget.Toast
-import kotlinx.coroutines.launch
 import com.foreverjukebox.app.data.FavoritePlayMode
 import com.foreverjukebox.app.data.FavoriteTrack
 import androidx.compose.ui.focus.FocusRequester
@@ -108,26 +100,21 @@ fun TopSongsPanel(
     favoritesSortDirection: FavoriteSortDirection,
     onFavoritesSortChange: (FavoriteSortKey, FavoriteSortDirection) -> Unit,
     favoritesSyncCode: String?,
+    favoritesCombining: Boolean,
     allowFavoritesSync: Boolean,
     onCreateSync: () -> Unit,
-    onFetchSync: suspend (String) -> List<FavoriteTrack>?,
-    onApplySync: (String, List<FavoriteTrack>) -> Unit
+    onStopSync: () -> Unit,
+    onLookUpSyncCode: suspend (String) -> SyncCodePreview?,
+    onConnectSyncCode: (SyncCodePreview) -> Unit,
+    onCombineSyncCode: suspend (SyncCodePreview) -> SyncCodePreview?
 ) {
-    val context = LocalContext.current
-    val appContext = context.applicationContext
-    val scope = rememberCoroutineScope()
     val hasSyncCode = allowFavoritesSync && !favoritesSyncCode.isNullOrBlank()
     var showSyncMenu by remember { mutableStateOf(false) }
     var showEnterDialog by rememberSaveable { mutableStateOf(false) }
-    var showCreateDialog by rememberSaveable { mutableStateOf(false) }
-    var showConfirmDialog by remember { mutableStateOf(false) }
+    var showCodeDialog by rememberSaveable { mutableStateOf(false) }
     var hasAttemptedTopSongsLoad by remember { mutableStateOf(false) }
     var hasAttemptedTrendingLoad by remember { mutableStateOf(false) }
     var hasAttemptedRecentLoad by remember { mutableStateOf(false) }
-    var syncInput by rememberSaveable { mutableStateOf("") }
-    var pendingFavorites by remember { mutableStateOf<List<FavoriteTrack>>(emptyList()) }
-    var pendingCode by remember { mutableStateOf("") }
-    var showCreateButton by rememberSaveable { mutableStateOf(true) }
     var favoritesQuery by rememberSaveable { mutableStateOf("") }
     // Hoisted above the sub-tab switch so each list keeps its scroll position while another
     // sub-tab is shown and when the favorites list moves in or out of PullToRefreshBox.
@@ -135,14 +122,7 @@ fun TopSongsPanel(
     val trendingListState = rememberLazyListState()
     val recentListState = rememberLazyListState()
     val favoritesListState = rememberLazyListState()
-    var createHint by remember { mutableIntStateOf(R.string.favorites_create_hint) }
 
-    LaunchedEffect(showCreateDialog) {
-        if (showCreateDialog) {
-            showCreateButton = true
-            createHint = if (hasSyncCode) R.string.favorites_share_hint else R.string.favorites_create_hint
-        }
-    }
     LaunchedEffect(loading) {
         if (loading) hasAttemptedTopSongsLoad = true
     }
@@ -281,29 +261,22 @@ fun TopSongsPanel(
                             expanded = showSyncMenu,
                             onDismissRequest = { showSyncMenu = false }
                         ) {
-                            DropdownMenuItem(
-                                text = {
-                                    val label = if (hasSyncCode) {
-                                        R.string.favorites_view_code
-                                    } else {
-                                        R.string.favorites_create_code
-                                    }
-                                    Text(stringResource(label))
-                                },
-                                onClick = {
-                                    showSyncMenu = false
-                                    showCreateDialog = true
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.favorites_enter_code)) },
-                                onClick = {
-                                    showSyncMenu = false
-                                    showEnterDialog = true
-                                }
-                            )
+                            val onItem = { action: () -> Unit ->
+                                showSyncMenu = false
+                                action()
+                            }
+                            if (hasSyncCode) {
+                                SyncMenuItem(R.string.favorites_refresh) { onItem(onRefreshFavorites) }
+                                SyncMenuItem(R.string.favorites_view_code) { onItem { showCodeDialog = true } }
+                            } else {
+                                SyncMenuItem(R.string.favorites_create_code) { onItem { showCodeDialog = true } }
+                                SyncMenuItem(R.string.favorites_enter_code) { onItem { showEnterDialog = true } }
+                            }
                         }
                     }
+                }
+                if (allowFavoritesSync && !hasSyncCode && favorites.isNotEmpty()) {
+                    FavoritesDeviceOnlyHint()
                 }
                 val favoritesPullRefreshEnabled = allowFavoritesSync && hasSyncCode
                 if (favoritesPullRefreshEnabled) {
@@ -350,147 +323,29 @@ fun TopSongsPanel(
     }
 
     if (showEnterDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showEnterDialog = false
-                syncInput = ""
-            },
-            title = { Text(stringResource(R.string.favorites_sync_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.favorites_enter_hint))
-                    OutlinedTextField(
-                        value = syncInput,
-                        onValueChange = { syncInput = it },
-                        placeholder = { Text("the-forever-jukebox") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Done
-                        )
-                    )
-                }
-            },
-            confirmButton = {
-                val enterCodeFirst = stringResource(R.string.favorites_enter_code_first)
-                val syncFailed = stringResource(R.string.favorites_sync_failed)
-                Button(
-                    onClick = {
-                        val code = syncInput.trim()
-                        if (code.isBlank()) {
-                            Toast.makeText(appContext, enterCodeFirst, Toast.LENGTH_SHORT).show()
-                            return@Button
-                        }
-                        scope.launch {
-                            val result = onFetchSync(code)
-                            if (result == null) {
-                                Toast.makeText(appContext, syncFailed, Toast.LENGTH_SHORT).show()
-                            } else {
-                                pendingFavorites = result
-                                pendingCode = code.lowercase()
-                                showEnterDialog = false
-                                syncInput = ""
-                                showConfirmDialog = true
-                            }
-                        }
-                    }
-                ) {
-                    Text(stringResource(R.string.favorites_sync_action))
-                }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = {
-                    showEnterDialog = false
-                    syncInput = ""
-                }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
+        EnterSyncCodeDialog(
+            connected = hasSyncCode,
+            combining = favoritesCombining,
+            onLookUp = onLookUpSyncCode,
+            onConnect = onConnectSyncCode,
+            onCombine = onCombineSyncCode,
+            onClose = { showEnterDialog = false }
         )
     }
 
-    if (showCreateDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showCreateDialog = false
-                syncInput = ""
-            },
-            title = { Text(stringResource(R.string.favorites_sync_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(createHint))
-                    if (hasSyncCode) {
-                        OutlinedTextField(
-                            value = favoritesSyncCode ?: "",
-                            onValueChange = {},
-                            readOnly = true,
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Text,
-                                imeAction = ImeAction.Done
-                            )
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                if (showCreateButton) {
-                    Button(
-                        onClick = {
-                            showCreateButton = false
-                            createHint = R.string.favorites_share_hint
-                            onCreateSync()
-                        }
-                    ) {
-                        Text(
-                            stringResource(
-                                if (hasSyncCode) R.string.favorites_create_new_code else R.string.favorites_create_code
-                            )
-                        )
-                    }
-                }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = {
-                    showCreateDialog = false
-                    syncInput = ""
-                }) {
-                    Text(stringResource(R.string.common_close))
-                }
-            }
+    if (showCodeDialog) {
+        SyncCodeDialog(
+            syncCode = favoritesSyncCode.takeIf { hasSyncCode },
+            onCreate = onCreateSync,
+            onStop = onStopSync,
+            onClose = { showCodeDialog = false }
         )
     }
+}
 
-    if (showConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showConfirmDialog = false
-                syncInput = ""
-            },
-            title = { Text(stringResource(R.string.favorites_replace_title)) },
-            text = { Text(stringResource(R.string.favorites_replace_confirm)) },
-            confirmButton = {
-                val favoritesUpdated = stringResource(R.string.favorites_updated)
-                Button(
-                    onClick = {
-                        onApplySync(pendingCode, pendingFavorites)
-                        showConfirmDialog = false
-                        Toast.makeText(appContext, favoritesUpdated, Toast.LENGTH_SHORT).show()
-                    }
-                ) {
-                    Text(stringResource(R.string.favorites_replace_action))
-                }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = {
-                    showConfirmDialog = false
-                    syncInput = ""
-                }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
-        )
-    }
+@Composable
+private fun SyncMenuItem(@StringRes label: Int, onClick: () -> Unit) {
+    DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = onClick)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -587,7 +442,7 @@ private fun FavoritesListContent(
                         val artist = item.artist
                         val displayTitle = title.ifBlank { stringResource(R.string.common_untitled) }
                         val displayArtist = favoriteDisplayArtist(artist)
-                        val available = isTrackAvailable(item.uniqueSongId)
+                        val available = isTrackAvailable(item.jobId)
                         // The remove button stays at full opacity: it works on every row.
                         val contentAlpha = if (available) 1f else DISABLED_ALPHA
                         Row(
@@ -597,10 +452,10 @@ private fun FavoritesListContent(
                                     enabled = available,
                                     unavailableState = unavailableState,
                                     onClick = {
-                                        onSelect(item.uniqueSongId, title, artist, item.tuningParams, item.playMode)
+                                        onSelect(item.jobId, title, artist, item.tuningParams, item.playMode)
                                     },
                                     onLongClick = {
-                                        onLongSelect(item.uniqueSongId, title, artist, item.tuningParams, item.playMode)
+                                        onLongSelect(item.jobId, title, artist, item.tuningParams, item.playMode)
                                     }
                                 ),
                             verticalAlignment = Alignment.CenterVertically
@@ -630,7 +485,7 @@ private fun FavoritesListContent(
                                     .alpha(contentAlpha)
                             )
                             SquareIconButton(
-                                onClick = { onRemoveFavorite(item.uniqueSongId) },
+                                onClick = { onRemoveFavorite(item.jobId) },
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(

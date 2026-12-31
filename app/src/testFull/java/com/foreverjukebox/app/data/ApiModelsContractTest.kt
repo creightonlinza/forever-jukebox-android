@@ -215,7 +215,7 @@ class ApiModelsContractTest {
         val encoded = jsonWithDefaults.encodeToString(
             FavoriteTrack.serializer(),
             FavoriteTrack(
-                uniqueSongId = "dQw4w9WgXcQ",
+                jobId = "dQw4w9WgXcQ",
                 title = "Track",
                 artist = "Artist",
                 playMode = FavoritePlayMode.Autocanonizer
@@ -234,7 +234,6 @@ class ApiModelsContractTest {
                   "uniqueSongId": "dQw4w9WgXcQ",
                   "title": "Track",
                   "artist": "Artist",
-                  "sourceType": "mixcloud",
                   "playMode": "futuremode"
                 }
               ]
@@ -245,11 +244,9 @@ class ApiModelsContractTest {
 
         assertEquals(1, decoded.favorites.size)
         assertEquals(FavoritePlayMode("futuremode"), decoded.favorites.first().playMode)
-        assertEquals(FavoriteSourceType("mixcloud"), decoded.favorites.first().sourceType)
         // A sync that writes the list back must not downgrade what it did not understand.
         val encoded = tolerantJson().encodeToString(FavoritesSyncPayload.serializer(), decoded)
         assertTrue(encoded.contains("\"playMode\":\"futuremode\""))
-        assertTrue(encoded.contains("\"sourceType\":\"mixcloud\""))
     }
 
     @Test
@@ -269,7 +266,7 @@ class ApiModelsContractTest {
         val decoded = tolerantJson().decodeFromString(FavoritesSyncResponse.serializer(), payload)
 
         assertEquals("ABCD", decoded.code)
-        assertEquals(listOf("one", "three"), decoded.favorites.map { it.uniqueSongId })
+        assertEquals(listOf("one", "three"), decoded.favorites.map { it.jobId })
         assertNull(decoded.favorites.last().duration)
     }
 }

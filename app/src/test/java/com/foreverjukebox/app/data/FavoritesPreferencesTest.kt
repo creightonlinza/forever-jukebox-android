@@ -14,19 +14,28 @@ class FavoritesPreferencesTest {
         val decoded = decodeFavorites(raw)
 
         assertEquals(1, decoded.size)
-        assertEquals("a", decoded.first().uniqueSongId)
+        assertEquals("a", decoded.first().jobId)
         assertEquals(FavoritePlayMode("futuremode"), decoded.first().playMode)
         assertTrue(tolerantJson().encodeToString(FavoriteTrack.serializer(), decoded.first()).contains("\"futuremode\""))
     }
 
     @Test
-    fun decodeFavoritesKeepsUnknownSourceTypeVerbatim() {
-        val raw = """[{"uniqueSongId":"a","title":"A","artist":"X","sourceType":"mixcloud"}]"""
+    fun decodeFavoritesReadsTheJobIdUnderEitherNameOrBoth() {
+        val raw = """[{"uniqueSongId":"a","title":"A","artist":"X"},""" +
+            """{"jobId":"b","title":"B","artist":"X"},""" +
+            """{"jobId":"c","title":"C","artist":"X","uniqueSongId":"c"}]"""
 
-        val decoded = decodeFavorites(raw)
+        assertEquals(listOf("a", "b", "c"), decodeFavorites(raw).map { it.jobId })
+    }
 
-        assertEquals(1, decoded.size)
-        assertEquals(FavoriteSourceType("mixcloud"), decoded.first().sourceType)
+    @Test
+    fun aStoredSyncBaseWithSourceTypesEqualsTheListWithoutThem() {
+        val stored = """{"server":"https://s","code":"a-b-c","favorites":[""" +
+            """{"uniqueSongId":"a","title":"A","artist":"X","duration":1.5,"sourceType":"youtube"}]}"""
+
+        val base = tolerantJson().decodeFromString(FavoritesSyncBase.serializer(), stored)
+
+        assertEquals(listOf(FavoriteTrack(jobId = "a", title = "A", artist = "X", duration = 1.5)), base.favorites)
     }
 
     @Test
@@ -37,7 +46,6 @@ class FavoritesPreferencesTest {
         val decoded = decodeFavorites(raw)
 
         assertEquals(FavoritePlayMode.Autocanonizer, decoded.first().playMode)
-        assertEquals(FavoriteSourceType.Youtube, decoded.first().sourceType)
         assertNull(decoded.first().duration)
     }
 
@@ -50,7 +58,7 @@ class FavoritesPreferencesTest {
 
         val decoded = decodeFavorites(raw)
 
-        assertEquals(listOf("a", "c"), decoded.map { it.uniqueSongId })
+        assertEquals(listOf("a", "c"), decoded.map { it.jobId })
         assertEquals(FavoritePlayMode.Jukebox, decoded.last().playMode)
     }
 

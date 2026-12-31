@@ -182,6 +182,7 @@ data class UiState(
     val favoritesSortKey: FavoriteSortKey = FavoriteSortKey.Title,
     val favoritesSortDirection: FavoriteSortDirection = FavoriteSortDirection.Ascending,
     val favoritesSyncCode: String? = null,
+    val favoritesCombining: Boolean = false,
     val allowFavoritesSync: Boolean = false,
     val allowTrackReports: Boolean = false,
     val maxFavorites: Int = DEFAULT_MAX_FAVORITES,

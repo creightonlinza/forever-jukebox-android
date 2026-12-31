@@ -23,7 +23,6 @@ import com.foreverjukebox.app.data.AppMode
 import com.foreverjukebox.app.data.AppPreferences
 import com.foreverjukebox.app.data.DeleteTokenStore
 import com.foreverjukebox.app.data.FavoritePlayMode
-import com.foreverjukebox.app.data.FavoriteSourceType
 import com.foreverjukebox.app.data.FavoriteTrack
 import com.foreverjukebox.app.data.HttpStatusException
 import com.foreverjukebox.app.data.isJobNotFound
@@ -204,7 +203,7 @@ internal fun resolveTrackMeta(
             artist = feedMatch.artist.takeIfNotBlank()
         )
     }
-    val favoriteMatch = favorites.firstOrNull { it.uniqueSongId == canonicalTarget }
+    val favoriteMatch = favorites.firstOrNull { it.jobId == canonicalTarget }
     if (favoriteMatch != null) {
         return TrackMetadata(
             title = favoriteMatch.title.takeIfNotBlank(),
@@ -1233,13 +1232,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         favoritesController.createFavoritesSyncCode()
     }
 
-    suspend fun fetchFavoritesPreview(code: String): List<FavoriteTrack>? {
-        return favoritesController.fetchFavoritesPreview(code)
-    }
+    suspend fun previewSyncCode(code: String): SyncCodePreview? = favoritesController.previewSyncCode(code)
 
-    fun applyFavoritesSync(code: String, favorites: List<FavoriteTrack>) {
-        favoritesController.applyFavoritesSync(code, favorites)
-    }
+    fun connectSyncCode(preview: SyncCodePreview) = favoritesController.connectSyncCode(preview)
+
+    suspend fun combineSyncCode(shown: SyncCodePreview): SyncCodePreview? = favoritesController.combineSyncCode(shown)
+
+    fun stopFavoritesSync() = favoritesController.stopFavoritesSync()
 
     private fun applyActiveTab(tabId: TabId, recordHistory: Boolean) {
         val resolvedTab = tabForLayout(coerceTabForMode(state.value.appMode, tabId), state.value)
@@ -1797,11 +1796,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val title = playback.trackTitle?.takeIf { it.isNotBlank() }.orEmpty()
                 val artist = playback.trackArtist?.takeIf { it.isNotBlank() } ?: ""
                 val newFavorite = FavoriteTrack(
-                    uniqueSongId = currentCanonicalId,
+                    jobId = currentCanonicalId,
                     title = title,
                     artist = artist,
                     duration = playback.trackDurationSeconds,
-                    sourceType = if (playback.lastYouTubeId.isNullOrBlank()) null else FavoriteSourceType.Youtube,
                     tuningParams = capturedTuningParams(currentState),
                     playMode = playback.playMode.toFavoritePlayModeOrNull()
                 )
@@ -1826,15 +1824,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             state = state.value,
             responseJobId = canonicalJobId(response.id),
             pendingJobId = pending,
-            sourceProvider = response.sourceProvider,
-            sourceId = response.sourceId,
             engineTuningParams = playbackCoordinator::buildTuningParamsString
         ) ?: return
         favoritesController.updateFavorites(state.value.favorites + favorite)
     }
 
-    fun removeFavorite(uniqueSongId: String) {
-        val remaining = favoritesWithoutTrack(state.value.favorites, uniqueSongId) ?: return
+    fun removeFavorite(jobId: String) {
+        val remaining = favoritesWithoutTrack(state.value.favorites, jobId) ?: return
         favoritesController.updateFavorites(remaining)
     }
 

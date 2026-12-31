@@ -126,7 +126,16 @@ data class FavoritesSyncBase(
     val favorites: List<FavoriteTrack>
 )
 
-class AppPreferences(private val context: Context) {
+/** Where the favorites list and its sync state are kept. */
+interface FavoritesStore {
+    /** With a sync base, both values change in one write. */
+    suspend fun setFavorites(items: List<FavoriteTrack>, syncBase: FavoritesSyncBase? = null)
+
+    /** Null forgets the code and the sync base with it. */
+    suspend fun setFavoritesSyncCode(code: String?)
+}
+
+class AppPreferences(private val context: Context) : FavoritesStore {
     companion object {
         private val KEY_BASE_URL = stringPreferencesKey("base_url")
         private val KEY_ADMIN_KEY = stringPreferencesKey("admin_key")
@@ -284,8 +293,7 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    // With a sync base, both values change in one write.
-    suspend fun setFavorites(items: List<FavoriteTrack>, syncBase: FavoritesSyncBase? = null) {
+    override suspend fun setFavorites(items: List<FavoriteTrack>, syncBase: FavoritesSyncBase?) {
         context.dataStore.edit { prefs ->
             val payload = json.encodeToString(ListSerializer(FavoriteTrack.serializer()), items)
             prefs[KEY_FAVORITES] = payload
@@ -293,10 +301,11 @@ class AppPreferences(private val context: Context) {
         }
     }
 
-    suspend fun setFavoritesSyncCode(code: String?) {
+    override suspend fun setFavoritesSyncCode(code: String?) {
         context.dataStore.edit { prefs ->
             if (code.isNullOrBlank()) {
                 prefs.remove(KEY_FAVORITES_SYNC_CODE)
+                prefs.remove(KEY_FAVORITES_SYNC_BASE)
             } else {
                 prefs[KEY_FAVORITES_SYNC_CODE] = code.trim().lowercase()
             }

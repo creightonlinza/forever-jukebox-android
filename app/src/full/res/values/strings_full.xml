@@ -39,19 +39,34 @@
 
     <string name="favorites_sync">Favorites sync</string>
     <string name="favorites_sync_title">Favorites Sync</string>
+    <!-- %1$s: a drawing of the crossed-out cloud icon on the sync button above this text. -->
+    <string name="favorites_device_only_hint">Saved on this device only. Tap %1$s to create a sync code and back up to the cloud.</string>
+    <string name="favorites_refresh">Refresh favorites</string>
     <string name="favorites_view_code">View sync code</string>
     <string name="favorites_create_code">Create sync code</string>
-    <string name="favorites_create_new_code">Create new sync code</string>
     <string name="favorites_enter_code">Enter sync code</string>
-    <string name="favorites_create_hint">Create a sync code to share your favorites between devices.</string>
-    <string name="favorites_share_hint">Enter this code on another device to sync.</string>
+    <string name="favorites_create_hint">Create a sync code to back up your favorites to the cloud and sync them between devices.</string>
+    <string name="favorites_share_hint">Your favorites sync to the cloud automatically. Save this code to restore them later, or enter it on another device to sync.</string>
     <string name="favorites_enter_hint">Enter the 3-word sync code to pull down your favorites.</string>
+    <string name="favorites_code_example" translatable="false">the-forever-jukebox</string>
     <string name="favorites_enter_code_first">Enter a sync code first.</string>
     <string name="favorites_sync_action">Sync favorites</string>
-    <string name="favorites_replace_title">Replace favorites?</string>
-    <string name="favorites_replace_confirm">Replace your local favorites with the synced list?</string>
-    <!-- Button that replaces the local favorites with the synced list. -->
-    <string name="favorites_replace_action">Confirm</string>
+    <!-- Shown when an entered code has a cloud list that lacks favorites of this device. %1$d: how many. -->
+    <plurals name="favorites_local_only">
+        <item quantity="one">This device has %1$d favorite that is not in the cloud. If you use only the cloud list, it is removed from this device.</item>
+        <item quantity="other">This device has %1$d favorites that are not in the cloud. If you use only the cloud list, they are removed from this device.</item>
+    </plurals>
+    <!-- Follows favorites_local_only. %1$d: how many of those favorites fit in the cloud list, always fewer than all. -->
+    <string name="favorites_combine_room" tools:ignore="PluralsCandidate">Combining has room for %1$d of them and removes the rest from this device.</string>
+    <string name="favorites_cloud_full">The cloud list is full, so nothing can be added to it.</string>
+    <!-- Buttons for the choice in favorites_local_only. -->
+    <string name="favorites_use_cloud_only">Use cloud list only</string>
+    <string name="favorites_combine_both">Combine both</string>
+    <string name="favorites_stop_sync">Stop syncing on this device</string>
+    <string name="favorites_stop_sync_question">Stop syncing on this device?</string>
+    <string name="favorites_stop_sync_hint">Your favorites stay here. You need the code to reconnect to the cloud copy.</string>
+    <!-- Button that confirms favorites_stop_sync_question. -->
+    <string name="favorites_stop_sync_action">Stop syncing</string>
     <string name="favorites_updated">Favorites updated.</string>
     <string name="favorites_loading">Loading favorites…</string>
     <string name="favorites_none">No favorites yet.</string>

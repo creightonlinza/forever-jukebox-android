@@ -1720,6 +1720,11 @@
    "t": "Top %1$d",
    "src": "a=b"
   },
+  "full/strings_full.xml#top_tracks_recent": {
+   "t": "Últimas %1$d tocadas",
+   "src": "a",
+   "why": "'tocadas' as in Spotify pt-BR 'Tocadas recentemente'."
+  },
   "full/strings_full.xml#top_tracks_empty_top": {
    "t": "Nenhuma reprodução registrada ainda.",
    "src": "a=b"
@@ -1741,6 +1746,15 @@
    "src": "b",
    "why": "Sentence case, same as favorites_sync."
   },
+  "full/strings_full.xml#favorites_device_only_hint": {
+   "t": "Salvos apenas neste dispositivo. Toque em %1$s para criar um código de sincronização e fazer backup na nuvem.",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_refresh": {
+   "t": "Recarregar favoritos",
+   "src": "b",
+   "why": "Matches the published toast 'Favoritos recarregados.'; 'Atualizar favorito' is the label for saving a changed favorite."
+  },
   "full/strings_full.xml#favorites_view_code": {
    "t": "Ver código de sincronização",
    "src": "a=b"
@@ -1749,20 +1763,16 @@
    "t": "Criar código de sincronização",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_create_new_code": {
-   "t": "Criar novo código de sincronização",
-   "src": "a=b"
-  },
   "full/strings_full.xml#favorites_enter_code": {
    "t": "Inserir código de sincronização",
    "src": "a=b"
   },
   "full/strings_full.xml#favorites_create_hint": {
-   "t": "Crie um código de sincronização para compartilhar seus favoritos entre dispositivos.",
+   "t": "Crie um código de sincronização para fazer backup dos seus favoritos na nuvem e sincronizá-los entre dispositivos.",
    "src": "a=b"
   },
   "full/strings_full.xml#favorites_share_hint": {
-   "t": "Insira este código em outro dispositivo para sincronizar.",
+   "t": "Seus favoritos são sincronizados com a nuvem automaticamente. Guarde este código para restaurá-los depois ou insira-o em outro dispositivo para sincronizar.",
    "src": "a=b"
   },
   "full/strings_full.xml#favorites_enter_hint": {
@@ -1777,16 +1787,45 @@
    "t": "Sincronizar favoritos",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_replace_title": {
-   "t": "Substituir favoritos?",
+  "full/strings_full.xml#favorites_local_only@one": {
+   "t": "Este dispositivo tem %1$d favorito que não está na nuvem. Se você usar só a lista da nuvem, ele será removido deste dispositivo.",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_replace_confirm": {
-   "t": "Substituir seus favoritos locais pela lista sincronizada?",
+  "full/strings_full.xml#favorites_local_only@other": {
+   "t": "Este dispositivo tem %1$d favoritos que não estão na nuvem. Se você usar só a lista da nuvem, eles serão removidos deste dispositivo.",
    "src": "a=b"
   },
-  "full/strings_full.xml#favorites_replace_action": {
-   "t": "Confirmar",
+  "full/strings_full.xml#favorites_combine_room": {
+   "t": "Ao combinar, só há espaço para %1$d deles. O restante será removido deste dispositivo.",
+   "src": "b",
+   "why": "Two short sentences, and the same future form as favorites_local_only."
+  },
+  "full/strings_full.xml#favorites_cloud_full": {
+   "t": "A lista da nuvem está cheia, então não é possível adicionar nada a ela.",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_use_cloud_only": {
+   "t": "Usar só a lista da nuvem",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_combine_both": {
+   "t": "Combinar as duas",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_stop_sync": {
+   "t": "Parar de sincronizar neste dispositivo",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_stop_sync_question": {
+   "t": "Parar de sincronizar neste dispositivo?",
+   "src": "a=b"
+  },
+  "full/strings_full.xml#favorites_stop_sync_hint": {
+   "t": "Seus favoritos continuam aqui. Você precisa do código para se reconectar à cópia na nuvem.",
+   "src": "a"
+  },
+  "full/strings_full.xml#favorites_stop_sync_action": {
+   "t": "Parar de sincronizar",
    "src": "a=b"
   },
   "full/strings_full.xml#favorites_updated": {
@@ -1883,11 +1922,6 @@
   "main/strings_policies.xml#export_duration_range": {
    "t": "Insira de %1$d a %2$d segundos",
    "src": "a"
-  },
-  "full/strings_full.xml#top_tracks_recent": {
-   "t": "Últimas %1$d tocadas",
-   "src": "a",
-   "why": "'tocadas' as in Spotify pt-BR 'Tocadas recentemente'."
   }
  }
 }

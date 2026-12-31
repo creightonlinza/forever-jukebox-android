@@ -223,7 +223,7 @@ class ApiClientPublicApiTest {
         val baseUrl = server.url("/api/").toString()
         val favorites = (1..155).map { index ->
             FavoriteTrack(
-                uniqueSongId = "song_$index",
+                jobId = "song_$index",
                 title = "Song $index",
                 artist = "Artist $index"
             )
@@ -251,7 +251,7 @@ class ApiClientPublicApiTest {
         val baseUrl = server.url("/api/").toString()
         val favorites = (1..3).map { index ->
             FavoriteTrack(
-                uniqueSongId = "song_$index",
+                jobId = "song_$index",
                 title = "Song $index",
                 artist = "Artist $index"
             )
@@ -280,11 +280,10 @@ class ApiClientPublicApiTest {
         val baseUrl = server.url("/api/").toString()
         val favorites = listOf(
             FavoriteTrack(
-                uniqueSongId = "mvJjmWTg7Qo",
+                jobId = "mvJjmWTg7Qo",
                 title = "Song 1",
                 artist = "Artist 1",
                 duration = 123.45,
-                sourceType = FavoriteSourceType.Youtube,
                 tuningParams = "jb=1&thresh=7"
             )
         )
@@ -298,7 +297,7 @@ class ApiClientPublicApiTest {
         assertEquals("Song 1", item.getValue("title").toString().trim('"'))
         assertEquals("Artist 1", item.getValue("artist").toString().trim('"'))
         assertEquals("123.45", item.getValue("duration").toString())
-        assertEquals("youtube", item.getValue("sourceType").toString().trim('"'))
+        assertFalse(item.containsKey("jobId"))
         assertEquals("jb=1&thresh=7", item.getValue("tuningParams").toString().trim('"'))
         assertFalse(item.containsKey("playMode"))
     }
@@ -313,7 +312,7 @@ class ApiClientPublicApiTest {
         val baseUrl = server.url("/api/").toString()
         val favorites = listOf(
             FavoriteTrack(
-                uniqueSongId = "mvJjmWTg7Qo",
+                jobId = "mvJjmWTg7Qo",
                 title = "Song 1",
                 artist = "Artist 1",
                 playMode = FavoritePlayMode.Autocanonizer
@@ -342,8 +341,7 @@ class ApiClientPublicApiTest {
                         {
                           "uniqueSongId": "song_1",
                           "title": "Song 1",
-                          "artist": "Artist 1",
-                          "sourceType": "youtube"
+                          "artist": "Artist 1"
                         }
                       ]
                     }
@@ -357,10 +355,9 @@ class ApiClientPublicApiTest {
             code = "abc123",
             favorites = listOf(
                 FavoriteTrack(
-                    uniqueSongId = "song_1",
+                    jobId = "song_1",
                     title = "Song 1",
-                    artist = "Artist 1",
-                    sourceType = FavoriteSourceType.Youtube
+                    artist = "Artist 1"
                 )
             )
         )
@@ -373,37 +370,6 @@ class ApiClientPublicApiTest {
         assertEquals(1, payloadFavorites.size)
         assertEquals("song_1", payloadFavorites.first().jsonObject.getValue("uniqueSongId").toString().trim('"'))
         assertEquals("abc123", response.code)
-    }
-
-    @Test
-    fun fetchFavoritesSyncParsesNullSourceTypeAndTuningParams() = runTest {
-        server.enqueue(
-            MockResponse()
-                .setResponseCode(200)
-                .setBody(
-                    """
-                    {
-                      "favorites": [
-                        {
-                          "uniqueSongId": "song_1",
-                          "title": "Song 1",
-                          "artist": "Artist 1",
-                          "duration": null,
-                          "sourceType": null,
-                          "tuningParams": "jb=1&thresh=7"
-                        }
-                      ]
-                    }
-                    """.trimIndent()
-                )
-        )
-
-        val baseUrl = server.url("/base/").toString()
-        val favorites = api.fetchFavoritesSync(baseUrl = baseUrl, code = "abc123")
-
-        assertEquals(1, favorites.size)
-        assertNull(favorites.first().sourceType)
-        assertEquals("jb=1&thresh=7", favorites.first().tuningParams)
     }
 
     @Test
@@ -427,7 +393,7 @@ class ApiClientPublicApiTest {
         val baseUrl = server.url("/base/").toString()
         val result = api.fetchFavoritesSync(baseUrl = baseUrl, code = "ABCD")
 
-        assertEquals(listOf("one", "two"), result.map { it.uniqueSongId })
+        assertEquals(listOf("one", "two"), result.map { it.jobId })
         assertEquals(FavoritePlayMode("futuremode"), result[0].playMode)
         assertEquals(FavoritePlayMode.Autocanonizer, result[1].playMode)
     }
@@ -453,7 +419,7 @@ class ApiClientPublicApiTest {
         val baseUrl = server.url("/base/").toString()
         val response = api.createFavoritesSync(
             baseUrl = baseUrl,
-            favorites = listOf(FavoriteTrack(uniqueSongId = "one", title = "One", artist = "A"))
+            favorites = listOf(FavoriteTrack(jobId = "one", title = "One", artist = "A"))
         )
 
         assertEquals("ABCD", response.code)
@@ -474,7 +440,7 @@ class ApiClientPublicApiTest {
                           "uniqueSongId": "song_1",
                           "title": "Song 1",
                           "artist": "Artist 1",
-                          "sourceType": "youtube"
+                          "tuningParams": "jb=1&thresh=7"
                         }
                       ]
                     }
@@ -489,7 +455,8 @@ class ApiClientPublicApiTest {
         assertEquals("GET", request.method)
         assertEquals("/base/api/favorites/sync/abc123", request.path)
         assertEquals(1, favorites.size)
-        assertEquals("song_1", favorites.first().uniqueSongId)
+        assertEquals("song_1", favorites.first().jobId)
+        assertEquals("jb=1&thresh=7", favorites.first().tuningParams)
     }
 
     @Test
