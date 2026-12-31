@@ -86,6 +86,10 @@ jobs:
       - name: Build Full Release APK
         run: ./gradlew :app:assembleFullRelease :app:uploadCrashlyticsSymbolFileFullRelease
 
+      - name: Rename APK
+        working-directory: app/build/outputs/apk/full/release
+        run: mv app-full-release.apk "forever-jukebox-${APP_VERSION_TAG}-full-release.apk"
+
       - name: Attest APK Build Provenance
         uses: actions/attest@v4
         with:

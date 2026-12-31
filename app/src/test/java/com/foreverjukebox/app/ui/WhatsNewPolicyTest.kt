@@ -78,7 +78,7 @@ class WhatsNewPolicyTest {
     fun automaticDialogDoesNotReplaceExistingPrompt() {
         val prompt = buildWhatsNewPrompt(
             versionCode = 12,
-            versionName = "v2026.05.1"
+            versionName = "2026.05.1"
         )
 
         assertFalse(
@@ -96,14 +96,14 @@ class WhatsNewPolicyTest {
     fun blankBulletsFallBackToDefaultsAndAreTrimmed() {
         val fallback = buildWhatsNewPrompt(
             versionCode = 12,
-            versionName = "v2026.05.1",
+            versionName = "2026.05.1",
             bullets = listOf(" ", "")
         )
         assertEquals(currentWhatsNewBullets, fallback.bullets)
 
         val trimmed = buildWhatsNewPrompt(
             versionCode = 12,
-            versionName = "v2026.05.1",
+            versionName = "2026.05.1",
             bullets = listOf("  spaced  ", " ")
         )
         assertEquals(listOf("spaced"), trimmed.bullets)
@@ -116,7 +116,7 @@ class WhatsNewPolicyTest {
             showAppModeGate = false,
             whatsNewPrompt = buildWhatsNewPrompt(
                 versionCode = 12,
-                versionName = "v2026.05.1"
+                versionName = "2026.05.1"
             )
         )
 

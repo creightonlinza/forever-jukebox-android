@@ -88,7 +88,7 @@ val hasReleaseSigningConfig = hasReleaseSigningCredentials && releaseStoreFile?.
 val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 val versionCodeBase = System.getenv("APP_VERSION_CODE_BASE")?.toIntOrNull() ?: 0
 val ciVersionCode = runNumber + versionCodeBase
-val versionTag = System.getenv("APP_VERSION_TAG")?.trim().orEmpty()
+val versionTag = System.getenv("APP_VERSION_TAG")?.trim().orEmpty().removePrefix("v")
 val versionStamp: String = LocalDate.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyy.MM"))
 val ciVersionName = versionTag.ifEmpty { "$versionStamp.$runNumber" }
 

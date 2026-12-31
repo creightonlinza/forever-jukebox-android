@@ -11,14 +11,13 @@ internal fun buildWhatsNewPrompt(
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .ifEmpty { currentWhatsNewBullets }
-    val version = versionName.removePrefix("v").removePrefix("V")
     return WhatsNewPrompt(
         versionCode = versionCode,
         // A blank version name gets its own title, so no language has to fit a phrase after "v".
-        title = if (version.isBlank()) {
+        title = if (versionName.isBlank()) {
             UiText.Res(R.string.whats_new_title_current)
         } else {
-            UiText.Res(R.string.whats_new_title, version)
+            UiText.Res(R.string.whats_new_title, versionName)
         },
         bullets = cleanedBullets
     )
