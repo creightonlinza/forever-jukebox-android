@@ -660,7 +660,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            preferences.baseUrl.collect { url ->
+            // Every stored setting re-emits the address; during a server change that would bring the old one back.
+            preferences.baseUrl.distinctUntilChanged().collect { url ->
                 serverGateway.reachability.onServerChanged(url.orEmpty())
                 _state.update { current ->
                     val mode = current.appMode
@@ -1059,14 +1060,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         consumePendingExternalIntentIfReady()
         viewModelScope.launch {
-            preferences.setBaseUrl(trimmedUrl)
+            preferences.setBaseUrl(trimmedUrl, serverChanged)
             if (didServerChange) {
                 favoritesController.updateFavorites(emptyList(), sync = false)
                 preferences.setFavoritesSyncCode(null)
-            }
-            // In every mode: a cached config must not outlive the server that sent it.
-            if (serverChanged) {
-                preferences.clearAppConfig()
             }
             if (state.value.appMode == AppMode.Server) {
                 delay(100)

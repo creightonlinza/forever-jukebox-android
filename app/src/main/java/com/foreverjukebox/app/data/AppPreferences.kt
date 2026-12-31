@@ -35,6 +35,15 @@ val DefaultThemeMode = ThemeMode.Dark
 fun themeModeFromStored(raw: String?): ThemeMode =
     ThemeMode.entries.firstOrNull { it.name == raw } ?: DefaultThemeMode
 
+private val KEY_BASE_URL = stringPreferencesKey("base_url")
+private val KEY_APP_CONFIG = stringPreferencesKey("app_config")
+
+// One write: the new address starts a config fetch, and a later clear would remove what that fetch stored.
+internal fun writeBaseUrl(prefs: MutablePreferences, url: String, serverChanged: Boolean) {
+    prefs[KEY_BASE_URL] = url
+    if (serverChanged) prefs.remove(KEY_APP_CONFIG)
+}
+
 private val KEY_SPECTRUM_ENABLED = booleanPreferencesKey("spectrum_enabled")
 
 /** Spectrum bars behind the jukebox viz; off when unset, as on the web app. */
@@ -137,7 +146,6 @@ interface FavoritesStore {
 
 class AppPreferences(private val context: Context) : FavoritesStore {
     companion object {
-        private val KEY_BASE_URL = stringPreferencesKey("base_url")
         private val KEY_ADMIN_KEY = stringPreferencesKey("admin_key")
         private val KEY_APP_MODE = stringPreferencesKey("app_mode")
         private val KEY_THEME = stringPreferencesKey("theme")
@@ -151,7 +159,6 @@ class AppPreferences(private val context: Context) : FavoritesStore {
         private val KEY_LOCAL_ANALYSIS_SORT_KEY = stringPreferencesKey("local_analysis_sort_key")
         private val KEY_LOCAL_ANALYSIS_SORT_DIRECTION =
             stringPreferencesKey("local_analysis_sort_direction")
-        private val KEY_APP_CONFIG = stringPreferencesKey("app_config")
         private val KEY_CANONIZER_FINISH = booleanPreferencesKey("canonizer_finish_out_song")
         private val KEY_WUB_MACHINE_LOOP = booleanPreferencesKey("wub_machine_loop")
         private val KEY_HIGHLIGHT_ANCHOR_BRANCH = booleanPreferencesKey("highlight_anchor_branch")
@@ -258,10 +265,9 @@ class AppPreferences(private val context: Context) : FavoritesStore {
         decodeDeleteTokens(prefs[KEY_DELETE_TOKENS], json)
     }
 
-    suspend fun setBaseUrl(url: String) {
-        context.dataStore.edit { prefs ->
-            prefs[KEY_BASE_URL] = url
-        }
+    /** A cached config does not outlive the server that sent it. */
+    suspend fun setBaseUrl(url: String, serverChanged: Boolean) {
+        context.dataStore.edit { prefs -> writeBaseUrl(prefs, url, serverChanged) }
     }
 
     suspend fun setAdminKey(key: String) {
@@ -329,12 +335,6 @@ class AppPreferences(private val context: Context) : FavoritesStore {
     suspend fun setAppConfig(config: ServerAppConfig) {
         context.dataStore.edit { prefs ->
             prefs[KEY_APP_CONFIG] = json.encodeToString(config)
-        }
-    }
-
-    suspend fun clearAppConfig() {
-        context.dataStore.edit { prefs ->
-            prefs.remove(KEY_APP_CONFIG)
         }
     }
 
