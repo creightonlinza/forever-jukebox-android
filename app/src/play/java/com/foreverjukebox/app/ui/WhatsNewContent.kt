@@ -1,11 +1,10 @@
 package com.foreverjukebox.app.ui
 
 internal val currentWhatsNewBullets = listOf(
+    "Delete branches you don't like: tap one in the visualization, then tap the trash icon",
+    "Audio export now works in every playback mode, including Autocanonizer",
     "The jukebox lights up the next jump before it happens (turn it off in Tuning)",
-    "New Spectrum bars toggle: live frequency bars behind the visualization",
-    "Added Spiral visualization layout",
+    "New Spiral layout and Spectrum bars toggle for the visualization",
     "Now in Spanish, Portuguese, German, French and Japanese: pick a language in Settings",
-    "Updated Classic visualization: beats are tiles colored by their timbre that grow as they replay",
-    "Added audio export for tuned jukebox audio",
     "Send feedback or report bugs from the Settings menu"
 )
