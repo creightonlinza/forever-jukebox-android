@@ -23,8 +23,8 @@ This non-commercial nature is relevant to the madmom terms noted below.
 - **Upstream:** <https://essentia.upf.edu/> · <https://github.com/MTG/essentia>
 - **Prebuilt source:** static libraries fetched from
   `https://github.com/deeeed/rn-essentia-static` (commit
-  `476d5cfa763ad8950bf91f876788e7d6739fdecc`); see
-  [`third_party/essentia/prebuilt/active/SOURCE.txt`](third_party/essentia/prebuilt/active/SOURCE.txt).
+  `476d5cfa763ad8950bf91f876788e7d6739fdecc`). The fetch script writes the
+  source and commit to `third_party/essentia/prebuilt/active/SOURCE.txt`.
 - Copyright © Music Technology Group, Universitat Pompeu Fabra.
 
 ### Beat detection: `madmom-beats-port` + madmom models
@@ -96,12 +96,14 @@ This non-commercial nature is relevant to the madmom terms noted below.
 - **AndroidX / Jetpack & Jetpack Compose** (`androidx.*`, including
   `core-ktx`, `activity-compose`, `compose.ui`, `compose.material3`,
   `compose.material`, `compose.runtime`, `lifecycle-*`, `datastore-preferences`,
-  `media`, `mediarouter`). Copyright © The Android Open Source Project.
+  `media3-session`, `mediarouter`). Copyright © The Android Open Source Project.
 - **Material Components for Android** (`com.google.android.material:material`).
   Copyright © Google LLC.
 - **OkHttp** (`com.squareup.okhttp3:okhttp`). Copyright © Square, Inc.
 - **Coil** (`io.coil-kt.coil3:coil-compose`, `coil-network-okhttp`).
   Copyright © Coil Contributors.
+- **Reorderable** (`sh.calvin.reorderable:reorderable`), drag-to-reorder lists.
+  Copyright © Calvin Liang.
 - **kotlinx.serialization** and **kotlinx.coroutines**
   (`org.jetbrains.kotlinx:*`). Copyright © JetBrains s.r.o. and contributors.
 - **Google Play services – Cast framework**
