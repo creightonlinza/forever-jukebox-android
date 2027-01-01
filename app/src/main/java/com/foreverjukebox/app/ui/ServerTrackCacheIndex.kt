@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -88,6 +89,7 @@ class ServerTrackCacheIndex(
     }
 
     // A streaming decode of 3 fields: unknown keys are skipped by the lexer with no JSON tree built.
+    @OptIn(ExperimentalSerializationApi::class)
     private fun readSourceIds(jobId: String): List<String>? {
         if (!hasCompleteServerTrackCache(cacheDir, jobId)) return null
         val ids = runCatching {
