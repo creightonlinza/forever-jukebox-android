@@ -2,7 +2,6 @@
 
 [![Release](https://img.shields.io/github/v/release/creightonlinza/forever-jukebox-android?label=release)](https://github.com/creightonlinza/forever-jukebox-android/releases/latest)
 [![Play downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fplaybadges.pavi2410.com%2Fapp%2Fdetails%3Fid%3Dcom.foreverjukebox.app.play&query=%24.maxInstalls&label=Play%20downloads&logo=googleplay&logoColor=white&color=2ea44f)](https://play.google.com/store/apps/details?id=com.foreverjukebox.app.play)
-[![Android CI](https://github.com/creightonlinza/forever-jukebox-android/actions/workflows/android-ci.yml/badge.svg?branch=main)](https://github.com/creightonlinza/forever-jukebox-android/actions/workflows/android-ci.yml)
 [![VirusTotal](https://img.shields.io/badge/VirusTotal-scanned%20every%20release-2ea44f?logo=virustotal&logoColor=white)](https://github.com/creightonlinza/forever-jukebox-android/releases/latest)
 [![Build attestation](https://img.shields.io/badge/build-attested-2ea44f?logo=github)](https://github.com/creightonlinza/forever-jukebox-android/attestations)
 
