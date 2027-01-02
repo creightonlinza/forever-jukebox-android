@@ -121,6 +121,28 @@ class LocalAnalysisServiceTest {
     }
 
     @Test
+    fun zeroFilledCachedAnalysisIsDiscardedAndTheTrackAnalyzedAgain() = runTest {
+        val cacheDir = Files.createTempDirectory("fj-local-analysis-test").toFile()
+        val uri = "file:///tmp/interrupted-write.mp3"
+        val cachedFile = File(cacheDir, "${analysisCacheKey(uri)}.analysis.json")
+        cachedFile.writeBytes(ByteArray(64))
+        val decoder = CountingSuccessfulDecoder()
+        val service = LocalAnalysisService(
+            decoder = decoder,
+            resampler = PassThroughResampler(),
+            analyzer = FakeAnalyzer(),
+            modelExtractor = NoopModelProvider(),
+            cacheDir = cacheDir
+        )
+
+        val updates = service.analyze(uri, "Fallback Track").toList()
+
+        updates.filterIsInstance<LocalAnalysisUpdate.Completed>().single()
+        assertEquals(1, decoder.calls)
+        assertTrue(cachedFile.readText().contains("\"engine_version\""))
+    }
+
+    @Test
     fun reusesCachedAnalysisAcrossDifferentUrisWithSameCacheFingerprint() = runTest {
         val cacheDir = Files.createTempDirectory("fj-local-analysis-test").toFile()
         val sharedKey = "shared-local-file"

@@ -11,6 +11,8 @@ import com.foreverjukebox.app.AppLog
 import com.foreverjukebox.app.R
 import com.foreverjukebox.app.data.LOCAL_TRACK_ID_PREFIX
 import com.foreverjukebox.app.ui.ANALYSIS_FILE_SUFFIX
+import com.foreverjukebox.app.ui.readCacheFileOrDiscard
+import com.foreverjukebox.app.ui.writeTextAtomically
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -192,10 +194,9 @@ class LocalAnalysisService(
 
         try {
             runExclusively(runCancelled) {
-                if (analysisFile.exists()) {
+                val cachedJson = readCachedAnalysisOrDiscard(analysisFile)
+                if (cachedJson != null) {
                     emitProgress(95, R.string.loading_wrapping_up, LocalAnalysisStage.Cached)
-                    val cachedText = analysisFile.readText()
-                    val cachedJson = json.parseToJsonElement(cachedText)
                     val cachedTitle = extractTrackField(cachedJson, "title") ?: fallbackTitle
                     val cachedArtist = extractTrackField(cachedJson, "artist")
                     writeMetadata(
@@ -300,7 +301,7 @@ class LocalAnalysisService(
                 // analysis and this write: the OS trims app caches under storage
                 // pressure, and Settings' "Clear cache" removes the whole tree.
                 analysisFile.parentFile?.mkdirs()
-                analysisFile.writeText(analysisJson.toString())
+                writeTextAtomically(analysisFile, analysisJson.toString())
                 writeMetadata(
                     cacheKey = cacheKey,
                     metadata = CachedLocalAnalysisMetadata(
@@ -404,6 +405,16 @@ class LocalAnalysisService(
 
     private fun tuningFile(cacheKey: String): File =
         cacheDir.resolve("$cacheKey$TUNING_FILE_SUFFIX")
+
+    // An interrupted write can leave an unparsable file; discarding it makes the track analyze again.
+    private fun readCachedAnalysisOrDiscard(file: File): JsonElement? {
+        if (!file.exists()) return null
+        return readCacheFileOrDiscard(
+            file,
+            onDiscard = { error -> logWarn("Discarding unreadable cached analysis: ${file.name}", error) },
+            decode = json::parseToJsonElement
+        )
+    }
 
     private fun readMetadata(cacheKey: String): CachedLocalAnalysisMetadata? {
         val file = metadataFile(cacheKey)
